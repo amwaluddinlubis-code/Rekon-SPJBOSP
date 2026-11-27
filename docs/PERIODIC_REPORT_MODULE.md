@@ -7,8 +7,8 @@ internal APP-SPJ untuk cetak browser dan PDF, terpisah dari template Paket SPJ.
 
 Status: **ACTIVE FEATURE GUIDE / PRINT, PDF, DAN EXCEL SOURCE IMPLEMENTED /
 VISUAL RUNTIME RVR**. Kontrak teknis modul (registry, scope, boundary data)
-berada di `SPJ_PERIODIC_REPORTING.md`. Registry aktual berisi **50 slot**
-(bulanan 16 + triwulan 12 + semester 12 + tahunan 10) dari **21 report key**.
+berada di `SPJ_PERIODIC_REPORTING.md`. Registry aktual berisi **52 slot**
+(bulanan 16 + triwulan 13 + semester 13 + tahunan 10) dari **21 report key**.
 Daftar per scope dan key berada di kontrak teknis; dokumen ini menjelaskan
 aturan nilai per format yang sudah mempunyai presenter khusus.
 
@@ -198,10 +198,11 @@ isinya sama dengan seed.
 
 Definisi dapat dikelola dari halaman **Kelola Sub Kertas Kerja**
 (`/laporan-periode/grup-kertas-kerja`, tautan ada di hub Laporan
-Periode; komponen Livewire `KertasKerjaGroupManager`, khusus
-Administrator): tambah/ubah/hapus definisi dan kembalikan ke
-bawaan. Seed saat sinkron hanya menyisipkan definisi yang belum
-ada (`KertasKerjaAccountGroups::seedMissing()`), sehingga hasil
+Periode; controller `KertasKerjaGroupController` merender helper
+`crud_bantu()` dari `laravel-tabel-form-helper`; mutasi khusus
+Administrator): tambah/ubah/hapus definisi dan kembalikan ke bawaan.
+Seed saat sinkron hanya menyisipkan definisi yang belum ada
+(`KertasKerjaAccountGroups::seedMissing()`), sehingga hasil
 pengelolaan pengguna tidak tertimpa sinkron berikutnya.
 
 Implementasi: `SpjPeriodicReportPrintService::kertasKerjaData/

@@ -21,7 +21,7 @@ const actionIconRules = [
     { pattern: /^(berikutnya|lanjut)/i, icon: 'arrow-right' },
 ];
 
-const legacyPrefixPattern = /^[\s\u2190-\u21ff\u2600-\u27bf\u{1f300}-\u{1faff}]+/u;
+const legacyPrefixPattern = /^[\s+\u2190-\u21ff\u2600-\u27bf\u{1f300}-\u{1faff}]+/u;
 
 const cleanActionLabel = (value) => (value || '')
     .replace(/\s+/g, ' ')

@@ -188,6 +188,7 @@ const initializeServerTable = (table, nav) => {
 const initializeStandardClientTable = (table) => {
     if (!(table instanceof HTMLTableElement)) return;
     if (table.dataset.pagination === 'none') return;
+    if (table.hasAttribute('data-paginasi')) return;
     if (table.closest('[wire\\:id]')) return;
 
     const serverNav = nearbyServerNav(table);

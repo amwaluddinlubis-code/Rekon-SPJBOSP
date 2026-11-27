@@ -1,6 +1,6 @@
 # GUI Runtime QA — Desktop, Laptop, Mobile, dan Tablet
 
-Terakhir diperbarui: **2026-11-18**
+Terakhir diperbarui: **2026-11-28**
 
 Dokumen ini adalah checklist runtime untuk menutup **GUI-AUDIT-12** dan **GUI-AUDIT-13**. Source-level regression dan CI tidak boleh dipakai sebagai pengganti verifikasi visual/runtime di browser.
 
@@ -60,6 +60,34 @@ role ADMIN, 10208183 / 2026 / BOS Reguler, commit kerja
   informatif, bukan blocker.
 
 Evidence source-readiness terakhir: lihat angka gate di `P0_VERIFICATION_KIT.md` §1 (tidak disalin ke sini agar tidak divergen).
+
+## Cek halaman Kelola Sub Kertas Kerja (2026-11-28)
+
+- Browser Chrome 150 / sesi pengguna terautentikasi pada
+  `/laporan-periode/grup-kertas-kerja`.
+- Pada 1366×768: satu pagination helper, tidak ada pagination aplikasi
+  duplikat, dan tidak ada overflow dokumen.
+- Pada 375×812: `documentWidth=360` sama dengan lebar viewport client;
+  tabel 862px tetap di dalam area scroll kartu. Modal Tambah berukuran
+  360×714, berada dalam viewport, dan dapat ditutup dengan Escape.
+- Akar masalah tambahan: `table-ui-standardization.js` ikut menambahkan
+  pagination pada tabel yang sudah ditandai `data-paginasi`; tabel helper
+  kini dikecualikan. Tombol aksi dibuat ringkas dan label tidak membungkus.
+- **Status: FUNCTIONAL PASS (focused, 1366×768 + 375×812) / RVR** untuk
+  matrix viewport lain dan pemeriksaan lintas tema.
+
+### Tindak lanjut kontrol halaman (2026-11-28)
+
+- Screenshot Chrome 150 pada tema Dark Professional: field pencarian memiliki
+  surface dan border aksen yang terlihat; tombol Tambah menampilkan satu ikon.
+- Recheck setelah pull pada 375×812 (viewport client 360): lebar dokumen 360,
+  satu pagination, dan satu widget select pencarian Induk (`data-native-select`
+  aktif; tidak dibuat ulang oleh select enhancer global). Hapus pada form edit
+  merah/putih, sebaris, nowrap (98×40); Ubah memakai aksen tema dan restore
+  tetap nowrap.
+- **Status: focused browser check PASS / RVR** untuk tema dan viewport lain.
+  Beberapa reload terkena 504 intermiten dari lingkungan Herd/nginx; halaman
+  berhasil dimuat untuk screenshot akhir.
 
 ## Sesi QA audit GUI 2026-10-05 (kedua): seragam halaman dan kompatibilitas form
 
