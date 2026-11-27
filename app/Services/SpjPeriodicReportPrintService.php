@@ -1019,12 +1019,93 @@ final class SpjPeriodicReportPrintService
             ];
         };
 
+        // Sub-rincian di dalam induk 5.1.02.01 (Belanja Barang) dan
+        // 5.1.02.02 (Belanja Jasa): rekening rincian di bawah induk
+        // dikelompokkan dari NAMA rekeningnya (keputusan pengguna);
+        // kode hierarki tidak berubah — sub adalah penjabaran isi
+        // induk, dan sisa yang tidak cocok masuk baris Lainnya agar
+        // jumlah sub selalu sama dengan induknya. Kelompok
+        // 5.1.02.01.01 pada Bagan Akun Standar adalah Barang Pakai
+        // Habis, jadi awalan itu menjadi cadangan sesudah kata kunci
+        // Konsumsi diperiksa (rekening Makanan dan Minuman berada di
+        // kelompok yang sama).
+        $subRules = [
+            '5.1.02.01' => [
+                'display' => ['Belanja Barang Habis Pakai', 'Belanja Konsumsi / Makan Minum'],
+                'lainnya' => 'Belanja Barang Lainnya',
+                'match' => [
+                    ['Belanja Konsumsi / Makan Minum', ['makanan dan minuman', 'makan minum', 'konsumsi'], []],
+                    ['Belanja Barang Habis Pakai', ['habis pakai', 'pakai habis'], ['5.1.02.01.01']],
+                ],
+            ],
+            '5.1.02.02' => [
+                'display' => ['Belanja Honor', 'Belanja Listrik', 'Belanja Paket Data / Internet', 'Belanja Sewa', 'Belanja Upah'],
+                'lainnya' => 'Belanja Jasa Lainnya',
+                'match' => [
+                    ['Belanja Honor', ['honor'], []],
+                    ['Belanja Listrik', ['listrik'], []],
+                    ['Belanja Paket Data / Internet', ['paket data', 'internet'], []],
+                    ['Belanja Sewa', ['sewa'], []],
+                    ['Belanja Upah', ['upah'], []],
+                ],
+            ],
+        ];
+        $subsByParent = [];
+        foreach ($subRules as $parentCode => $rule) {
+            $buckets = [];
+            foreach (array_keys($anggaranLeaf + $realisasiLeaf) as $leafCode) {
+                if ($leafCode !== $parentCode && ! str_starts_with($leafCode, $parentCode.'.')) {
+                    continue;
+                }
+                $leafName = mb_strtolower((string) ($namaRekening[$leafCode] ?? ''));
+                $bucketName = $rule['lainnya'];
+                foreach ($rule['match'] as [$candidate, $keywords, $prefixes]) {
+                    $matched = false;
+                    foreach ($keywords as $keyword) {
+                        if ($leafName !== '' && str_contains($leafName, $keyword)) {
+                            $matched = true;
+                            break;
+                        }
+                    }
+                    if (! $matched) {
+                        foreach ($prefixes as $prefix) {
+                            if (str_starts_with($leafCode, $prefix.'.') || $leafCode === $prefix) {
+                                $matched = true;
+                                break;
+                            }
+                        }
+                    }
+                    if ($matched) {
+                        $bucketName = $candidate;
+                        break;
+                    }
+                }
+                $buckets[$bucketName]['anggaran'] = ($buckets[$bucketName]['anggaran'] ?? 0.0) + ($anggaranLeaf[$leafCode] ?? 0.0);
+                $buckets[$bucketName]['realisasi'] = ($buckets[$bucketName]['realisasi'] ?? 0.0) + ($realisasiLeaf[$leafCode] ?? 0.0);
+            }
+            $ordered = [];
+            foreach ([...$rule['display'], $rule['lainnya']] as $bucketName) {
+                $bucket = $buckets[$bucketName] ?? null;
+                if ($bucket !== null && ($bucket['anggaran'] > 0 || $bucket['realisasi'] > 0)) {
+                    $ordered[] = ['name' => $bucketName, 'anggaran' => $bucket['anggaran'], 'realisasi' => $bucket['realisasi']];
+                }
+            }
+            if ($ordered !== []) {
+                $subsByParent[$parentCode] = $ordered;
+            }
+        }
+
         $rincian = [];
         $rincian[] = $buatBaris('', 'PENDAPATAN', 0, $totalAnggaran, $terimaTotal, true, true);
         $rincian[] = $buatBaris('', mb_strtoupper($fundName), 1, $totalAnggaran, $terimaTotal, false);
         $rincian[] = $buatBaris('', 'JUMLAH PENDAPATAN', 0, $totalAnggaran, $terimaTotal, true);
         foreach ($nodes as $node) {
             $rincian[] = $buatBaris($node['code'], $node['name'], $node['level'], $node['anggaran'], $node['realisasi'], $node['level'] <= 1);
+            foreach ($subsByParent[$node['code']] ?? [] as $sub) {
+                $subRow = $buatBaris('', $sub['name'], $node['level'] + 1, $sub['anggaran'], $sub['realisasi'], false);
+                $subRow['sub'] = true;
+                $rincian[] = $subRow;
+            }
         }
         $rincian[] = $buatBaris('', 'JUMLAH BELANJA', 0, $totalAnggaran, $totalRealisasi, true);
         $surplus = $terimaTotal - $totalRealisasi;

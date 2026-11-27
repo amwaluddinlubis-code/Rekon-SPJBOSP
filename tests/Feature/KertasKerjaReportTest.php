@@ -225,6 +225,63 @@ class KertasKerjaReportTest extends TestCase
         $this->assertSame(49098000.0, $byName['JUMLAH BELANJA']['realisasi']);
     }
 
+    public function test_sub_classification_under_barang_and_jasa(): void
+    {
+        // Rekening rincian tambahan: honor (jasa), konsumsi (barang),
+        // dan jasa operator yang tidak cocok kelompok mana pun.
+        $this->seedMirrorRow('arkas_mirror_rapbs', 'R-KK-4', [
+            'ID_RAPBS' => 'R-KK-4', 'ID_ANGGARAN' => 'ANG-1', 'ID_REF_SUMBER_DANA' => 1,
+            'KODE_REKENING' => '5.1.02.02.01.0003', 'NAMA_REKENING' => 'Belanja Honorarium Narasumber',
+            'URAIAN' => 'Honor narasumber', 'JUMLAH' => 10000000,
+        ]);
+        $this->seedMirrorRow('arkas_mirror_rapbs', 'R-KK-5', [
+            'ID_RAPBS' => 'R-KK-5', 'ID_ANGGARAN' => 'ANG-1', 'ID_REF_SUMBER_DANA' => 1,
+            'KODE_REKENING' => '5.1.02.01.01.0052', 'NAMA_REKENING' => 'Belanja Makanan dan Minuman Rapat',
+            'URAIAN' => 'Konsumsi rapat', 'JUMLAH' => 5000000,
+        ]);
+        $this->seedMirrorRow('arkas_mirror_rapbs', 'R-KK-6', [
+            'ID_RAPBS' => 'R-KK-6', 'ID_ANGGARAN' => 'ANG-1', 'ID_REF_SUMBER_DANA' => 1,
+            'KODE_REKENING' => '5.1.02.02.01.0013', 'NAMA_REKENING' => 'Belanja Jasa Operator',
+            'URAIAN' => 'Jasa operator', 'JUMLAH' => 7000000,
+        ]);
+        $this->seedMirrorRow('arkas_mirror_kas_umum', 'K-KK-7', [
+            'ID_KAS_UMUM' => 'K-KK-7', 'KATEGORI_BKU' => 'BELANJA', 'NO_BUKTI' => 'BPU07',
+            'TANGGAL_TRANSAKSI' => '2026-04-10', 'URAIAN' => 'Bayar honor narasumber',
+            'KODE_REKENING' => '5.1.02.02.01.0003', 'JUMLAH' => 4000000,
+        ]);
+        $this->seedMirrorRow('arkas_mirror_kas_umum', 'K-KK-8', [
+            'ID_KAS_UMUM' => 'K-KK-8', 'KATEGORI_BKU' => 'BELANJA', 'NO_BUKTI' => 'BPU08',
+            'TANGGAL_TRANSAKSI' => '2026-04-11', 'URAIAN' => 'Beli konsumsi rapat',
+            'KODE_REKENING' => '5.1.02.01.01.0052', 'JUMLAH' => 2000000,
+        ]);
+
+        $payload = app(SpjPeriodicReportPrintService::class)->build('tahunan', 'kertas_kerja', null);
+        $rincian = collect($payload['kertasKerja']['rincian']);
+        $byName = $rincian->keyBy('name');
+        // Barang: BHP dari awalan kelompok 5.1.02.01.01 (nama daun
+        // generik), Konsumsi dari kata kunci nama rekening.
+        $this->assertSame(100000000.0, $byName['Belanja Barang Habis Pakai']['anggaran']);
+        $this->assertSame(50000000.0, $byName['Belanja Barang Habis Pakai']['realisasi']);
+        $this->assertSame(5000000.0, $byName['Belanja Konsumsi / Makan Minum']['anggaran']);
+        $this->assertSame(2000000.0, $byName['Belanja Konsumsi / Makan Minum']['realisasi']);
+        // Jasa: Honor cocok kata kunci; Jasa Operator masuk Lainnya.
+        $this->assertSame(10000000.0, $byName['Belanja Honor']['anggaran']);
+        $this->assertSame(4000000.0, $byName['Belanja Honor']['realisasi']);
+        $this->assertSame(7000000.0, $byName['Belanja Jasa Lainnya']['anggaran']);
+
+        // Jumlah sub selalu sama dengan induknya.
+        $parentBarang = $byName['BELANJA BARANG'];
+        $subBarang = $rincian->filter(fn (array $row): bool => ($row['sub'] ?? false) && in_array($row['name'], ['Belanja Barang Habis Pakai', 'Belanja Konsumsi / Makan Minum', 'Belanja Barang Lainnya'], true));
+        $this->assertSame($parentBarang['anggaran'], $subBarang->sum('anggaran'));
+        $this->assertSame($parentBarang['realisasi'], $subBarang->sum('realisasi'));
+
+        // Sub tampil tepat sesudah baris induknya.
+        $names = $rincian->pluck('name')->all();
+        $pos = array_search('BELANJA BARANG', $names, true);
+        $this->assertSame('Belanja Barang Habis Pakai', $names[$pos + 1]);
+        $this->assertSame('Belanja Konsumsi / Makan Minum', $names[$pos + 2]);
+    }
+
     public function test_kertas_kerja_rincian_matches_budget_and_realization(): void
     {
         $payload = app(SpjPeriodicReportPrintService::class)->build('tahunan', 'kertas_kerja', null);

@@ -66,6 +66,8 @@
                         <td style="padding-left: {{ 6 + (int) $baris['level'] * 14 }}px;">
                             @if ($baris['bold'])
                                 <strong>{{ $baris['name'] }}</strong>
+                            @elseif ($baris['sub'] ?? false)
+                                <em>{{ $baris['name'] }}</em>
                             @else
                                 {{ $baris['name'] }}
                             @endif

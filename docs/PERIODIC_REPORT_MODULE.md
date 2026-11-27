@@ -166,6 +166,22 @@ menjadi dua triwulannya, triwulan menjadi tiga bulannya (kolom
 Anggaran/Realisasi per ember + Jumlah), dengan aturan nilai yang
 sama per ember.
 
+Sub-rincian Tabel 1 (keputusan pengguna): di dalam induk
+`5.1.02.01` Belanja Barang tampil sub **Belanja Barang Habis Pakai**
+dan **Belanja Konsumsi / Makan Minum**; di dalam induk `5.1.02.02`
+Belanja Jasa tampil sub **Belanja Honor**, **Belanja Listrik**,
+**Belanja Paket Data / Internet**, **Belanja Sewa**, dan **Belanja
+Upah**. Kode hierarki tidak berubah — sub adalah penjabaran isi
+induk tanpa kode sendiri. Pengelompokan dari NAMA rekening rincian
+di bawah induk (kata kunci: `makanan dan minuman`/`makan
+minum`/`konsumsi` diperiksa lebih dulu, lalu
+`habis pakai`/`pakai habis` atau awalan kelompok BAS
+`5.1.02.01.01`; jasa: `honor`, `listrik`, `paket data`/`internet`,
+`sewa`, `upah`). Sisa yang tidak cocok masuk **Belanja Barang
+Lainnya** / **Belanja Jasa Lainnya** agar jumlah sub selalu sama
+dengan induknya; sub tanpa nilai tidak ditampilkan. Berlaku untuk
+anggaran maupun realisasi di semua varian scope.
+
 Implementasi: `SpjPeriodicReportPrintService::kertasKerjaData/
 kertasKerjaColumns/kertasKerjaRows/kertasKerjaAccountNames` + partial
 `report-kertas-kerja-1.blade.php`. Ekspor Excel memakai penulis tabel
