@@ -20,6 +20,9 @@
                (kata kunci/kode) boleh patah di tengah kata bila sempit. */
             #kartu-sub-kk table.tf-tabel { font-size: 12.5px; }
             #kartu-sub-kk table.tf-tabel td { overflow-wrap: anywhere; }
+            /* Sel aksi satu baris: tombol Ubah/Hapus berdampingan agar
+               baris tabel tidak tinggi. */
+            #kartu-sub-kk table.tf-tabel td:last-child { white-space: nowrap; overflow-wrap: normal; }
         </style>
         <div id="wadah-toast">{!! flash_toast() !!}</div>
 
