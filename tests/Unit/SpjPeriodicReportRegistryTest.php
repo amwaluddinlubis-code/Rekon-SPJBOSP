@@ -62,6 +62,7 @@ class SpjPeriodicReportRegistryTest extends TestCase
             'Berita Acara Rekonsiliasi',
             'Lampiran Berita Acara Rekonsiliasi',
             'Laporan BPK Format BOS',
+            'Lembar Kertas Kerja',
             'Format BOS A-1',
             'Laporan Barang Habis Pakai',
             'Laporan Belanja Modal / Aset',
@@ -78,6 +79,7 @@ class SpjPeriodicReportRegistryTest extends TestCase
             'Lampiran Berita Acara Rekonsiliasi',
             'Rekap Belanja Barang Milik Daerah (Aset)',
             'Laporan BPK Format BOS',
+            'Lembar Kertas Kerja',
             'Laporan Barang Habis Pakai',
             'Laporan Belanja Modal / Aset',
         ], array_column($registry->forScope(SpjPeriodicReportRegistry::SCOPE_SEMESTER), 'label'));
@@ -95,7 +97,7 @@ class SpjPeriodicReportRegistryTest extends TestCase
             'Laporan Belanja Modal / Aset',
         ], array_column($registry->forScope(SpjPeriodicReportRegistry::SCOPE_ANNUAL), 'label'));
 
-        $this->assertSame(50, array_sum(array_map('count', $registry->packages())));
+        $this->assertSame(52, array_sum(array_map('count', $registry->packages())));
     }
 
     #[Test]

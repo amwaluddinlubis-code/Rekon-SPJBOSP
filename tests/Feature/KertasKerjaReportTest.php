@@ -168,14 +168,61 @@ class KertasKerjaReportTest extends TestCase
         ]);
     }
 
-    public function test_registry_only_annual_scope(): void
+    public function test_registry_scopes(): void
     {
         $registry = app(SpjPeriodicReportRegistry::class);
 
         $this->assertNotNull($registry->find('tahunan', 'kertas_kerja'));
+        $this->assertNotNull($registry->find('semester', 'kertas_kerja'));
+        $this->assertNotNull($registry->find('triwulan', 'kertas_kerja'));
         $this->assertNull($registry->find('bulan', 'kertas_kerja'));
-        $this->assertNull($registry->find('triwulan', 'kertas_kerja'));
-        $this->assertNull($registry->find('semester', 'kertas_kerja'));
+    }
+
+    public function test_kertas_kerja_semester_one_scopes_budget_and_realization(): void
+    {
+        $payload = app(SpjPeriodicReportPrintService::class)->build('semester', 'kertas_kerja', 1);
+
+        $this->assertNotNull($payload);
+        $data = $payload['kertasKerja'];
+        $this->assertSame('SEMESTER : I TAHUN : 2026', $data['periodLine']);
+        $this->assertSame(['Triwulan I', 'Triwulan II'], $data['emberLabel']);
+        $this->assertSame('30 Juni 2026', $data['signedDate']);
+
+        $byName = collect($data['rincian'])->keyBy('name');
+        // Anggaran semester = pecahan periode di bulan 1-6 saja:
+        // Barang Jan 60 jt (Sep 40 jt di luar cakupan) + Pemeliharaan Mar.
+        $this->assertSame(90265000.0, $byName['JUMLAH BELANJA']['anggaran']);
+        $this->assertSame(50000000.0, $byName['JUMLAH BELANJA']['realisasi']);
+        $this->assertSame(89681500.0, $byName['JUMLAH PENDAPATAN']['realisasi']);
+
+        $tahap = collect($data['tahap'])->keyBy('name');
+        $this->assertSame([90265000.0, 0.0], $tahap['Belanja Operasi']['anggaran']);
+        $this->assertSame([50000000.0, 0.0], $tahap['Belanja Operasi']['realisasi']);
+        $this->assertSame([89681500.0, 0.0], $tahap['Pendapatan']['realisasi']);
+    }
+
+    public function test_kertas_kerja_quarter_one_buckets_by_month(): void
+    {
+        $payload = app(SpjPeriodicReportPrintService::class)->build('triwulan', 'kertas_kerja', 1);
+        $data = $payload['kertasKerja'];
+
+        $this->assertSame('TRIWULAN : I TAHUN : 2026', $data['periodLine']);
+        $this->assertSame(['Januari', 'Februari', 'Maret'], $data['emberLabel']);
+        $this->assertSame('31 Maret 2026', $data['signedDate']);
+
+        $tahap = collect($data['tahap'])->keyBy('name');
+        $this->assertSame([60000000.0, 0.0, 30265000.0], $tahap['Belanja Operasi']['anggaran']);
+        $this->assertSame([0.0, 0.0, 50000000.0], $tahap['Belanja Operasi']['realisasi']);
+        $this->assertSame([0.0, 89681500.0, 0.0], $tahap['Pendapatan']['realisasi']);
+    }
+
+    public function test_kertas_kerja_quarter_four_modal(): void
+    {
+        $payload = app(SpjPeriodicReportPrintService::class)->build('triwulan', 'kertas_kerja', 4);
+        $byName = collect($payload['kertasKerja']['rincian'])->keyBy('name');
+
+        $this->assertSame(49098000.0, $byName['JUMLAH BELANJA']['anggaran']);
+        $this->assertSame(49098000.0, $byName['JUMLAH BELANJA']['realisasi']);
     }
 
     public function test_kertas_kerja_rincian_matches_budget_and_realization(): void

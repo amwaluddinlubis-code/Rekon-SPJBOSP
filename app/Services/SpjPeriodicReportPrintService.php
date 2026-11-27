@@ -31,6 +31,11 @@ final class SpjPeriodicReportPrintService
     /** Kunci pilihan sumber dana milik $kertasKerjaCache. */
     private ?string $kertasKerjaCacheKey = null;
 
+    /** Scope/periode build() berjalan untuk data Kertas Kerja. */
+    private string $kkScope = 'tahunan';
+
+    private ?int $kkPeriod = null;
+
     /**
      * Sumber dana efektif laporan ini: pilihan multi-pilih dari
      * pemanggil build(), atau sumber dana konteks aktif bila build()
@@ -53,6 +58,8 @@ final class SpjPeriodicReportPrintService
         }
 
         $this->fundFilterIds = $this->reports->fundSelection($fundSourceIds)['fundIds'];
+        $this->kkScope = $scope;
+        $this->kkPeriod = $period;
 
         /** @var Collection<int,Transaction> $transactions */
         $transactions = $payload['transactions'];
@@ -751,19 +758,24 @@ final class SpjPeriodicReportPrintService
      * Semester (1/2) pecahan rapbs_periode: dari koordinat semester,
      * fallback bulan, fallback triwulan. Null bila tak terkoordinat.
      */
-    private function kertasKerjaFractionSemester(array $fraction): ?int
+    /**
+     * Bulan (1-12) pecahan rapbs_periode: dari koordinat bulan,
+     * fallback triwulan (bulan pertamanya), fallback semester
+     * (bulan pertamanya). Null bila tak terkoordinat.
+     */
+    private function kertasKerjaFractionMonth(array $fraction): ?int
     {
-        $semester = (int) ($fraction['__SEMESTER_NUMBER'] ?? 0);
-        if ($semester === 1 || $semester === 2) {
-            return $semester;
-        }
         $month = (int) ($fraction['__MONTH_NUMBER'] ?? 0);
         if ($month >= 1 && $month <= 12) {
-            return (int) ceil($month / 6);
+            return $month;
         }
         $quarter = (int) ($fraction['__QUARTER_NUMBER'] ?? 0);
         if ($quarter >= 1 && $quarter <= 4) {
-            return $quarter <= 2 ? 1 : 2;
+            return (($quarter - 1) * 3) + 1;
+        }
+        $semester = (int) ($fraction['__SEMESTER_NUMBER'] ?? 0);
+        if ($semester === 1 || $semester === 2) {
+            return (($semester - 1) * 6) + 1;
         }
 
         return null;
@@ -772,29 +784,37 @@ final class SpjPeriodicReportPrintService
     /**
      * Lembar Kertas Kerja Unit Kerja (model dokumen Dinas): rincian
      * anggaran vs realisasi per kode rekening + rencana pelaksanaan
-     * anggaran per Tahap (Tahap I = bulan 1–6, Tahap II = bulan 7–12).
+     * anggaran per ember sub-periode. Tersedia untuk scope tahunan,
+     * semester, dan triwulan.
      *
      * Aturan nilai:
      * - anggaran per rekening dari snapshot revisi disahkan terakhir
      *   (pola yang sama dengan RPD); kode lebih dalam dari 4 segmen
      *   digulung ke induk 4 segmennya;
-     * - anggaran per tahap dari pecahan arkas_mirror_rapbs_periode
-     *   per semester; baris tanpa pecahan terkoordinat tidak ikut
-     *   kolom tahap (preseden RPD), sehingga Jumlah tahap adalah
-     *   jumlah pecahannya;
-     * - realisasi belanja dari baris kas BELANJA induk (anak pajak
-     *   dikeluarkan seperti Laporan BHP/BMA), bruto JUMLAH per
-     *   KODE_REKENING, cocok sumber dana aktif;
+     * - scope tahunan: anggaran Tabel 1 adalah pagu tahunan snapshot;
+     *   scope semester/triwulan: anggaran Tabel 1 adalah jumlah
+     *   pecahan arkas_mirror_rapbs_periode yang bulannya masuk
+     *   cakupan periode (preseden RPD — baris tanpa pecahan
+     *   terkoordinat tidak ikut);
+     * - Tabel 2 membagi periode ke ember: tahunan = Tahap I/II
+     *   (semester), semester = dua triwulannya, triwulan = tiga
+     *   bulannya; anggaran ember dari pecahan per bulan, realisasi
+     *   ember dari bulan tanggal transaksi;
+     * - realisasi belanja dari baris kas BELANJA induk pada bulan
+     *   cakupan (anak pajak dikeluarkan seperti Laporan BHP/BMA),
+     *   bruto JUMLAH per KODE_REKENING, cocok sumber dana terpilih;
      * - realisasi pendapatan = Terima Dana BOS distinct
      *   (bukti+tanggal+nominal) seperti BPK/rekap BOSP;
-     * - anggaran pendapatan per tahap mengikuti total belanja per
-     *   tahap (anggaran berimbang, seperti dokumen aslinya).
+     * - anggaran pendapatan per ember mengikuti total belanja per
+     *   ember (anggaran berimbang, seperti dokumen aslinya).
      *
      * @return array<string,mixed>
      */
     private function kertasKerjaData(): array
     {
-        $cacheKey = implode(',', $this->fundFilterIds());
+        $scope = $this->kkScope;
+        $period = $this->kkPeriod;
+        $cacheKey = $scope.'|'.($period ?? '-').'|'.implode(',', $this->fundFilterIds());
         if ($this->kertasKerjaCache !== null && $this->kertasKerjaCacheKey === $cacheKey) {
             return $this->kertasKerjaCache;
         }
@@ -802,53 +822,96 @@ final class SpjPeriodicReportPrintService
 
         $yearModel = FiscalYear::query()->with('fundSource')->find($this->context->fiscalYearId());
         $year = (int) ($yearModel?->year ?: now()->year);
-        $fundSourceId = (int) ($this->context->fundSourceId() ?? 0);
         $school = $this->context->school();
         $fundName = $this->fundSelectionLabel((string) ($yearModel?->fundSource?->name ?? $yearModel?->fund_source ?? 'Dana BOSP'));
 
-        /** @var array<string,float> $anggaranLeaf */
-        $anggaranLeaf = [];
+        $isAnnual = $scope === SpjPeriodicReportRegistry::SCOPE_ANNUAL;
+        $months = $this->registry->periodMonths($scope, $period);
+        if ($months === []) {
+            $months = range(1, 12);
+        }
+
+        // Ember sub-periode untuk Tabel 2.
+        $roman = [1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV'];
+        if ($isAnnual) {
+            $buckets = [range(1, 6), range(7, 12)];
+            $bucketLabels = ['Tahap I', 'Tahap II'];
+        } elseif ($scope === SpjPeriodicReportRegistry::SCOPE_SEMESTER) {
+            $firstQuarter = ((int) $period - 1) * 2 + 1;
+            $buckets = [range($months[0], $months[0] + 2), range($months[0] + 3, $months[0] + 5)];
+            $bucketLabels = ['Triwulan '.$roman[$firstQuarter], 'Triwulan '.$roman[$firstQuarter + 1]];
+        } else {
+            $buckets = array_map(fn (int $month): array => [$month], $months);
+            $bucketLabels = array_map(fn (int $month): string => $this->registry->monthName($month), $months);
+        }
+        $bucketCount = count($buckets);
+        $bucketOf = function (int $month) use ($buckets): ?int {
+            foreach ($buckets as $index => $bucketMonths) {
+                if (in_array($month, $bucketMonths, true)) {
+                    return $index;
+                }
+            }
+
+            return null;
+        };
+        $zeros = array_fill(0, $bucketCount, 0.0);
+
+        /** @var array<string,float> $anggaranLeafFull */
+        $anggaranLeafFull = [];
+        /** @var array<string,float> $anggaranLeafScoped */
+        $anggaranLeafScoped = [];
         /** @var array<string,string> $namaRekening */
         $namaRekening = [];
-        /** @var array<string,array{0:float,1:float}> $anggaranTahap */
-        $anggaranTahap = ['5.1' => [0.0, 0.0], '5.2' => [0.0, 0.0]];
+        /** @var array<string,list<float>> $anggaranBucket */
+        $anggaranBucket = ['5.1' => $zeros, '5.2' => $zeros];
 
         foreach ($this->budgetRowsForSelectedFunds($year) as $row) {
             $code = trim((string) ($row['account_code'] ?? ''));
             if ($code === '' || ! str_starts_with($code, '5')) {
                 continue;
             }
-            $anggaranLeaf[$code] = ($anggaranLeaf[$code] ?? 0.0) + (float) ($row['amount'] ?? 0);
+            $anggaranLeafFull[$code] = ($anggaranLeafFull[$code] ?? 0.0) + (float) ($row['amount'] ?? 0);
             $name = trim((string) ($row['account_name'] ?? ''));
             if ($name !== '' && ! isset($namaRekening[$code])) {
                 $namaRekening[$code] = $name;
             }
             $group = str_starts_with($code, '5.1') ? '5.1' : (str_starts_with($code, '5.2') ? '5.2' : null);
-            if ($group === null) {
-                continue;
-            }
             foreach ((array) ($row['periods'] ?? []) as $fraction) {
                 if (! is_array($fraction)) {
                     continue;
                 }
-                $semester = $this->kertasKerjaFractionSemester($fraction);
-                if ($semester === null) {
+                $fractionMonth = $this->kertasKerjaFractionMonth($fraction);
+                if ($fractionMonth === null) {
                     continue;
                 }
-                $anggaranTahap[$group][$semester - 1] += (float) (ArkasMirrorResolver::field($fraction, ['JUMLAH', 'AMOUNT', 'JUMLAH_TOTAL']) ?? 0);
+                $fractionAmount = (float) (ArkasMirrorResolver::field($fraction, ['JUMLAH', 'AMOUNT', 'JUMLAH_TOTAL']) ?? 0);
+                if (in_array($fractionMonth, $months, true)) {
+                    $anggaranLeafScoped[$code] = ($anggaranLeafScoped[$code] ?? 0.0) + $fractionAmount;
+                }
+                $bucketIndex = $bucketOf($fractionMonth);
+                if ($group !== null && $bucketIndex !== null) {
+                    $anggaranBucket[$group][$bucketIndex] += $fractionAmount;
+                }
             }
         }
 
+        $anggaranLeaf = $isAnnual ? $anggaranLeafFull : $anggaranLeafScoped;
+
         /** @var array<string,float> $realisasiLeaf */
         $realisasiLeaf = [];
-        /** @var array<string,array{0:float,1:float}> $realisasiTahap */
-        $realisasiTahap = ['5.1' => [0.0, 0.0], '5.2' => [0.0, 0.0]];
-        /** @var array{0:float,1:float} $terimaTahap */
-        $terimaTahap = [0.0, 0.0];
+        /** @var array<string,list<float>> $realisasiBucket */
+        $realisasiBucket = ['5.1' => $zeros, '5.2' => $zeros];
+        /** @var list<float> $terimaBucket */
+        $terimaBucket = $zeros;
         $terimaTotal = 0.0;
 
-        $records = DB::connection('school')->table('arkas_mirror_kas_umum')
-            ->whereRaw("CAST(strftime('%Y', json_extract(payload, '\$.TANGGAL_TRANSAKSI')) AS INTEGER) = ?", [$year])
+        $recordsQuery = DB::connection('school')->table('arkas_mirror_kas_umum')
+            ->whereRaw("CAST(strftime('%Y', json_extract(payload, '\$.TANGGAL_TRANSAKSI')) AS INTEGER) = ?", [$year]);
+        if (! $isAnnual) {
+            $placeholders = implode(',', array_fill(0, count($months), '?'));
+            $recordsQuery->whereRaw("CAST(strftime('%m', json_extract(payload, '\$.TANGGAL_TRANSAKSI')) AS INTEGER) IN ({$placeholders})", $months);
+        }
+        $records = $recordsQuery
             ->orderByRaw("json_extract(payload, '\$.TANGGAL_TRANSAKSI')")
             ->orderBy('id')
             ->get(['payload'])
@@ -861,14 +924,14 @@ final class SpjPeriodicReportPrintService
             }
             $amount = (float) ($payload['JUMLAH'] ?? 0);
             $month = (int) substr((string) ($payload['TANGGAL_TRANSAKSI'] ?? ''), 5, 2);
-            $tahapIndex = $month >= 7 ? 1 : 0;
+            $bucketIndex = $bucketOf($month);
             if ((string) ($payload['REK_BKU'] ?? '') === 'Terima Dana BOS') {
                 $key = (string) ($payload['NO_BUKTI'] ?? '').'|'.(string) ($payload['TANGGAL_TRANSAKSI'] ?? '').'|'.$amount;
                 if (! isset($receivedKeys[$key])) {
                     $receivedKeys[$key] = true;
                     $terimaTotal += $amount;
-                    if ($month >= 1 && $month <= 12) {
-                        $terimaTahap[$tahapIndex] += $amount;
+                    if ($bucketIndex !== null) {
+                        $terimaBucket[$bucketIndex] += $amount;
                     }
                 }
 
@@ -885,10 +948,10 @@ final class SpjPeriodicReportPrintService
                 continue;
             }
             $realisasiLeaf[$code] = ($realisasiLeaf[$code] ?? 0.0) + $amount;
-            if ($month >= 1 && $month <= 12) {
+            if ($bucketIndex !== null) {
                 $group = str_starts_with($code, '5.1') ? '5.1' : (str_starts_with($code, '5.2') ? '5.2' : null);
                 if ($group !== null) {
-                    $realisasiTahap[$group][$tahapIndex] += $amount;
+                    $realisasiBucket[$group][$bucketIndex] += $amount;
                 }
             }
         }
@@ -971,17 +1034,23 @@ final class SpjPeriodicReportPrintService
             'bold' => true, 'section' => false,
         ];
 
-        $belanjaAnggaranTahap = [
-            $anggaranTahap['5.1'][0] + $anggaranTahap['5.2'][0],
-            $anggaranTahap['5.1'][1] + $anggaranTahap['5.2'][1],
-        ];
+        $belanjaAnggaranBucket = [];
+        for ($i = 0; $i < $bucketCount; $i++) {
+            $belanjaAnggaranBucket[] = $anggaranBucket['5.1'][$i] + $anggaranBucket['5.2'][$i];
+        }
         $tahap = [
-            ['no' => '1', 'name' => 'Pendapatan', 'anggaran' => $belanjaAnggaranTahap, 'realisasi' => $terimaTahap],
-            ['no' => '2.1', 'name' => 'Belanja Operasi', 'anggaran' => $anggaranTahap['5.1'], 'realisasi' => $realisasiTahap['5.1']],
-            ['no' => '2.2', 'name' => 'Belanja Modal', 'anggaran' => $anggaranTahap['5.2'], 'realisasi' => $realisasiTahap['5.2']],
-            ['no' => '3.1', 'name' => 'Penerimaan Pembiayaan', 'anggaran' => [0.0, 0.0], 'realisasi' => [0.0, 0.0]],
-            ['no' => '4.1', 'name' => 'Pengeluaran Pembiayaan', 'anggaran' => [0.0, 0.0], 'realisasi' => [0.0, 0.0]],
+            ['no' => '1', 'name' => 'Pendapatan', 'anggaran' => $belanjaAnggaranBucket, 'realisasi' => $terimaBucket],
+            ['no' => '2.1', 'name' => 'Belanja Operasi', 'anggaran' => $anggaranBucket['5.1'], 'realisasi' => $realisasiBucket['5.1']],
+            ['no' => '2.2', 'name' => 'Belanja Modal', 'anggaran' => $anggaranBucket['5.2'], 'realisasi' => $realisasiBucket['5.2']],
+            ['no' => '3.1', 'name' => 'Penerimaan Pembiayaan', 'anggaran' => $zeros, 'realisasi' => $zeros],
+            ['no' => '4.1', 'name' => 'Pengeluaran Pembiayaan', 'anggaran' => $zeros, 'realisasi' => $zeros],
         ];
+
+        $periodLine = match ($scope) {
+            SpjPeriodicReportRegistry::SCOPE_QUARTERLY => 'TRIWULAN : '.($roman[(int) $period] ?? (string) $period).' TAHUN : '.$year,
+            SpjPeriodicReportRegistry::SCOPE_SEMESTER => 'SEMESTER : '.($roman[(int) $period] ?? (string) $period).' TAHUN : '.$year,
+            default => '',
+        };
 
         $regency = trim((string) ($school->regency ?? ''));
 
@@ -990,10 +1059,12 @@ final class SpjPeriodicReportPrintService
             'urusan' => '1.01 - PENDIDIKAN',
             'organisasi' => trim((string) ($school->npsn ?? '').' - '.mb_strtoupper((string) ($school->name ?? ''))),
             'tahun' => $year,
+            'periodLine' => $periodLine,
+            'emberLabel' => $bucketLabels,
             'rincian' => $rincian,
             'tahap' => $tahap,
             'signedPlace' => filled($school->district ?? null) ? 'Kec. '.$school->district : (string) ($school->desa ?? ''),
-            'signedDate' => Carbon::create($year, 12, 31)->translatedFormat('d F Y'),
+            'signedDate' => Carbon::create($year, max($months), 1)->endOfMonth()->translatedFormat('d F Y'),
         ];
     }
 

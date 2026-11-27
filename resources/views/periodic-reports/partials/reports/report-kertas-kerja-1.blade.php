@@ -10,6 +10,7 @@
         $kkDefaultWidths = [
             'rincian' => ['11%', '31%', '15%', '15%', '14%', '14%'],
             'tahap' => ['6%', '22%', '12%', '12%', '12%', '12%', '12%', '12%'],
+            'tahap_bulan' => ['5%', '15%', '10%', '10%', '10%', '10%', '10%', '10%', '10%', '10%'],
             'signature' => ['50%', '50%'],
         ];
         $kkWidths = array_replace(
@@ -17,12 +18,16 @@
             (array) config('spj.periodic_report_column_widths.kertas_kerja', []),
         );
         $kkRincianWidths = (array) $kkWidths['rincian'];
-        $kkTahapWidths = (array) $kkWidths['tahap'];
+        $kkEmberLabel = (array) ($kertasKerja['emberLabel'] ?? ['Tahap I', 'Tahap II']);
+        $kkTahapWidths = (array) (count($kkEmberLabel) > 2 ? $kkWidths['tahap_bulan'] : $kkWidths['tahap']);
         $kkSignatureWidths = (array) $kkWidths['signature'];
     @endphp
 
     <h1 class="doc-title">LEMBAR KERTAS KERJA UNIT KERJA</h1>
     <div class="doc-subtitle">{{ $kertasKerja['pemerintah'] }}<br>TAHUN ANGGARAN {{ $kertasKerja['tahun'] }}</div>
+    @if (!empty($kertasKerja['periodLine']))
+        <div class="doc-subtitle">{{ $kertasKerja['periodLine'] }}</div>
+    @endif
 
     <table class="meta-table page-break-avoid">
         @include('periodic-reports.partials.reports.colgroup', ['widths' => ['22%', '78%']])
@@ -82,15 +87,17 @@
             <tr>
                 <th rowspan="2">No.</th>
                 <th rowspan="2">Uraian</th>
-                <th colspan="3">Anggaran</th>
-                <th colspan="3">Realisasi</th>
+                <th colspan="{{ count($kkEmberLabel) + 1 }}">Anggaran</th>
+                <th colspan="{{ count($kkEmberLabel) + 1 }}">Realisasi</th>
             </tr>
             <tr>
-                <th>Tahap I</th>
-                <th>Tahap II</th>
+                @foreach ($kkEmberLabel as $labelEmber)
+                    <th>{{ $labelEmber }}</th>
+                @endforeach
                 <th>Jumlah</th>
-                <th>Tahap I</th>
-                <th>Tahap II</th>
+                @foreach ($kkEmberLabel as $labelEmber)
+                    <th>{{ $labelEmber }}</th>
+                @endforeach
                 <th>Jumlah</th>
             </tr>
         </thead>
@@ -99,12 +106,14 @@
                 <tr>
                     <td style="text-align: center;">{{ $barisTahap['no'] }}</td>
                     <td>{{ $barisTahap['name'] }}</td>
-                    <td class="money">{{ $rupiah($barisTahap['anggaran'][0]) }}</td>
-                    <td class="money">{{ $rupiah($barisTahap['anggaran'][1]) }}</td>
-                    <td class="money">{{ $rupiah($barisTahap['anggaran'][0] + $barisTahap['anggaran'][1]) }}</td>
-                    <td class="money">{{ $rupiah($barisTahap['realisasi'][0]) }}</td>
-                    <td class="money">{{ $rupiah($barisTahap['realisasi'][1]) }}</td>
-                    <td class="money">{{ $rupiah($barisTahap['realisasi'][0] + $barisTahap['realisasi'][1]) }}</td>
+                    @foreach ($barisTahap['anggaran'] as $nilaiEmber)
+                        <td class="money">{{ $rupiah($nilaiEmber) }}</td>
+                    @endforeach
+                    <td class="money">{{ $rupiah(array_sum($barisTahap['anggaran'])) }}</td>
+                    @foreach ($barisTahap['realisasi'] as $nilaiEmber)
+                        <td class="money">{{ $rupiah($nilaiEmber) }}</td>
+                    @endforeach
+                    <td class="money">{{ $rupiah(array_sum($barisTahap['realisasi'])) }}</td>
                 </tr>
             @endforeach
         </tbody>

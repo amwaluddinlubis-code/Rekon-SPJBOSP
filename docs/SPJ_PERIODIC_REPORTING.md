@@ -20,8 +20,8 @@ Panduan fitur per-format laporan (aturan nilai, mapping sel, batasan presenter) 
 ## Paket laporan
 
 Daftar di bawah adalah cerminan langsung dari
-`SpjPeriodicReportRegistry::packages()`: **50 slot** (bulanan 16 + triwulan 12
-+ semester 12 + tahunan 10) dari **21 report key** berbeda. Bila daftar ini
+`SpjPeriodicReportRegistry::packages()`: **52 slot** (bulanan 16 + triwulan 13
++ semester 13 + tahunan 10) dari **21 report key** berbeda. Bila daftar ini
 berbeda dengan registry, registry yang benar.
 
 ### Bulanan
@@ -61,6 +61,7 @@ triwulan induk bila pecahan hanya terkoordinat per triwulan).
 - Berita Acara Rekonsiliasi (`berita_acara_rekonsiliasi`)
 - Lampiran Berita Acara Rekonsiliasi (`lampiran_berita_acara_rekonsiliasi`)
 - Laporan BPK Format BOS (`bpk_bos`)
+- Lembar Kertas Kerja (`kertas_kerja`)
 - Format BOS A-1 (`bos_a1`)
 - Laporan Barang Habis Pakai (`laporan_bhp`)
 - Laporan Belanja Modal / Aset (`laporan_bma`)
@@ -79,6 +80,7 @@ Periode valid: triwulan `1..4`.
 - Lampiran Berita Acara Rekonsiliasi (`lampiran_berita_acara_rekonsiliasi`)
 - Rekap Belanja Barang Milik Daerah (Aset) (`rekap_bmd`)
 - Laporan BPK Format BOS (`bpk_bos`)
+- Lembar Kertas Kerja (`kertas_kerja`)
 - Laporan Barang Habis Pakai (`laporan_bhp`)
 - Laporan Belanja Modal / Aset (`laporan_bma`)
 

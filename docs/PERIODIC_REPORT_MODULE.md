@@ -109,7 +109,8 @@ Status visual/runtime: RVR sampai QA browser/PDF aktual dijalankan.
 
 ## Lembar Kertas Kerja Unit Kerja (model Dinas)
 
-Presentasi `kertas_kerja` (`kertas_kerja`, scope tahunan saja) meniru
+Presentasi `kertas_kerja` (`kertas_kerja`, scope tahunan, semester,
+dan triwulan) meniru
 dokumen resmi Dinas "LEMBAR KERTAS KERJA UNIT KERJA" (contoh acuan:
 SDN 316 Ranto Panjang TA 2026, total Rp 216.000.000 — seluruh jumlah
 hierarki dan split tahapnya cocok dengan aturan di bawah): kop
@@ -154,6 +155,16 @@ Tahap I = bulan 1–6 dan Tahap II = bulan 7–12:
   berimbang seperti dokumen asli); realisasi Pendapatan per tahap =
   Terima Dana BOS distinct per semester; realisasi belanja per tahap
   dari bulan tanggal transaksi baris kas.
+
+Varian per periode (semester/triwulan): kop menambah baris
+`SEMESTER : … TAHUN : …` / `TRIWULAN : … TAHUN : …` dan tanggal tanda
+tangan menjadi akhir bulan terakhir periode. Tabel 1 dibatasi pada
+periode: anggaran adalah jumlah pecahan periode yang bulannya masuk
+cakupan (bukan pagu tahunan), realisasi hanya baris kas pada bulan
+cakupan. Tabel 2 membagi periode ke ember sub-periode: semester
+menjadi dua triwulannya, triwulan menjadi tiga bulannya (kolom
+Anggaran/Realisasi per ember + Jumlah), dengan aturan nilai yang
+sama per ember.
 
 Implementasi: `SpjPeriodicReportPrintService::kertasKerjaData/
 kertasKerjaColumns/kertasKerjaRows/kertasKerjaAccountNames` + partial
