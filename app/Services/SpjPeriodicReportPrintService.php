@@ -1024,17 +1024,19 @@ final class SpjPeriodicReportPrintService
         // dikelompokkan dari NAMA rekeningnya (keputusan pengguna);
         // kode hierarki tidak berubah — sub adalah penjabaran isi
         // induk, dan sisa yang tidak cocok masuk baris Lainnya agar
-        // jumlah sub selalu sama dengan induknya. Kelompok
+        // jumlah sub selalu sama dengan induknya. Konsumsi juga
+        // dikenali dari kode persisnya 5.1.02.01.01.0052 dan
+        // 5.1.02.01.01.0055 (ditetapkan pengguna). Kelompok
         // 5.1.02.01.01 pada Bagan Akun Standar adalah Barang Pakai
-        // Habis, jadi awalan itu menjadi cadangan sesudah kata kunci
-        // Konsumsi diperiksa (rekening Makanan dan Minuman berada di
-        // kelompok yang sama).
+        // Habis, jadi awalan itu menjadi cadangan sesudah Konsumsi
+        // diperiksa (rekening Makanan dan Minuman berada di kelompok
+        // yang sama).
         $subRules = [
             '5.1.02.01' => [
                 'display' => ['Belanja Barang Habis Pakai', 'Belanja Konsumsi / Makan Minum'],
                 'lainnya' => 'Belanja Barang Lainnya',
                 'match' => [
-                    ['Belanja Konsumsi / Makan Minum', ['makanan dan minuman', 'makan minum', 'konsumsi'], []],
+                    ['Belanja Konsumsi / Makan Minum', ['makanan dan minuman', 'makan minum', 'konsumsi'], ['5.1.02.01.01.0052', '5.1.02.01.01.0055']],
                     ['Belanja Barang Habis Pakai', ['habis pakai', 'pakai habis'], ['5.1.02.01.01']],
                 ],
             ],

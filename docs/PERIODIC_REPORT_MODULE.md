@@ -177,7 +177,9 @@ di bawah induk (kata kunci: `makanan dan minuman`/`makan
 minum`/`konsumsi` diperiksa lebih dulu, lalu
 `habis pakai`/`pakai habis` atau awalan kelompok BAS
 `5.1.02.01.01`; jasa: `honor`, `listrik`, `paket data`/`internet`,
-`sewa`, `upah`). Sisa yang tidak cocok masuk **Belanja Barang
+`sewa`, `upah`). Konsumsi juga dikenali dari kode persisnya
+`5.1.02.01.01.0052` dan `5.1.02.01.01.0055` (ditetapkan pengguna),
+walau nama rekeningnya tidak memuat kata kunci. Sisa yang tidak cocok masuk **Belanja Barang
 Lainnya** / **Belanja Jasa Lainnya** agar jumlah sub selalu sama
 dengan induknya; sub tanpa nilai tidak ditampilkan. Berlaku untuk
 anggaran maupun realisasi di semua varian scope.

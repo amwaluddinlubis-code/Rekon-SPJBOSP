@@ -244,6 +244,13 @@ class KertasKerjaReportTest extends TestCase
             'KODE_REKENING' => '5.1.02.02.01.0013', 'NAMA_REKENING' => 'Belanja Jasa Operator',
             'URAIAN' => 'Jasa operator', 'JUMLAH' => 7000000,
         ]);
+        // Kode konsumsi kedua (0055) dengan nama tanpa kata kunci:
+        // harus tetap masuk Konsumsi dari kodenya.
+        $this->seedMirrorRow('arkas_mirror_rapbs', 'R-KK-7', [
+            'ID_RAPBS' => 'R-KK-7', 'ID_ANGGARAN' => 'ANG-1', 'ID_REF_SUMBER_DANA' => 1,
+            'KODE_REKENING' => '5.1.02.01.01.0055', 'NAMA_REKENING' => 'Belanja Mamin Kegiatan',
+            'URAIAN' => 'Mamin kegiatan', 'JUMLAH' => 3000000,
+        ]);
         $this->seedMirrorRow('arkas_mirror_kas_umum', 'K-KK-7', [
             'ID_KAS_UMUM' => 'K-KK-7', 'KATEGORI_BKU' => 'BELANJA', 'NO_BUKTI' => 'BPU07',
             'TANGGAL_TRANSAKSI' => '2026-04-10', 'URAIAN' => 'Bayar honor narasumber',
@@ -254,6 +261,11 @@ class KertasKerjaReportTest extends TestCase
             'TANGGAL_TRANSAKSI' => '2026-04-11', 'URAIAN' => 'Beli konsumsi rapat',
             'KODE_REKENING' => '5.1.02.01.01.0052', 'JUMLAH' => 2000000,
         ]);
+        $this->seedMirrorRow('arkas_mirror_kas_umum', 'K-KK-9', [
+            'ID_KAS_UMUM' => 'K-KK-9', 'KATEGORI_BKU' => 'BELANJA', 'NO_BUKTI' => 'BPU09',
+            'TANGGAL_TRANSAKSI' => '2026-04-12', 'URAIAN' => 'Beli mamin kegiatan',
+            'KODE_REKENING' => '5.1.02.01.01.0055', 'JUMLAH' => 1000000,
+        ]);
 
         $payload = app(SpjPeriodicReportPrintService::class)->build('tahunan', 'kertas_kerja', null);
         $rincian = collect($payload['kertasKerja']['rincian']);
@@ -262,8 +274,8 @@ class KertasKerjaReportTest extends TestCase
         // generik), Konsumsi dari kata kunci nama rekening.
         $this->assertSame(100000000.0, $byName['Belanja Barang Habis Pakai']['anggaran']);
         $this->assertSame(50000000.0, $byName['Belanja Barang Habis Pakai']['realisasi']);
-        $this->assertSame(5000000.0, $byName['Belanja Konsumsi / Makan Minum']['anggaran']);
-        $this->assertSame(2000000.0, $byName['Belanja Konsumsi / Makan Minum']['realisasi']);
+        $this->assertSame(8000000.0, $byName['Belanja Konsumsi / Makan Minum']['anggaran']);
+        $this->assertSame(3000000.0, $byName['Belanja Konsumsi / Makan Minum']['realisasi']);
         // Jasa: Honor cocok kata kunci; Jasa Operator masuk Lainnya.
         $this->assertSame(10000000.0, $byName['Belanja Honor']['anggaran']);
         $this->assertSame(4000000.0, $byName['Belanja Honor']['realisasi']);
