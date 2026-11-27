@@ -1,6 +1,6 @@
 # SPJ Periodic Reporting
 
-Terakhir diverifikasi terhadap source: **2026-11-07** (`raw-rkas`, branch `main`)
+Terakhir diverifikasi terhadap source: **2026-11-28** (`raw-rkas`, branch `main`)
 
 Status: **REGISTRY + DATA ENGINE + INTERNAL PRINT/PDF IMPLEMENTED / VISUAL RUNTIME RVR**
 
@@ -20,8 +20,8 @@ Panduan fitur per-format laporan (aturan nilai, mapping sel, batasan presenter) 
 ## Paket laporan
 
 Daftar di bawah adalah cerminan langsung dari
-`SpjPeriodicReportRegistry::packages()`: **49 slot** (bulanan 16 + triwulan 12
-+ semester 12 + tahunan 9) dari **20 report key** berbeda. Bila daftar ini
+`SpjPeriodicReportRegistry::packages()`: **50 slot** (bulanan 16 + triwulan 12
++ semester 12 + tahunan 10) dari **21 report key** berbeda. Bila daftar ini
 berbeda dengan registry, registry yang benar.
 
 ### Bulanan
@@ -96,6 +96,7 @@ Periode valid: semester `1..2`. K-2 pada scope ini merender kolom
 - Rekap Belanja Dana BOS (`rekap_belanja_dana_bos`)
 - Rekapitulasi Pengeluaran Dana BOS (K7A) (`rekapitulasi_pengeluaran_dana_bos`)
 - Laporan BPK Format BOS (`bpk_bos`)
+- Lembar Kertas Kerja (`kertas_kerja`)
 - Laporan Barang Habis Pakai (`laporan_bhp`)
 - Laporan Belanja Modal / Aset (`laporan_bma`)
 

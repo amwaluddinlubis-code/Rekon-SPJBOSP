@@ -111,6 +111,7 @@ final class SpjPeriodicReportRegistry
                 $this->report('rekap_belanja_dana_bos', 'Rekap Belanja Dana BOS'),
                 $this->report('rekapitulasi_pengeluaran_dana_bos', 'Rekapitulasi Pengeluaran Dana BOS (K7A)'),
                 $this->report('bpk_bos', 'Laporan BPK Format BOS'),
+                $this->report('kertas_kerja', 'Lembar Kertas Kerja'),
                 $this->report('laporan_bhp', 'Laporan Barang Habis Pakai'),
                 $this->report('laporan_bma', 'Laporan Belanja Modal / Aset'),
             ],

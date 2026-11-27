@@ -15,7 +15,7 @@ class SpjPeriodicReportRegistryTest extends TestCase
         $this->assertSame(16, count($packages['bulan']));
         $this->assertSame(12, count($packages['triwulan']));
         $this->assertSame(12, count($packages['semester']));
-        $this->assertSame(9, count($packages['tahunan']));
+        $this->assertSame(10, count($packages['tahunan']));
 
         $this->assertSame([
             'SPTJM',
@@ -74,6 +74,7 @@ class SpjPeriodicReportRegistryTest extends TestCase
             'Rekap Belanja Dana BOS',
             'Rekapitulasi Pengeluaran Dana BOS (K7A)',
             'Laporan BPK Format BOS',
+            'Lembar Kertas Kerja',
             'Laporan Barang Habis Pakai',
             'Laporan Belanja Modal / Aset',
         ], array_column($packages['tahunan'], 'label'));

@@ -25,6 +25,9 @@ final class SpjPeriodicReportPrintService
     /** @var array{bank:float,cash:float,total:float} */
     private array $bkuClosing = ['bank' => 0.0, 'cash' => 0.0, 'total' => 0.0];
 
+    /** @var array<string,mixed>|null */
+    private ?array $kertasKerjaCache = null;
+
     /** @return array<string,mixed>|null */
     public function build(string $scope, string $reportKey, ?int $period): ?array
     {
@@ -101,6 +104,9 @@ final class SpjPeriodicReportPrintService
         if ($presentation === 'item_recap') {
             $extra['itemRecap'] = $this->itemRecapData($scope, $period, $reportKey, $summary, $school, (int) ($year->year ?: now()->year), $rows);
         }
+        if ($presentation === 'kertas_kerja') {
+            $extra['kertasKerja'] = $this->kertasKerjaData();
+        }
 
         return [
             ...$payload,
@@ -137,6 +143,7 @@ final class SpjPeriodicReportPrintService
             'rpd_bos' => 'rpd',
             'sptjm' => 'sptjm_doc',
             'laporan_bhp', 'laporan_bma' => 'item_recap',
+            'kertas_kerja' => 'kertas_kerja',
             'rekap_belanja_modal_barang_jasa', 'rekap_bmd',
             'rekap_belanja_dana_bos' => 'account_summary',
             'lampiran_berita_acara_rekonsiliasi' => 'transaction_recap',
@@ -162,6 +169,7 @@ final class SpjPeriodicReportPrintService
             'rpd' => [[], []],
             'sptjm_doc' => [[], []],
             'item_recap' => [$this->itemRecapColumns(), $this->itemRecapRows($scope, $period, $reportKey)],
+            'kertas_kerja' => [$this->kertasKerjaColumns(), $this->kertasKerjaRows()],
             'account_summary' => [$this->accountColumns(), $this->accountRows($transactions)],
             'transaction_recap' => [$this->recapColumns(), $this->recapRows($transactions)],
             'bos_a1' => [[], []],
@@ -601,6 +609,313 @@ final class SpjPeriodicReportPrintService
             'total' => (float) array_sum(array_map(fn (array $row): float => (float) ($row['amount'] ?? 0), $rows)),
             'signedPlace' => filled($school->district ?? null) ? 'Kec. '.$school->district : '',
             'signedDate' => $signedDate,
+        ];
+    }
+
+    /** @return list<array{key:string,label:string,type:string}> */
+    private function kertasKerjaColumns(): array
+    {
+        return [
+            ['key' => 'code', 'label' => 'Kode Rekening', 'type' => 'text'],
+            ['key' => 'name', 'label' => 'Uraian', 'type' => 'text'],
+            ['key' => 'anggaran', 'label' => 'Anggaran', 'type' => 'money'],
+            ['key' => 'realisasi', 'label' => 'Realisasi', 'type' => 'money'],
+            ['key' => 'sisa', 'label' => 'Sisa', 'type' => 'money'],
+            ['key' => 'persen', 'label' => '%', 'type' => 'text'],
+        ];
+    }
+
+    /** @return list<array<string,mixed>> */
+    private function kertasKerjaRows(): array
+    {
+        return array_map(fn (array $row): array => [
+            'code' => $row['code'],
+            'name' => $row['name'],
+            'anggaran' => $row['anggaran'],
+            'realisasi' => $row['realisasi'],
+            'sisa' => $row['sisa'] ?? '',
+            'persen' => $row['persen'],
+            'row_class' => ($row['bold'] ?? false) ? 'kk-bold' : '',
+        ], $this->kertasKerjaData()['rincian']);
+    }
+
+    /**
+     * Nama rekening kanonis Bagan Akun Standar untuk simpul tampilan
+     * Lembar Kertas Kerja (mengikuti dokumen resmi Dinas).
+     *
+     * @return array<string,string>
+     */
+    private function kertasKerjaAccountNames(): array
+    {
+        return [
+            '5' => 'BELANJA',
+            '5.1' => 'BELANJA OPERASI',
+            '5.1.01' => 'BELANJA PEGAWAI',
+            '5.1.02' => 'BELANJA BARANG DAN JASA',
+            '5.1.02.01' => 'BELANJA BARANG',
+            '5.1.02.02' => 'BELANJA JASA',
+            '5.1.02.03' => 'BELANJA PEMELIHARAAN',
+            '5.1.02.04' => 'BELANJA PERJALANAN DINAS',
+            '5.2' => 'BELANJA MODAL',
+            '5.2.01' => 'BELANJA MODAL TANAH',
+            '5.2.02' => 'BELANJA MODAL PERALATAN DAN MESIN',
+            '5.2.03' => 'BELANJA MODAL GEDUNG DAN BANGUNAN',
+            '5.2.04' => 'BELANJA MODAL JALAN, JARINGAN, DAN IRIGASI',
+            '5.2.05' => 'BELANJA MODAL ASET TETAP LAINNYA',
+            '5.2.06' => 'BELANJA MODAL ASET LAINNYA',
+        ];
+    }
+
+    /**
+     * Semester (1/2) pecahan rapbs_periode: dari koordinat semester,
+     * fallback bulan, fallback triwulan. Null bila tak terkoordinat.
+     */
+    private function kertasKerjaFractionSemester(array $fraction): ?int
+    {
+        $semester = (int) ($fraction['__SEMESTER_NUMBER'] ?? 0);
+        if ($semester === 1 || $semester === 2) {
+            return $semester;
+        }
+        $month = (int) ($fraction['__MONTH_NUMBER'] ?? 0);
+        if ($month >= 1 && $month <= 12) {
+            return (int) ceil($month / 6);
+        }
+        $quarter = (int) ($fraction['__QUARTER_NUMBER'] ?? 0);
+        if ($quarter >= 1 && $quarter <= 4) {
+            return $quarter <= 2 ? 1 : 2;
+        }
+
+        return null;
+    }
+
+    /**
+     * Lembar Kertas Kerja Unit Kerja (model dokumen Dinas): rincian
+     * anggaran vs realisasi per kode rekening + rencana pelaksanaan
+     * anggaran per Tahap (Tahap I = bulan 1–6, Tahap II = bulan 7–12).
+     *
+     * Aturan nilai:
+     * - anggaran per rekening dari snapshot revisi disahkan terakhir
+     *   (pola yang sama dengan RPD); kode lebih dalam dari 4 segmen
+     *   digulung ke induk 4 segmennya;
+     * - anggaran per tahap dari pecahan arkas_mirror_rapbs_periode
+     *   per semester; baris tanpa pecahan terkoordinat tidak ikut
+     *   kolom tahap (preseden RPD), sehingga Jumlah tahap adalah
+     *   jumlah pecahannya;
+     * - realisasi belanja dari baris kas BELANJA induk (anak pajak
+     *   dikeluarkan seperti Laporan BHP/BMA), bruto JUMLAH per
+     *   KODE_REKENING, cocok sumber dana aktif;
+     * - realisasi pendapatan = Terima Dana BOS distinct
+     *   (bukti+tanggal+nominal) seperti BPK/rekap BOSP;
+     * - anggaran pendapatan per tahap mengikuti total belanja per
+     *   tahap (anggaran berimbang, seperti dokumen aslinya).
+     *
+     * @return array<string,mixed>
+     */
+    private function kertasKerjaData(): array
+    {
+        if ($this->kertasKerjaCache !== null) {
+            return $this->kertasKerjaCache;
+        }
+
+        $yearModel = FiscalYear::query()->with('fundSource')->find($this->context->fiscalYearId());
+        $year = (int) ($yearModel?->year ?: now()->year);
+        $fundSourceId = (int) ($this->context->fundSourceId() ?? 0);
+        $school = $this->context->school();
+        $fundName = (string) ($yearModel?->fundSource?->name ?? $yearModel?->fund_source ?? 'Dana BOSP');
+
+        /** @var array<string,float> $anggaranLeaf */
+        $anggaranLeaf = [];
+        /** @var array<string,string> $namaRekening */
+        $namaRekening = [];
+        /** @var array<string,array{0:float,1:float}> $anggaranTahap */
+        $anggaranTahap = ['5.1' => [0.0, 0.0], '5.2' => [0.0, 0.0]];
+
+        if ($fundSourceId > 0) {
+            $revisions = $this->budgets->revisions($fundSourceId, $year);
+            $latestApprovedId = collect($revisions)->where('status', 'approved')->last()['id'] ?? null;
+            $snapshot = $this->budgets->snapshot($fundSourceId, $year, $latestApprovedId === null ? null : [$latestApprovedId]);
+            foreach (($snapshot['rows'] ?? collect()) as $row) {
+                $code = trim((string) ($row['account_code'] ?? ''));
+                if ($code === '' || ! str_starts_with($code, '5')) {
+                    continue;
+                }
+                $anggaranLeaf[$code] = ($anggaranLeaf[$code] ?? 0.0) + (float) ($row['amount'] ?? 0);
+                $name = trim((string) ($row['account_name'] ?? ''));
+                if ($name !== '' && ! isset($namaRekening[$code])) {
+                    $namaRekening[$code] = $name;
+                }
+                $group = str_starts_with($code, '5.1') ? '5.1' : (str_starts_with($code, '5.2') ? '5.2' : null);
+                if ($group === null) {
+                    continue;
+                }
+                foreach ((array) ($row['periods'] ?? []) as $fraction) {
+                    if (! is_array($fraction)) {
+                        continue;
+                    }
+                    $semester = $this->kertasKerjaFractionSemester($fraction);
+                    if ($semester === null) {
+                        continue;
+                    }
+                    $anggaranTahap[$group][$semester - 1] += (float) (ArkasMirrorResolver::field($fraction, ['JUMLAH', 'AMOUNT', 'JUMLAH_TOTAL']) ?? 0);
+                }
+            }
+        }
+
+        /** @var array<string,float> $realisasiLeaf */
+        $realisasiLeaf = [];
+        /** @var array<string,array{0:float,1:float}> $realisasiTahap */
+        $realisasiTahap = ['5.1' => [0.0, 0.0], '5.2' => [0.0, 0.0]];
+        /** @var array{0:float,1:float} $terimaTahap */
+        $terimaTahap = [0.0, 0.0];
+        $terimaTotal = 0.0;
+
+        $records = DB::connection('school')->table('arkas_mirror_kas_umum')
+            ->whereRaw("CAST(strftime('%Y', json_extract(payload, '\$.TANGGAL_TRANSAKSI')) AS INTEGER) = ?", [$year])
+            ->orderByRaw("json_extract(payload, '\$.TANGGAL_TRANSAKSI')")
+            ->orderBy('id')
+            ->get(['payload'])
+            ->map(fn ($row): array => array_change_key_case(json_decode((string) $row->payload, true) ?? [], CASE_UPPER));
+
+        $receivedKeys = [];
+        foreach ($records as $payload) {
+            if ($fundSourceId > 0 && ! $this->kasMatchesFund($payload, $fundSourceId)) {
+                continue;
+            }
+            $amount = (float) ($payload['JUMLAH'] ?? 0);
+            $month = (int) substr((string) ($payload['TANGGAL_TRANSAKSI'] ?? ''), 5, 2);
+            $tahapIndex = $month >= 7 ? 1 : 0;
+            if ((string) ($payload['REK_BKU'] ?? '') === 'Terima Dana BOS') {
+                $key = (string) ($payload['NO_BUKTI'] ?? '').'|'.(string) ($payload['TANGGAL_TRANSAKSI'] ?? '').'|'.$amount;
+                if (! isset($receivedKeys[$key])) {
+                    $receivedKeys[$key] = true;
+                    $terimaTotal += $amount;
+                    if ($month >= 1 && $month <= 12) {
+                        $terimaTahap[$tahapIndex] += $amount;
+                    }
+                }
+
+                continue;
+            }
+            if (strtoupper((string) ($payload['KATEGORI_BKU'] ?? '')) !== 'BELANJA') {
+                continue;
+            }
+            if ($this->itemRecapIsTaxChild($payload)) {
+                continue;
+            }
+            $code = trim((string) ($payload['KODE_REKENING'] ?? ''));
+            if ($code === '' || ! str_starts_with($code, '5')) {
+                continue;
+            }
+            $realisasiLeaf[$code] = ($realisasiLeaf[$code] ?? 0.0) + $amount;
+            if ($month >= 1 && $month <= 12) {
+                $group = str_starts_with($code, '5.1') ? '5.1' : (str_starts_with($code, '5.2') ? '5.2' : null);
+                if ($group !== null) {
+                    $realisasiTahap[$group][$tahapIndex] += $amount;
+                }
+            }
+        }
+
+        // Simpul tampilan: semua awalan kode daun sampai 4 segmen.
+        $canonical = $this->kertasKerjaAccountNames();
+        $nodeCodes = [];
+        foreach (array_keys($anggaranLeaf + $realisasiLeaf) as $code) {
+            $segments = explode('.', $code);
+            $depth = min(4, count($segments));
+            for ($d = 1; $d <= $depth; $d++) {
+                $nodeCodes[implode('.', array_slice($segments, 0, $d))] = true;
+            }
+        }
+        $sumUnder = function (array $leaf, string $node): float {
+            $total = 0.0;
+            foreach ($leaf as $code => $value) {
+                if ($code === $node || str_starts_with($code, $node.'.')) {
+                    $total += $value;
+                }
+            }
+
+            return $total;
+        };
+        $nodes = [];
+        foreach (array_keys($nodeCodes) as $node) {
+            $anggaran = $sumUnder($anggaranLeaf, $node);
+            $realisasi = $sumUnder($realisasiLeaf, $node);
+            if ($anggaran <= 0 && $realisasi <= 0) {
+                continue;
+            }
+            $name = $canonical[$node] ?? $namaRekening[$node] ?? null;
+            if ($name === null) {
+                foreach ($namaRekening as $code => $leafName) {
+                    if (str_starts_with($code, $node.'.')) {
+                        $name = $leafName;
+                        break;
+                    }
+                }
+            }
+            $nodes[] = [
+                'code' => $node,
+                'name' => mb_strtoupper((string) ($name ?? $node)),
+                'level' => substr_count($node, '.'),
+                'anggaran' => $anggaran,
+                'realisasi' => $realisasi,
+            ];
+        }
+        usort($nodes, fn (array $a, array $b): int => strcmp($a['code'], $b['code']));
+
+        $totalAnggaran = $sumUnder($anggaranLeaf, '5');
+        $totalRealisasi = $sumUnder($realisasiLeaf, '5');
+
+        $buatBaris = function (string $code, string $name, int $level, float $anggaran, float $realisasi, bool $bold, bool $section = false): array {
+            return [
+                'code' => $code,
+                'name' => $name,
+                'level' => $level,
+                'anggaran' => $anggaran,
+                'realisasi' => $realisasi,
+                'sisa' => $anggaran - $realisasi,
+                'persen' => $anggaran > 0 ? number_format($realisasi / $anggaran * 100, 1, ',', '.').'%' : '-',
+                'bold' => $bold,
+                'section' => $section,
+            ];
+        };
+
+        $rincian = [];
+        $rincian[] = $buatBaris('', 'PENDAPATAN', 0, $totalAnggaran, $terimaTotal, true, true);
+        $rincian[] = $buatBaris('', mb_strtoupper($fundName), 1, $totalAnggaran, $terimaTotal, false);
+        $rincian[] = $buatBaris('', 'JUMLAH PENDAPATAN', 0, $totalAnggaran, $terimaTotal, true);
+        foreach ($nodes as $node) {
+            $rincian[] = $buatBaris($node['code'], $node['name'], $node['level'], $node['anggaran'], $node['realisasi'], $node['level'] <= 1);
+        }
+        $rincian[] = $buatBaris('', 'JUMLAH BELANJA', 0, $totalAnggaran, $totalRealisasi, true);
+        $surplus = $terimaTotal - $totalRealisasi;
+        $rincian[] = [
+            'code' => '', 'name' => 'SURPLUS / (DEFISIT)', 'level' => 0,
+            'anggaran' => 0.0, 'realisasi' => $surplus, 'sisa' => null, 'persen' => '-',
+            'bold' => true, 'section' => false,
+        ];
+
+        $belanjaAnggaranTahap = [
+            $anggaranTahap['5.1'][0] + $anggaranTahap['5.2'][0],
+            $anggaranTahap['5.1'][1] + $anggaranTahap['5.2'][1],
+        ];
+        $tahap = [
+            ['no' => '1', 'name' => 'Pendapatan', 'anggaran' => $belanjaAnggaranTahap, 'realisasi' => $terimaTahap],
+            ['no' => '2.1', 'name' => 'Belanja Operasi', 'anggaran' => $anggaranTahap['5.1'], 'realisasi' => $realisasiTahap['5.1']],
+            ['no' => '2.2', 'name' => 'Belanja Modal', 'anggaran' => $anggaranTahap['5.2'], 'realisasi' => $realisasiTahap['5.2']],
+            ['no' => '3.1', 'name' => 'Penerimaan Pembiayaan', 'anggaran' => [0.0, 0.0], 'realisasi' => [0.0, 0.0]],
+            ['no' => '4.1', 'name' => 'Pengeluaran Pembiayaan', 'anggaran' => [0.0, 0.0], 'realisasi' => [0.0, 0.0]],
+        ];
+
+        $regency = trim((string) ($school->regency ?? ''));
+
+        return $this->kertasKerjaCache = [
+            'pemerintah' => 'PEMERINTAH '.mb_strtoupper($regency !== '' ? $regency : 'Kabupaten/Kota'),
+            'urusan' => '1.01 - PENDIDIKAN',
+            'organisasi' => trim((string) ($school->npsn ?? '').' - '.mb_strtoupper((string) ($school->name ?? ''))),
+            'tahun' => $year,
+            'rincian' => $rincian,
+            'tahap' => $tahap,
+            'signedPlace' => filled($school->district ?? null) ? 'Kec. '.$school->district : (string) ($school->desa ?? ''),
+            'signedDate' => Carbon::create($year, 12, 31)->translatedFormat('d F Y'),
         ];
     }
 

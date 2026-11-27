@@ -90,11 +90,12 @@ class SpjPeriodicReportRegistryTest extends TestCase
             'Rekap Belanja Dana BOS',
             'Rekapitulasi Pengeluaran Dana BOS (K7A)',
             'Laporan BPK Format BOS',
+            'Lembar Kertas Kerja',
             'Laporan Barang Habis Pakai',
             'Laporan Belanja Modal / Aset',
         ], array_column($registry->forScope(SpjPeriodicReportRegistry::SCOPE_ANNUAL), 'label'));
 
-        $this->assertSame(49, array_sum(array_map('count', $registry->packages())));
+        $this->assertSame(50, array_sum(array_map('count', $registry->packages())));
     }
 
     #[Test]

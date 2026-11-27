@@ -1,14 +1,14 @@
 # Modul Laporan Periode
 
-Terakhir diperbarui: **2026-11-07** (`raw-rkas`, branch `main`)
+Terakhir diperbarui: **2026-11-28** (`raw-rkas`, branch `main`)
 
 Dokumen ini adalah panduan fitur laporan periode (`/laporan-periode`): generator
 internal APP-SPJ untuk cetak browser dan PDF, terpisah dari template Paket SPJ.
 
 Status: **ACTIVE FEATURE GUIDE / PRINT, PDF, DAN EXCEL SOURCE IMPLEMENTED /
 VISUAL RUNTIME RVR**. Kontrak teknis modul (registry, scope, boundary data)
-berada di `SPJ_PERIODIC_REPORTING.md`. Registry aktual berisi **49 slot**
-(bulanan 16 + triwulan 12 + semester 12 + tahunan 9) dari **20 report key**.
+berada di `SPJ_PERIODIC_REPORTING.md`. Registry aktual berisi **50 slot**
+(bulanan 16 + triwulan 12 + semester 12 + tahunan 10) dari **21 report key**.
 Daftar per scope dan key berada di kontrak teknis; dokumen ini menjelaskan
 aturan nilai per format yang sudah mempunyai presenter khusus.
 
@@ -105,6 +105,62 @@ generik dikecualikan). Ekspor Excel memakai penulis tabel generik dari
 kolom/baris payload yang sama. Lebar kolom dapat dikustom lewat
 `config('spj.periodic_report_column_widths.item_recap')` (kunci
 `identity`/`table`/`signature`). Dikunci oleh `LaporanBhpBmaTest`.
+Status visual/runtime: RVR sampai QA browser/PDF aktual dijalankan.
+
+## Lembar Kertas Kerja Unit Kerja (model Dinas)
+
+Presentasi `kertas_kerja` (`kertas_kerja`, scope tahunan saja) meniru
+dokumen resmi Dinas "LEMBAR KERTAS KERJA UNIT KERJA" (contoh acuan:
+SDN 316 Ranto Panjang TA 2026, total Rp 216.000.000 — seluruh jumlah
+hierarki dan split tahapnya cocok dengan aturan di bawah): kop
+`PEMERINTAH <kabupaten>` + `TAHUN ANGGARAN`, baris Urusan Pemerintahan
+(`1.01 - PENDIDIKAN`) dan Organisasi (`<NPSN> - <NAMA SEKOLAH>`), lalu
+dua tabel dan tanda tangan tunggal `Mengetahui, Kepala Sekolah`
+bertempat di kecamatan sekolah dan bertanggal 31 Desember tahun
+anggaran. Kertas A4 portrait.
+
+Tabel 1 "Rincian Anggaran Pendapatan dan Belanja Unit Kerja" (Kode
+Rekening | Uraian | Anggaran | Realisasi | Sisa | %):
+
+- simpul tampilan adalah awalan kode rekening sampai 4 segmen
+  (`5`, `5.1`, `5.1.02`, `5.1.02.01`, …); kode daun yang lebih dalam
+  digulung ke induk 4 segmennya; nama simpul memakai peta kanonis
+  Bagan Akun Standar (fallback nama data mirror);
+- anggaran per simpul dari snapshot revisi disahkan terakhir
+  (`ArkasMirrorBudgetService::revisions/snapshot`, pola yang sama
+  dengan RPD);
+- realisasi per simpul dari baris kas `BELANJA` induk per
+  `KODE_REKENING` (bruto `JUMLAH`, cocok sumber dana aktif); anak
+  pajak dikeluarkan dengan aturan yang sama seperti Laporan BHP/BMA;
+- baris `JUMLAH PENDAPATAN`: anggaran = total pagu belanja; realisasi
+  = Terima Dana BOS distinct (bukti+tanggal+nominal, pola BPK/rekap
+  BOSP) setahun penuh; diikuti baris `JUMLAH BELANJA` dan
+  `SURPLUS / (DEFISIT)` (realisasi pendapatan − realisasi belanja).
+
+Tabel 2 "Rencana Pelaksanaan Anggaran Unit Kerja per Tahap" (Uraian |
+Anggaran Tahap I/II/Jumlah | Realisasi Tahap I/II/Jumlah) dengan
+Tahap I = bulan 1–6 dan Tahap II = bulan 7–12:
+
+- baris mengikuti dokumen asli: `1` Pendapatan, `2.1` Belanja Operasi,
+  `2.2` Belanja Modal, `3.1` Penerimaan Pembiayaan, `4.1` Pengeluaran
+  Pembiayaan (pembiayaan selalu 0 — tidak ada sumber datanya);
+- anggaran per tahap dari pecahan `arkas_mirror_rapbs_periode` per
+  semester (koordinat semester, fallback bulan, fallback triwulan);
+  baris RKAS tanpa pecahan terkoordinat tidak ikut kolom tahap
+  (preseden RPD), sehingga Jumlah tahap adalah jumlah pecahannya dan
+  dapat lebih kecil dari pagu tahunan Tabel 1 bila alokasi periode
+  mirror belum lengkap;
+- anggaran Pendapatan per tahap = total belanja per tahap (anggaran
+  berimbang seperti dokumen asli); realisasi Pendapatan per tahap =
+  Terima Dana BOS distinct per semester; realisasi belanja per tahap
+  dari bulan tanggal transaksi baris kas.
+
+Implementasi: `SpjPeriodicReportPrintService::kertasKerjaData/
+kertasKerjaColumns/kertasKerjaRows/kertasKerjaAccountNames` + partial
+`report-kertas-kerja-1.blade.php`. Ekspor Excel memakai penulis tabel
+generik dari baris Tabel 1. Lebar kolom dapat dikustom lewat
+`config('spj.periodic_report_column_widths.kertas_kerja')` (kunci
+`rincian`/`tahap`/`signature`). Dikunci oleh `KertasKerjaReportTest`.
 Status visual/runtime: RVR sampai QA browser/PDF aktual dijalankan.
 
 ## Buku Pembantu Pajak (dimodelkan dari BKP-PAJAK ARKAS)
