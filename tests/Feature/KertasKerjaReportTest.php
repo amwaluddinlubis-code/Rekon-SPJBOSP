@@ -294,6 +294,40 @@ class KertasKerjaReportTest extends TestCase
         $this->assertSame('Belanja Konsumsi / Makan Minum', $names[$pos + 2]);
     }
 
+    public function test_sub_rules_come_from_account_hierarchies_when_present(): void
+    {
+        // Definisi di database menggantikan aturan bawaan: Konsumsi
+        // hanya dari kata kunci "mamin" dan berganti nama tampil.
+        $definitions = [
+            ['account_code' => '5.1.02.01#bhp', 'account_name' => 'Belanja Barang Habis Pakai', 'level' => 5, 'group_key' => 'bhp', 'parent_code' => '5.1.02.01', 'match_keywords' => 'habis pakai,pakai habis', 'match_codes' => '5.1.02.01.01', 'sort_order' => 1, 'check_order' => 2],
+            ['account_code' => '5.1.02.01#konsumsi', 'account_name' => 'Belanja Konsumsi Kegiatan', 'level' => 5, 'group_key' => 'konsumsi', 'parent_code' => '5.1.02.01', 'match_keywords' => 'mamin', 'match_codes' => '', 'sort_order' => 2, 'check_order' => 1],
+            ['account_code' => '5.1.02.01#lainnya_barang', 'account_name' => 'Belanja Barang Lainnya', 'level' => 5, 'group_key' => 'lainnya_barang', 'parent_code' => '5.1.02.01', 'match_keywords' => '', 'match_codes' => '', 'sort_order' => 99, 'check_order' => 99],
+        ];
+        foreach ($definitions as $definition) {
+            DB::connection('school')->table('account_hierarchies')->insert($definition + ['created_at' => now(), 'updated_at' => now()]);
+        }
+        $this->seedMirrorRow('arkas_mirror_rapbs', 'R-KK-5', [
+            'ID_RAPBS' => 'R-KK-5', 'ID_ANGGARAN' => 'ANG-1', 'ID_REF_SUMBER_DANA' => 1,
+            'KODE_REKENING' => '5.1.02.01.01.0052', 'NAMA_REKENING' => 'Belanja Makanan dan Minuman Rapat',
+            'URAIAN' => 'Konsumsi rapat', 'JUMLAH' => 5000000,
+        ]);
+        $this->seedMirrorRow('arkas_mirror_rapbs', 'R-KK-7', [
+            'ID_RAPBS' => 'R-KK-7', 'ID_ANGGARAN' => 'ANG-1', 'ID_REF_SUMBER_DANA' => 1,
+            'KODE_REKENING' => '5.1.02.01.01.0055', 'NAMA_REKENING' => 'Belanja Mamin Kegiatan',
+            'URAIAN' => 'Mamin kegiatan', 'JUMLAH' => 3000000,
+        ]);
+
+        $payload = app(SpjPeriodicReportPrintService::class)->build('tahunan', 'kertas_kerja', null);
+        $byName = collect($payload['kertasKerja']['rincian'])->keyBy('name');
+
+        // Nama tampil mengikuti database; 0055 masuk Konsumsi dari
+        // kata kunci "mamin", sedangkan 0052 (tanpa kata kunci itu
+        // dan tanpa kode cocok pada definisi ini) jatuh ke BHP.
+        $this->assertSame(3000000.0, $byName['Belanja Konsumsi Kegiatan']['anggaran']);
+        $this->assertSame(105000000.0, $byName['Belanja Barang Habis Pakai']['anggaran']);
+        $this->assertArrayNotHasKey('Belanja Konsumsi / Makan Minum', $byName->all());
+    }
+
     public function test_kertas_kerja_rincian_matches_budget_and_realization(): void
     {
         $payload = app(SpjPeriodicReportPrintService::class)->build('tahunan', 'kertas_kerja', null);

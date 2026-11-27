@@ -184,6 +184,18 @@ Lainnya** / **Belanja Jasa Lainnya** agar jumlah sub selalu sama
 dengan induknya; sub tanpa nilai tidak ditampilkan. Berlaku untuk
 anggaran maupun realisasi di semua varian scope.
 
+Definisi sub-rincian tersimpan di database sekolah pada tabel
+`account_hierarchies` sebagai baris definisi (`group_key` terisi,
+`account_code` = induk + `#` + group_key, lengkap dengan
+`parent_code`, `match_keywords`, `match_codes`, `sort_order`, dan
+`check_order`), di-seed oleh
+`ArkasReferenceSynchronizationService::seedAccountHierarchy()` pada
+setiap sinkron referensi ARKAS dan terlihat di Data Sinkron →
+Hierarki Rekening. `SpjPeriodicReportPrintService` membaca definisi
+dari tabel itu; bila belum ada (database belum tersinkron),
+memakai aturan bawaan `App\Services\KertasKerjaAccountGroups` yang
+isinya sama dengan seed.
+
 Implementasi: `SpjPeriodicReportPrintService::kertasKerjaData/
 kertasKerjaColumns/kertasKerjaRows/kertasKerjaAccountNames` + partial
 `report-kertas-kerja-1.blade.php`. Ekspor Excel memakai penulis tabel

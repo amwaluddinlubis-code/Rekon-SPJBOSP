@@ -7,6 +7,7 @@ use App\Models\Employee;
 use App\Models\FiscalYear;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /** Synchronizes the reference tables that may be safely refreshed from ARKAS. */
 class ArkasReferenceSynchronizationService
@@ -317,6 +318,29 @@ class ArkasReferenceSynchronizationService
         foreach ([
             ['5', 'BELANJA', 1], ['5.1', 'BELANJA OPERASI', 2], ['5.1.02', 'BELANJA BARANG DAN JASA', 3], ['5.1.02.01', 'BELANJA BARANG', 4], ['5.1.02.02', 'BELANJA JASA', 4], ['5.1.02.03', 'BELANJA PEMELIHARAAN', 4], ['5.1.02.04', 'BELANJA PERJALANAN DINAS', 4], ['5.2', 'BELANJA MODAL', 2], ['5.2.02', 'BELANJA MODAL PERALATAN DAN MESIN', 3], ['5.2.05', 'BELANJA MODAL ASET TETAP LAINNYA', 3]] as [$code,$name,$level]) {
             DB::connection('school')->table('account_hierarchies')->updateOrInsert(['account_code' => $code], ['account_name' => $name, 'level' => $level, 'updated_at' => now(), 'created_at' => now()]);
+        }
+
+        // Definisi sub-rincian Lembar Kertas Kerja (grup di bawah
+        // 5.1.02.01 dan 5.1.02.02) ikut disimpan di tabel yang sama
+        // agar datanya terlihat/terpelihara bersama bagan akun.
+        if (Schema::connection('school')->hasColumn('account_hierarchies', 'group_key')) {
+            foreach (KertasKerjaAccountGroups::definitions() as $definition) {
+                DB::connection('school')->table('account_hierarchies')->updateOrInsert(
+                    ['account_code' => $definition['account_code']],
+                    [
+                        'account_name' => $definition['account_name'],
+                        'level' => $definition['level'],
+                        'group_key' => $definition['group_key'],
+                        'parent_code' => $definition['parent_code'],
+                        'match_keywords' => $definition['match_keywords'],
+                        'match_codes' => $definition['match_codes'],
+                        'sort_order' => $definition['sort_order'],
+                        'check_order' => $definition['check_order'],
+                        'updated_at' => now(),
+                        'created_at' => now(),
+                    ],
+                );
+            }
         }
     }
 

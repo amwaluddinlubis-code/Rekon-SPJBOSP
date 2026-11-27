@@ -49,7 +49,7 @@ class SchoolDatabaseTableGuide
         'arkas_rkas_periods' => ['group' => 'Anggaran (ARKAS)', 'label' => 'Pagu per bulan', 'blurb' => 'Rincian pagu RKAS per bulan/triwulan/semester.'],
         'arkas_bku_rows' => ['group' => 'Anggaran (ARKAS)', 'label' => 'Baris BKU', 'blurb' => 'Realisasi belanja dari Buku Kas Umum ARKAS.'],
         'arkas_periods' => ['group' => 'Anggaran (ARKAS)', 'label' => 'Periode ARKAS', 'blurb' => 'Daftar periode/bulan anggaran ARKAS.'],
-        'account_hierarchies' => ['group' => 'Anggaran (ARKAS)', 'label' => 'Bagan akun', 'blurb' => 'Struktur kode rekening belanja.'],
+        'account_hierarchies' => ['group' => 'Anggaran (ARKAS)', 'label' => 'Bagan akun', 'blurb' => 'Struktur kode rekening belanja + definisi sub-rincian Kertas Kerja.'],
         'account_references' => ['group' => 'Anggaran (ARKAS)', 'label' => 'Referensi rekening', 'blurb' => 'Sifat rekening (honor, pajak, kas) + kategori SPJ.'],
         'activity_references' => ['group' => 'Anggaran (ARKAS)', 'label' => 'Referensi kegiatan', 'blurb' => 'Daftar kegiatan dari ARKAS.'],
         'employees' => ['group' => 'Referensi', 'label' => 'Pegawai', 'blurb' => 'GTK/pegawai dari Dapodik & ARKAS + tambahan manual.'],

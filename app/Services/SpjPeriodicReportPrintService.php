@@ -759,6 +759,37 @@ final class SpjPeriodicReportPrintService
      * fallback bulan, fallback triwulan. Null bila tak terkoordinat.
      */
     /**
+     * Aturan sub-rincian Kertas Kerja dari tabel account_hierarchies
+     * (baris definisi group_key terisi pada database sekolah aktif);
+     * bila tabel/kolom/barisnya belum ada, memakai aturan bawaan.
+     *
+     * @return array<string,array{display:list<string>,lainnya:string,match:list<array{0:string,1:list<string>,2:list<string>}>}>
+     */
+    private function kertasKerjaSubRules(): array
+    {
+        try {
+            $schema = Schema::connection('school');
+            if ($schema->hasTable('account_hierarchies') && $schema->hasColumn('account_hierarchies', 'group_key')) {
+                $rows = DB::connection('school')->table('account_hierarchies')
+                    ->whereNotNull('group_key')
+                    ->get(['account_name', 'group_key', 'parent_code', 'match_keywords', 'match_codes', 'sort_order', 'check_order'])
+                    ->map(fn ($row): array => (array) $row)
+                    ->all();
+                if ($rows !== []) {
+                    $rules = KertasKerjaAccountGroups::rulesFromDefinitions($rows);
+                    if ($rules !== []) {
+                        return $rules;
+                    }
+                }
+            }
+        } catch (\Throwable) {
+            // Database sekolah belum siap: pakai aturan bawaan.
+        }
+
+        return KertasKerjaAccountGroups::defaultRules();
+    }
+
+    /**
      * Bulan (1-12) pecahan rapbs_periode: dari koordinat bulan,
      * fallback triwulan (bulan pertamanya), fallback semester
      * (bulan pertamanya). Null bila tak terkoordinat.
@@ -1021,37 +1052,13 @@ final class SpjPeriodicReportPrintService
 
         // Sub-rincian di dalam induk 5.1.02.01 (Belanja Barang) dan
         // 5.1.02.02 (Belanja Jasa): rekening rincian di bawah induk
-        // dikelompokkan dari NAMA rekeningnya (keputusan pengguna);
-        // kode hierarki tidak berubah — sub adalah penjabaran isi
-        // induk, dan sisa yang tidak cocok masuk baris Lainnya agar
-        // jumlah sub selalu sama dengan induknya. Konsumsi juga
-        // dikenali dari kode persisnya 5.1.02.01.01.0052 dan
-        // 5.1.02.01.01.0055 (ditetapkan pengguna). Kelompok
-        // 5.1.02.01.01 pada Bagan Akun Standar adalah Barang Pakai
-        // Habis, jadi awalan itu menjadi cadangan sesudah Konsumsi
-        // diperiksa (rekening Makanan dan Minuman berada di kelompok
-        // yang sama).
-        $subRules = [
-            '5.1.02.01' => [
-                'display' => ['Belanja Barang Habis Pakai', 'Belanja Konsumsi / Makan Minum'],
-                'lainnya' => 'Belanja Barang Lainnya',
-                'match' => [
-                    ['Belanja Konsumsi / Makan Minum', ['makanan dan minuman', 'makan minum', 'konsumsi'], ['5.1.02.01.01.0052', '5.1.02.01.01.0055']],
-                    ['Belanja Barang Habis Pakai', ['habis pakai', 'pakai habis'], ['5.1.02.01.01']],
-                ],
-            ],
-            '5.1.02.02' => [
-                'display' => ['Belanja Honor', 'Belanja Listrik', 'Belanja Paket Data / Internet', 'Belanja Sewa', 'Belanja Upah'],
-                'lainnya' => 'Belanja Jasa Lainnya',
-                'match' => [
-                    ['Belanja Honor', ['honor'], []],
-                    ['Belanja Listrik', ['listrik'], []],
-                    ['Belanja Paket Data / Internet', ['paket data', 'internet'], []],
-                    ['Belanja Sewa', ['sewa'], []],
-                    ['Belanja Upah', ['upah'], []],
-                ],
-            ],
-        ];
+        // dikelompokkan mengikuti definisi pada tabel
+        // account_hierarchies (baris group_key terisi; fallback aturan
+        // bawaan KertasKerjaAccountGroups). Kode hierarki tidak
+        // berubah — sub adalah penjabaran isi induk, dan sisa yang
+        // tidak cocok masuk baris Lainnya agar jumlah sub selalu
+        // sama dengan induknya.
+        $subRules = $this->kertasKerjaSubRules();
         $subsByParent = [];
         foreach ($subRules as $parentCode => $rule) {
             $buckets = [];
