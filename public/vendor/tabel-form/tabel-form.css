@@ -31,14 +31,14 @@
   color: var(--ina-red-700, #a61e1e);
 }
 
-table {
+table.tf-tabel {
   width: 100%;
   border-collapse: collapse;
   font-size: 11.2px;
 }
 
-td.angka,
-th.angka {
+table.tf-tabel td.angka,
+table.tf-tabel th.angka {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -47,7 +47,6 @@ th.angka {
 /* Gaya tombol ala Apple: pil penuh, bayangan halus, gerak tekan lembut.
    Satu keluarga untuk semua tombol — warna varian (utama/bahaya/abu/
    ekspor) tidak berubah, hanya bentuk & rasa tekannya yang disamakan. */
-button,
 .tombol {
   background: var(--ta-biru);
   color: #fff;
@@ -65,69 +64,61 @@ button,
   transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .12s ease;
 }
 
-button:hover,
 .tombol:hover {
   background: #003a94;
   text-decoration: none;
   box-shadow: 0 2px 6px rgba(16, 24, 40, .12), 0 1px 3px rgba(16, 24, 40, .08);
 }
 
-button:active,
 .tombol:active {
   transform: scale(.97);
   box-shadow: 0 0 0 rgba(16, 24, 40, 0);
 }
 
-button:focus-visible,
 .tombol:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
+.mk-lapik input:focus-visible,
+.mk-lapik select:focus-visible,
+.mk-lapik textarea:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ta-biru-500);
 }
 
-button.bahaya {
+.tombol.bahaya {
   background: #800000;
   border-color: #800000;
 }
 
-button.bahaya:hover {
+.tombol.bahaya:hover {
   background: #660000;
   border-color: #660000;
 }
 
-button.kecil,
 .tombol.kecil {
   padding: 5px 13px;
   font-size: 10.4px;
 }
 
-button.abu,
 .tombol.abu {
   background: #fff;
   color: var(--ta-teks);
   border-color: var(--ta-garis-2);
 }
 
-button.ekspor,
 .tombol.ekspor {
   background: #cdeac0;
   border-color: #a9d69a;
   color: #1e5631;
 }
 
-button.ekspor:hover,
 .tombol.ekspor:hover {
   background: #bce0ab;
 }
 
-button.abu:hover,
 .tombol.abu:hover {
   background: var(--ina-neutral-100, #f2f2f2);
 }
 
-button:disabled {
+.tombol:disabled {
   opacity: .5;
   cursor: default;
 }
@@ -737,7 +728,7 @@ html.gelap .tombol-buka-form:hover {
   text-decoration: none;
 }
 
-table {
+table.tf-tabel {
   border: 1px solid var(--ina-neutral-100, #f2f2f2);
   border-radius: 10px;
   /* clip, BUKAN hidden: overflow hidden pada tabel mematikan
@@ -745,18 +736,15 @@ table {
   overflow: clip;
 }
 
-tbody tr:hover td,
-table tr:hover td {
+table.tf-tabel tr:hover td {
   background: #fafcff;
 }
 
-.tombol,
-button {
+.tombol {
   transition: background .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease;
 }
 
-.tombol:hover,
-button:hover {
+.tombol:hover {
   transform: translateY(-1px);
 }
 
@@ -772,8 +760,7 @@ button:hover {
   }
 }
 
-html.gelap tbody tr:hover td,
-html.gelap table tr:hover td {
+html.gelap table.tf-tabel tr:hover td {
   background: #13203a;
 }
 
@@ -938,33 +925,33 @@ html.gelap .sc-opsi.aktif {
   background: #1e293b;
 }
 
-table.satu-baris th,
-table.satu-baris td {
+table.tf-tabel.satu-baris th,
+table.tf-tabel.satu-baris td {
   white-space: nowrap;
   padding-top: 5px;
   padding-bottom: 5px;
 }
 
-table.satu-baris td.potong {
+table.tf-tabel.satu-baris td.potong {
   max-width: 360px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-table.satu-baris form.inline {
+table.tf-tabel.satu-baris form.inline {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   vertical-align: middle;
 }
 
-table.satu-baris .sel-fisik {
+table.tf-tabel.satu-baris .sel-fisik {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-table.satu-baris .sel-fisik .bar {
+table.tf-tabel.satu-baris .sel-fisik .bar {
   flex: 1 1 auto;
   min-width: 64px;
 }
@@ -984,7 +971,7 @@ html.gelap body:not(.login) button.tautan-pekerjaan:hover {
   color: #facc15;
 }
 
-table.satu-baris tr.baris-detail>td {
+table.tf-tabel.satu-baris tr.baris-detail>td {
   white-space: normal;
   background: rgba(120, 140, 170, .07);
   padding: 10px 12px;
@@ -1024,7 +1011,7 @@ body:not(.login) table {
 }
 
 body:not(.login) tbody tr:hover td,
-body:not(.login) table tr:hover td { background: #f8fbff; }
+body:not(.login) table.tf-tabel tr:hover td { background: #f8fbff; }
 
 body:not(.login) tr.total td,
 body:not(.login) tr.baris-total td { background: #f3f7fc; border-top: 1px solid #dfe8f2; }
@@ -1068,7 +1055,7 @@ html.gelap body:not(.login) .kpi,
 html.gelap body:not(.login) table { background: rgba(15, 26, 46, .94); border-color: #243653; }
 
 html.gelap body:not(.login) tbody tr:hover td,
-html.gelap body:not(.login) table tr:hover td { background: #142844; }
+html.gelap body:not(.login) table.tf-tabel tr:hover td { background: #142844; }
 
 html.gelap body:not(.login) tr.total td,
 html.gelap body:not(.login) tr.baris-total td { background: #14233b; border-top-color: #2a4264; }
@@ -1077,7 +1064,7 @@ html.gelap body:not(.login) button.abu,
 html.gelap body:not(.login) .tombol.abu { background: #15243a; border-color: #344a68; color: #edf4fa; }
 
 /* v2: header sticky + sorotan baris untuk tabel standar */
-table.kepala-tempel thead th { position: sticky; top: var(--top-tempel, 56px); z-index: 5; }
+table.tf-tabel.kepala-tempel thead th { position: sticky; top: var(--top-tempel, 56px); z-index: 5; }
 
 table[data-cari] tbody tr, table[data-paginasi] tbody tr { scroll-margin-top: 128px; }
 

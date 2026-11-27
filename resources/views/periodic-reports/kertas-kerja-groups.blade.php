@@ -14,9 +14,16 @@
              (tabel + form modal ala PBJ); CSS/JS paket dimuat khusus
              di halaman ini, tidak global. --}}
         <link rel="stylesheet" href="{{ asset('vendor/tabel-form/tabel-form.css') }}">
+        <style>
+            /* Penyesuaian khusus halaman ini: ukuran huruf tabel helper
+               sedikit lebih besar dari bawaan paket dan sel teks panjang
+               (kata kunci/kode) boleh patah di tengah kata bila sempit. */
+            #kartu-sub-kk table.tf-tabel { font-size: 12.5px; }
+            #kartu-sub-kk table.tf-tabel td { overflow-wrap: anywhere; }
+        </style>
         <div id="wadah-toast">{!! flash_toast() !!}</div>
 
-        <div class="rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] p-4 sm:p-5">
+        <div id="kartu-sub-kk" class="rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] p-4 sm:p-5">
             {!! crud_bantu([
                 'id' => 'sub-kk',
                 'judul' => 'Definisi Sub Kertas Kerja',

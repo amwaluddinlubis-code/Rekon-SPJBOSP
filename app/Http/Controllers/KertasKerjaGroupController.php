@@ -37,7 +37,19 @@ class KertasKerjaGroupController extends Controller
             ->orderBy('sort_order')
             ->orderBy('account_name')
             ->get()
-            ->map(fn ($row) => (array) $row)
+            ->map(function ($row) {
+                $row = (array) $row;
+                // Tampilan daftar koma diberi spasi agar teks panjang
+                // bisa patah baris; pembaca definisi selalu explode+trim.
+                foreach (['match_keywords', 'match_codes'] as $kolom) {
+                    $row[$kolom] = collect(explode(',', (string) ($row[$kolom] ?? '')))
+                        ->map(fn ($item) => trim($item))
+                        ->filter(fn ($item) => $item !== '')
+                        ->implode(', ');
+                }
+
+                return $row;
+            })
             ->all();
 
         return view('periodic-reports.kertas-kerja-groups', [
