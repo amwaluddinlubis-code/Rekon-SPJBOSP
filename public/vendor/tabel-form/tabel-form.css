@@ -1032,7 +1032,7 @@ body:not(.login) .tombol-buka-form:hover { box-shadow: 0 9px 18px rgba(9, 104, 2
 body:not(.login) button.abu,
 body:not(.login) .tombol.abu { background: #fff; border-color: var(--ui-border-strong); box-shadow: none; }
 
-body:not(.login) button.bahaya { box-shadow: 0 5px 12px rgba(128, 0, 0, .18); }
+body:not(.login) .tombol.bahaya { box-shadow: 0 5px 12px rgba(128, 0, 0, .18); }
 
 body:not(.login) button.ekspor { background: #cdeac0; border-color: #a9d69a; color: #1e5631; }
 
