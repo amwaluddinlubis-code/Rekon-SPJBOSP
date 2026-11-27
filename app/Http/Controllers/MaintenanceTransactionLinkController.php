@@ -49,8 +49,8 @@ class MaintenanceTransactionLinkController extends Controller
     {
         $transaction = $this->findActiveTransaction($transactionId);
 
-        if ($transaction->spjPackage && ! $transaction->spjPackage->isEditable()) {
-            abort(423, 'Transaksi dikunci karena Paket SPJ sudah bernomor atau final.');
+        if ($transaction->spjPackage && ! $transaction->spjPackage->isMaintenanceLinkEditable()) {
+            abort(423, 'Transaksi dikunci karena Paket SPJ sudah final atau dibatalkan.');
         }
 
         $data = $request->validate([

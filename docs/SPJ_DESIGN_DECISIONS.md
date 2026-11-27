@@ -210,6 +210,8 @@ Termasuk kategori, detail pembayaran, penerima, vendor, procurement, invoice/ope
 
 Pengecualian: `payment_description` dan `item_description` adalah koreksi non-substansi yang tetap boleh diubah pada `NUMBERED` sesuai §4.2. Seluruh field lain pada Isian Manual Paket diabaikan (tidak disimpan) selama status `NUMBERED`.
 
+Pengecualian kedua (keputusan pengguna 2026-11-18): tautan transaksi bahan/upah PEMELIHARAAN (`maintenance_material_transaction_id` / `maintenance_labor_transaction_id` pada transaksi) boleh diubah pada `NUMBERED` lewat endpoint `transactions.maintenance-links.update`. Tautan adalah relasi antartransaksi non-substansi — tidak mengubah nomor, nilai, kategori, pembayaran, vendor, pajak, data pekerja, maupun lifecycle; dokumen yang belum `FINAL` memakai tautan terbaru pada preview/generate berikutnya dengan nomor yang sama (pola §4.2). Gerbangnya `SpjPackage::isMaintenanceLinkEditable()` (`DRAFT`/`READY`/`NUMBERED`); `FINAL` dan `CANCELLED` tetap ditolak 423. Di Isian Manual, kartu kategori dirender di luar fieldset kunci form agar select tautan yang dibuat JS tetap aktif saat `NUMBERED`; select kategori dan radio SiPLah menonaktifkan dirinya sendiri lewat atribut `disabled`.
+
 Untuk mengubahnya:
 
 ```text

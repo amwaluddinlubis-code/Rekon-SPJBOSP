@@ -71,6 +71,32 @@ class SpjMaintenanceLinkWorkspaceTest extends TestCase
         $this->assertStringNotContainsString('name="maintenance_labor_transaction_id"', $html);
     }
 
+    public function test_maintenance_partial_marks_links_editable_for_numbered_but_not_final_package(): void
+    {
+        $transaction = $this->transaction('Pemeliharaan ruang kelas');
+        $package = $transaction->spjPackage()->create([
+            'status' => 'NUMBERED',
+            'quarter_code' => 'TW-1',
+            'semester_code' => 'SEM-I',
+        ]);
+        $transaction->load(['workers', 'workOrder']);
+
+        $render = fn (): string => view('spj.partials.package.categories.pemeliharaan', [
+            'transaction' => $transaction,
+            'package' => $package,
+            'selectedSpjType' => 'PEMELIHARAAN',
+            'workerRows' => [],
+            'workDetails' => null,
+            'transactionDateLimit' => '2026-01-15',
+        ])->render();
+
+        $this->assertStringContainsString('data-editable="1"', $render());
+
+        $package->forceFill(['status' => 'FINAL'])->save();
+
+        $this->assertStringContainsString('data-editable="0"', $render());
+    }
+
     public function test_maintenance_link_endpoints_persist_and_return_material_and_labor_transactions(): void
     {
         $transaction = $this->transaction('Pemeliharaan ruang kelas');

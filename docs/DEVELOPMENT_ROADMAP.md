@@ -405,6 +405,13 @@ Setelah P1 operator/runtime flow stabil:
 - [ ] report foundation/polish;
 - [ ] mobile polish lanjutan.
 
+## Backlog fitur — referensi SmartSPJ (keputusan pengguna 2026-11-20)
+
+Dari dokumen `Perbandingan_Fitur_SmartSPJ_vs_SPJ_BOSP_Web` (analisis smartspj.my.id v3.0.7, 2026-11-19). Status keduanya: **BACKLOG** — dicatat atas keputusan pengguna, belum dirancang dan belum dijadwalkan.
+
+- [ ] **Gabung transaksi BKU** — beberapa transaksi mirror ARKAS dapat digabung menjadi satu baris pada tampilan/laporan BKU agar ringkas, tanpa mengubah data sumber ARKAS/BKU. Perlu rancangan: relasi gabungan tersimpan di sisi SPJ, dapat diurai kembali (ungroup), dan tidak memengaruhi penomoran, rekonsiliasi, maupun urutan canonical paket.
+- [ ] **Pajak otomatis pada Bukti Pengeluaran** — nilai pajak dihitung otomatis saat bukti pengeluaran dibuat dari data paket (mengikuti jenis pajak & tarif yang berlaku pada transaksi), dengan koreksi manual operator yang tercatat di audit. Perlu rancangan: sumber tarif, titik integrasi ke generator dokumen, dan perlakuan pada paket NUMBERED/FINAL mengikuti kontrak lifecycle §4.2/§4.4.
+
 Kandidat Livewire read-only setelah operator/runtime priorities:
 
 1. Rekonsiliasi read-only filter/search (selesai: `ReconciliationList`);

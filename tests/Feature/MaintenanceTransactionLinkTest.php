@@ -9,6 +9,7 @@ use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\Support\SeedsArkasMirror;
 use Tests\TestCase;
 
@@ -145,6 +146,36 @@ class MaintenanceTransactionLinkTest extends TestCase
         $this->assertSame([
             ['id' => $laterLabor->id, 'label' => 'BPU-018 - Upah tukang 3 hari'],
         ], $payload['candidates']);
+    }
+
+    public function test_update_is_allowed_when_package_is_numbered_but_rejected_when_final(): void
+    {
+        $maintenance = $this->transaction('BPU-010', '2026-03-10', 'Pemeliharaan ruang kelas');
+        $material = $this->transaction('BPU-014', '2026-03-12', 'Pembelian cat dan kuas');
+        $package = $maintenance->spjPackage()->create([
+            'status' => 'NUMBERED',
+            'quarter_code' => 'TW-1',
+            'semester_code' => 'SEM-I',
+        ]);
+
+        $request = Request::create('/transaksi/'.$maintenance->id.'/pemeliharaan/transaksi-terkait', 'PUT', [
+            'material_transaction_id' => $material->id,
+            'labor_transaction_id' => null,
+        ]);
+
+        app(MaintenanceTransactionLinkController::class)->update($request, (string) $maintenance->id);
+
+        $maintenance->refresh();
+        $this->assertSame($material->id, $maintenance->maintenance_material_transaction_id);
+
+        $package->forceFill(['status' => 'FINAL'])->save();
+
+        try {
+            app(MaintenanceTransactionLinkController::class)->update($request, (string) $maintenance->id);
+            $this->fail('Update tautan pada paket FINAL seharusnya ditolak 423.');
+        } catch (HttpException $exception) {
+            $this->assertSame(423, $exception->getStatusCode());
+        }
     }
 
     private function transaction(string $proofNumber, string $date, ?string $paymentDescription): Transaction

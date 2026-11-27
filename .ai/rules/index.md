@@ -88,12 +88,12 @@ Kontrak penting saat ini:
 - preview/download tidak boleh membuat nomor secara diam-diam;
 - numbering dilakukan setelah data siap;
 - urutan numbering SPJ utama harus mengikuti urutan paket dinyatakan siap dinomori (READY, `spj_packages.ready_at`) — keputusan pengguna 2026-11-09; dokumen pendukung mengikuti tanggal dokumennya masing-masing; canonical order tetap di `SpjNumberingOrderService`;
-- `NUMBERED` terkunci untuk perubahan manual/package, kecuali koreksi `item_description` yang memang diizinkan oleh kontrak aktif;
+- `NUMBERED` terkunci untuk perubahan manual/package, kecuali koreksi `item_description`/`payment_description` (§4.2) dan tautan transaksi bahan/upah PEMELIHARAAN (keputusan pengguna 2026-11-18, §4.4) yang memang diizinkan oleh kontrak aktif;
 - `FINAL` tetap terkunci;
 - cancel individual mempertahankan nomor `CANCELLED` sebagai history permanen dan sequence tidak mundur;
 - rollback numbering adalah operasi berbeda: melepas active tail number untuk dipakai ulang;
 - cancel/rollback triwulan mengikuti dependency mundur pada scope tenant+tahun+sumber dana yang sama;
-- perubahan kategori, pembayaran, vendor/penerima, procurement, dan Isian Manual setelah numbering harus melalui rollback yang sah;
+- perubahan kategori, pembayaran, vendor/penerima, procurement, dan Isian Manual lainnya setelah numbering harus melalui rollback yang sah;
 - quarter numbering untuk READY adalah workflow utama.
 
 Sebelum mengubah numbering/cancel/rollback, baca:

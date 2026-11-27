@@ -56,7 +56,7 @@
         data-spj-maintenance-links
         data-show-url="{{ route('transactions.maintenance-links.show', $transaction->id) }}"
         data-update-url="{{ route('transactions.maintenance-links.update', $transaction->id) }}"
-        data-editable="{{ $package->isEditable() ? '1' : '0' }}"
+        data-editable="{{ $package->isMaintenanceLinkEditable() ? '1' : '0' }}"
         hidden
     ></div>
 

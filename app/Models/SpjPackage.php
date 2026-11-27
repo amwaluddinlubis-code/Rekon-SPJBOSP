@@ -58,6 +58,17 @@ class SpjPackage extends Model
         return in_array($this->status, ['DRAFT', 'READY'], true);
     }
 
+    /**
+     * Tautan transaksi bahan/upah PEMELIHARAAN adalah koreksi non-substansi:
+     * tidak mengubah nomor, nilai, kategori, atau lifecycle paket, sehingga
+     * tetap boleh diubah selama paket belum FINAL/CANCELLED — termasuk saat
+     * NUMBERED (keputusan pengguna 2026-11-18, lihat SPJ_DESIGN_DECISIONS §4.4).
+     */
+    public function isMaintenanceLinkEditable(): bool
+    {
+        return $this->isEditable() || $this->status === 'NUMBERED';
+    }
+
     protected function casts(): array
     {
         return ['is_late_entry' => 'boolean', 'ready_at' => 'datetime', 'numbered_at' => 'datetime', 'generated_at' => 'datetime', 'snapshot' => 'array', 'finalized_at' => 'datetime', 'cancelled_at' => 'datetime', 'unlocked_at' => 'datetime'];

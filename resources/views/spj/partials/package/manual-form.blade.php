@@ -13,11 +13,12 @@
                                 $selectedSpjType = strtoupper((string) old('spj_category', $transaction->spj_category ?: $transaction->spj_category));
                             @endphp
                             <form id="spj-manual-form" method="POST" action="{{ route('spj.update', $package->id) }}" data-source-siplah="{{ $transaction->is_siplah ? '1' : '0' }}" class="space-y-4 p-4" @submit="if (!$event.defaultPrevented) saving=true">@csrf @method('PUT')
-                    @unless($package->isEditable())<div class="flex items-start gap-2 rounded-lg border border-[var(--ui-line-strong)] bg-[var(--ui-surface-muted)] px-3 py-2 text-sm text-[var(--ui-fg)]"><span aria-hidden="true">🔒</span><p><strong>Isian terkunci.</strong> Batalkan nomor dan buka paket untuk koreksi agar field dapat diedit kembali.</p></div>@endunless
-                    <fieldset @disabled(!$package->isEditable()) class="disabled:cursor-not-allowed disabled:opacity-60">
+                    @unless($package->isEditable())<div class="flex items-start gap-2 rounded-lg border border-[var(--ui-line-strong)] bg-[var(--ui-surface-muted)] px-3 py-2 text-sm text-[var(--ui-fg)]"><span aria-hidden="true">🔒</span><p><strong>Isian terkunci.</strong> Batalkan nomor dan buka paket untuk koreksi agar field dapat diedit kembali. Khusus tautan Bahan/Upah PEMELIHARAAN tetap dapat diubah selama paket belum final.</p></div>@endunless
                     <div x-show="saving" class="flex items-center justify-center py-4"><x-loading-spinner /></div>
                     <div x-show="!saving">
+                                {{-- Kartu kategori SENGAJA di luar fieldset kunci: select tautan Bahan/Upah PEMELIHARAAN di dalamnya harus tetap aktif saat paket NUMBERED (isMaintenanceLinkEditable), sedangkan fieldset disabled akan mematikan semua kontrol turunannya. Select kategori + radio SiPLah menonaktifkan dirinya sendiri lewat atribut disabled. --}}
                                 @include('spj.partials.package.category-card')
+                    <fieldset @disabled(!$package->isEditable()) class="disabled:cursor-not-allowed disabled:opacity-60">
                                 @include('spj.partials.package.common')
                                 @include('spj.partials.package.categories.honor-pegawai')
                                 @include('spj.partials.package.categories.sppd')
@@ -38,6 +39,6 @@
                                         <x-ui.button variant="secondary" disabled title="Tidak ada paket berikutnya pada tahun anggaran dan sumber dana aktif" class="justify-center opacity-55">Next →</x-ui.button>
                                     @endif
                                 </x-ui.sticky-actions>
-                    </div>
                     </fieldset>
+                    </div>
                             </form>
