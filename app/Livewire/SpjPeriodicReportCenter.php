@@ -16,9 +16,18 @@ class SpjPeriodicReportCenter extends Component
     #[Url(as: 'periode_laporan', except: null)]
     public ?int $periode = null;
 
+    /** @var list<int> Sumber dana terpilih untuk laporan (multi-pilih). */
+    #[Url(as: 'dana')]
+    public array $dana = [];
+
     public function mount(): void
     {
         $registry = $this->registry();
+
+        if ($this->dana === []) {
+            $activeFundId = (int) session('active_fund_source_id');
+            $this->dana = $activeFundId > 0 ? [$activeFundId] : [];
+        }
 
         if (! $registry->isScope($this->scope)) {
             $this->scope = SpjPeriodicReportRegistry::SCOPE_MONTHLY;
@@ -59,16 +68,35 @@ class SpjPeriodicReportCenter extends Component
         return $this->registry()->periodOptions($this->scope);
     }
 
+    /**
+     * Pilihan sumber dana yang sah untuk diteruskan ke use case dan
+     * tautan cetak/PDF/Excel; null berarti konteks aktif.
+     *
+     * @return list<int>|null
+     */
+    public function selectedFundIds(): ?array
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map(fn ($id): int => (int) $id, $this->dana),
+            fn (int $id): bool => $id > 0,
+        )));
+
+        return $ids === [] ? null : $ids;
+    }
+
     public function render(): View
     {
         $registry = $this->registry();
         $reports = app(SpjPeriodicReportUseCase::class);
+        $selectedFundIds = $this->selectedFundIds();
 
         return view('livewire.spj-periodic-report-center', [
             'scopeLabels' => $registry->scopeLabels(),
             'reportDefinitions' => $registry->forScope($this->scope),
             'periodRequired' => $registry->periodRequired($this->scope),
-            'summary' => $reports->summary($this->scope, $this->periode),
+            'fundOptions' => $reports->fundOptions(),
+            'selectedFundIds' => $selectedFundIds,
+            'summary' => $reports->summary($this->scope, $this->periode, $selectedFundIds),
         ]);
     }
 

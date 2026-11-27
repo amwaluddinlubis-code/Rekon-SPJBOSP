@@ -21,9 +21,11 @@ final class SpjPeriodicReportUseCase
     /**
      * Payload standar untuk generator internal laporan periode.
      *
+     * @param  list<int>|null  $fundSourceIds  Pilihan sumber dana laporan
+     *                                         (multi-pilih); null = konteks aktif.
      * @return array{report:array{key:string,label:string},summary:array<string,mixed>,transactions:Collection<int,Transaction>}|null
      */
-    public function payload(string $scope, string $reportKey, ?int $period): ?array
+    public function payload(string $scope, string $reportKey, ?int $period, ?array $fundSourceIds = null): ?array
     {
         $report = $this->registry->find($scope, $reportKey);
 
@@ -31,17 +33,20 @@ final class SpjPeriodicReportUseCase
             return null;
         }
 
-        $summary = $this->summary($scope, $period);
+        $summary = $this->summary($scope, $period, $fundSourceIds);
 
         return [
             'report' => $report,
             'summary' => $summary,
-            'transactions' => $summary['ready'] ? $this->transactions($scope, $period) : collect(),
+            'transactions' => $summary['ready'] ? $this->transactions($scope, $period, $fundSourceIds) : collect(),
         ];
     }
 
-    /** @return Collection<int,Transaction> */
-    public function transactions(string $scope, ?int $period): Collection
+    /**
+     * @param  list<int>|null  $fundSourceIds
+     * @return Collection<int,Transaction>
+     */
+    public function transactions(string $scope, ?int $period, ?array $fundSourceIds = null): Collection
     {
         if (! $this->registry->isScope($scope)) {
             return collect();
@@ -55,9 +60,8 @@ final class SpjPeriodicReportUseCase
             return collect();
         }
 
-        $query = Transaction::query()
-            ->with('items')
-            ->forSpjContext($this->context);
+        $query = $this->contextQuery($fundSourceIds)
+            ->with('items');
 
         return $this->applyPeriod($query, $scope, $period)
             ->orderByRaw(ArkasMirrorResolver::mirrorDate())
@@ -92,7 +96,7 @@ final class SpjPeriodicReportUseCase
      *   sspd:float
      * }
      */
-    public function summary(string $scope, ?int $period): array
+    public function summary(string $scope, ?int $period, ?array $fundSourceIds = null): array
     {
         if (! $this->registry->isScope($scope)) {
             $scope = SpjPeriodicReportRegistry::SCOPE_MONTHLY;
@@ -129,7 +133,7 @@ final class SpjPeriodicReportUseCase
             return $empty;
         }
 
-        $query = Transaction::query()->forSpjContext($this->context);
+        $query = $this->contextQuery($fundSourceIds);
         $this->applyPeriod($query, $scope, $period);
 
         $transactions = $query->with('items:id,transaction_id,source_item_id')->get();
@@ -225,6 +229,100 @@ final class SpjPeriodicReportUseCase
         };
 
         return compact('label', 'from', 'to') + ['ready' => true];
+    }
+
+    /**
+     * Daftar sumber dana yang dapat dipilih untuk tahun anggaran aktif:
+     * satu baris FiscalYear per sumber dana pada nomor tahun yang sama
+     * (sekolah dapat memiliki lebih dari satu jenis penerimaan).
+     *
+     * @return list<array{id:int,name:string}>
+     */
+    public function fundOptions(): array
+    {
+        return FiscalYear::query()
+            ->with('fundSource')
+            ->where('year', $this->activeFiscalYear())
+            ->whereNotNull('fund_source_id')
+            ->orderBy('fund_source_id')
+            ->get()
+            ->map(fn (FiscalYear $year): array => [
+                'id' => (int) $year->fund_source_id,
+                'name' => (string) ($year->fundSource?->name ?? $year->fund_source ?? $year->fund_source_id),
+            ])
+            ->unique('id')
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Pilihan sumber dana laporan yang sudah disanitasi: hanya sumber
+     * dana yang benar-benar memiliki tahun anggaran pada tahun aktif.
+     * Tanpa pilihan eksplisit (null), konteks aktif yang berlaku persis
+     * seperti perilaku lama; pilihan kosong/tidak sah jatuh ke sumber
+     * dana aktif.
+     *
+     * @param  list<int>|null  $requested
+     * @return array{fundIds:list<int>,fiscalYearIds:list<int>,explicit:bool}
+     */
+    public function fundSelection(?array $requested): array
+    {
+        $activeFundId = (int) ($this->context->fundSourceId() ?? 0);
+
+        if ($requested === null) {
+            return [
+                'fundIds' => $activeFundId > 0 ? [$activeFundId] : [],
+                'fiscalYearIds' => [$this->context->fiscalYearId()],
+                'explicit' => false,
+            ];
+        }
+
+        $years = FiscalYear::query()
+            ->where('year', $this->activeFiscalYear())
+            ->whereNotNull('fund_source_id')
+            ->get(['id', 'fund_source_id']);
+
+        $validFundIds = $years->pluck('fund_source_id')->map(fn ($id): int => (int) $id)->unique()->all();
+        $selected = array_values(array_unique(array_filter(
+            array_map(fn ($id): int => (int) $id, $requested),
+            fn (int $id): bool => in_array($id, $validFundIds, true),
+        )));
+        if ($selected === []) {
+            $selected = $activeFundId > 0 ? [$activeFundId] : $validFundIds;
+        }
+        sort($selected);
+
+        return [
+            'fundIds' => $selected,
+            'fiscalYearIds' => $years
+                ->filter(fn (FiscalYear $year): bool => in_array((int) $year->fund_source_id, $selected, true))
+                ->pluck('id')
+                ->map(fn ($id): int => (int) $id)
+                ->values()
+                ->all(),
+            'explicit' => true,
+        ];
+    }
+
+    /**
+     * Query transaksi dasar laporan: konteks aktif, atau gabungan
+     * sumber dana terpilih (tahun anggaran per sumber dana pada nomor
+     * tahun yang sama) bila pilihan diberikan secara eksplisit.
+     *
+     * @param  list<int>|null  $fundSourceIds
+     */
+    private function contextQuery(?array $fundSourceIds): Builder
+    {
+        $selection = $this->fundSelection($fundSourceIds);
+        $query = Transaction::query();
+
+        if (! $selection['explicit']) {
+            return $query->forSpjContext($this->context);
+        }
+
+        return $query
+            ->whereIn('fiscal_year_id', $selection['fiscalYearIds'])
+            ->whereIn('fund_source_id', $selection['fundIds']);
     }
 
     private function activeFiscalYear(): int

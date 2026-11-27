@@ -4,7 +4,7 @@
             <p class="text-xs font-bold uppercase tracking-[0.12em] text-[var(--ui-fg-muted)]">Pusat Laporan Pertanggungjawaban</p>
             <h2 id="periodic-report-heading" class="mt-1 text-lg font-bold text-[var(--ui-fg-strong)]">Paket laporan periode</h2>
             <p class="mt-1 max-w-3xl text-sm text-[var(--ui-fg-muted)]">
-                Pilih periode lalu buka dokumen yang diperlukan. Setiap laporan dibuat langsung dari transaksi pada konteks sekolah, tahun anggaran, dan sumber dana aktif serta tersedia untuk pratinjau cetak dan PDF.
+                Pilih periode lalu buka dokumen yang diperlukan. Setiap laporan dibuat langsung dari transaksi pada konteks sekolah dan tahun anggaran aktif serta sumber dana yang dipilih di bawah, lalu tersedia untuk pratinjau cetak dan PDF.
             </p>
         </div>
 
@@ -39,6 +39,21 @@
         @endforeach
     </div>
 
+    @if(count($fundOptions) > 1)
+        <fieldset class="mb-4 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] px-4 py-3">
+            <legend class="px-1 text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Sumber Dana</legend>
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+                @foreach($fundOptions as $fundOption)
+                    <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[var(--ui-fg-strong)]">
+                        <input type="checkbox" wire:model.live="dana" value="{{ $fundOption['id'] }}" class="h-4 w-4 shrink-0">
+                        {{ $fundOption['name'] }}
+                    </label>
+                @endforeach
+                <span class="text-xs text-[var(--ui-fg-muted)]">Boleh lebih dari satu — angka laporan digabung dari sumber dana yang dicentang.</span>
+            </div>
+        </fieldset>
+    @endif
+
     <div class="grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(20rem,0.65fr)]">
         <div class="overflow-hidden rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)]">
             <div class="flex items-center justify-between gap-3 border-b border-[var(--ui-line)] bg-[var(--ui-surface-soft)] px-4 py-3">
@@ -67,7 +82,7 @@
                         @if($summary['ready'])
                             <div class="flex shrink-0 items-center gap-2 pl-10 sm:pl-0">
                                 <a
-                                    href="{{ route('spj.periodic-reports.print', ['scope' => $scope, 'report' => $report['key'], 'periode_laporan' => $periode]) }}"
+                                    href="{{ route('spj.periodic-reports.print', ['scope' => $scope, 'report' => $report['key'], 'periode_laporan' => $periode, 'dana' => $selectedFundIds]) }}"
                                     target="_blank"
                                     rel="noopener"
                                     class="ui-btn ui-btn-secondary min-h-8 px-2.5 py-1.5 text-xs"
@@ -76,7 +91,7 @@
                                     Cetak
                                 </a>
                                 <a
-                                    href="{{ route('spj.periodic-reports.pdf', ['scope' => $scope, 'report' => $report['key'], 'periode_laporan' => $periode]) }}"
+                                    href="{{ route('spj.periodic-reports.pdf', ['scope' => $scope, 'report' => $report['key'], 'periode_laporan' => $periode, 'dana' => $selectedFundIds]) }}"
                                     target="_blank"
                                     rel="noopener"
                                     class="ui-btn ui-btn-ghost min-h-8 px-2.5 py-1.5 text-xs"
@@ -85,7 +100,7 @@
                                     PDF
                                 </a>
                                 <a
-                                    href="{{ route('spj.periodic-reports.excel', ['scope' => $scope, 'report' => $report['key'], 'periode_laporan' => $periode]) }}"
+                                    href="{{ route('spj.periodic-reports.excel', ['scope' => $scope, 'report' => $report['key'], 'periode_laporan' => $periode, 'dana' => $selectedFundIds]) }}"
                                     target="_blank"
                                     rel="noopener"
                                     class="ui-btn ui-btn-ghost min-h-8 px-2.5 py-1.5 text-xs"

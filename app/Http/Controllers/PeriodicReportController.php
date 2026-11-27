@@ -56,7 +56,11 @@ final class PeriodicReportController extends Controller
 
         abort_unless($this->registry->isValidPeriod($scope, $period), 422, 'Periode laporan belum dipilih atau tidak valid.');
 
-        $payload = $this->reports->build($scope, $report, $period);
+        $funds = $request->has('dana')
+            ? array_map('intval', (array) $request->input('dana', []))
+            : null;
+
+        $payload = $this->reports->build($scope, $report, $period, $funds);
         abort_if($payload === null, 422, 'Sumber data laporan belum siap.');
 
         return $payload;

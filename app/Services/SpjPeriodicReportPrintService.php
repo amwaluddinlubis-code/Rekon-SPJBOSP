@@ -28,14 +28,31 @@ final class SpjPeriodicReportPrintService
     /** @var array<string,mixed>|null */
     private ?array $kertasKerjaCache = null;
 
-    /** @return array<string,mixed>|null */
-    public function build(string $scope, string $reportKey, ?int $period): ?array
+    /** Kunci pilihan sumber dana milik $kertasKerjaCache. */
+    private ?string $kertasKerjaCacheKey = null;
+
+    /**
+     * Sumber dana efektif laporan ini: pilihan multi-pilih dari
+     * pemanggil build(), atau sumber dana konteks aktif bila build()
+     * belum menetapkan pilihan.
+     *
+     * @var list<int>|null
+     */
+    private ?array $fundFilterIds = null;
+
+    /**
+     * @param  list<int>|null  $fundSourceIds  Pilihan sumber dana laporan (multi-pilih); null = konteks aktif.
+     * @return array<string,mixed>|null
+     */
+    public function build(string $scope, string $reportKey, ?int $period, ?array $fundSourceIds = null): ?array
     {
-        $payload = $this->reports->payload($scope, $reportKey, $period);
+        $payload = $this->reports->payload($scope, $reportKey, $period, $fundSourceIds);
 
         if ($payload === null || ! $payload['summary']['ready']) {
             return null;
         }
+
+        $this->fundFilterIds = $this->reports->fundSelection($fundSourceIds)['fundIds'];
 
         /** @var Collection<int,Transaction> $transactions */
         $transactions = $payload['transactions'];
@@ -114,7 +131,7 @@ final class SpjPeriodicReportPrintService
             'school' => $school,
             'year' => $year,
             'profile' => $profile,
-            'fundSource' => $year->fundSource?->name ?? $year->fund_source ?? '-',
+            'fundSource' => $this->fundSelectionLabel($year->fundSource?->name ?? $year->fund_source ?? '-'),
             'presentation' => $presentation,
             'columns' => $columns,
             'rows' => $rows,
@@ -232,7 +249,7 @@ final class SpjPeriodicReportPrintService
                 if ($date !== '') {
                     $lastDate = max($lastDate, $date);
                 }
-                $isReguler = $this->bpkIsReguler($payload, $fundSourceId);
+                $isReguler = $this->bpkIsReguler($payload);
 
                 // Varian "Sisa" ARKAS (mis. "Saldo Awal Bank Sisa")
                 // diperlakukan sama dengan bentuk dasarnya, mengikuti
@@ -347,9 +364,73 @@ final class SpjPeriodicReportPrintService
         return $fund <= 0 || $fund === $fundSourceId;
     }
 
-    private function bpkIsReguler(array $payload, int $fundSourceId): bool
+    /** @return list<int> */
+    private function fundFilterIds(): array
     {
-        return $this->kasMatchesFund($payload, $fundSourceId);
+        if ($this->fundFilterIds !== null) {
+            return $this->fundFilterIds;
+        }
+
+        $active = (int) ($this->context->fundSourceId() ?? 0);
+
+        return $active > 0 ? [$active] : [];
+    }
+
+    /**
+     * Kecocokan sumber dana baris kas terhadap pilihan laporan:
+     * baris tanpa ID_REF_SUMBER_DANA tetap lolos (pola lama); selain
+     * itu ID baris harus termasuk sumber dana terpilih.
+     */
+    private function kasMatchesFunds(array $payload): bool
+    {
+        $fund = (int) ($payload['ID_REF_SUMBER_DANA'] ?? 0);
+        if ($fund <= 0) {
+            return true;
+        }
+
+        $ids = $this->fundFilterIds();
+
+        return $ids === [] || in_array($fund, $ids, true);
+    }
+
+    /** Label sumber dana untuk kop dokumen: gabungan nama bila multi-pilih. */
+    private function fundSelectionLabel(string $fallback): string
+    {
+        $ids = $this->fundFilterIds();
+        if (count($ids) <= 1) {
+            return $fallback;
+        }
+
+        $names = collect($this->reports->fundOptions())
+            ->whereIn('id', $ids)
+            ->pluck('name')
+            ->all();
+
+        return $names === [] ? $fallback : implode(' + ', $names);
+    }
+
+    /**
+     * Baris anggaran gabungan sumber dana terpilih: snapshot revisi
+     * disahkan terakhir per sumber dana (pola RPD), baris digabung.
+     *
+     * @return Collection<int,array>
+     */
+    private function budgetRowsForSelectedFunds(int $year): Collection
+    {
+        $rows = collect();
+        foreach ($this->fundFilterIds() as $fundId) {
+            $revisions = $this->budgets->revisions($fundId, $year);
+            $latestApprovedId = collect($revisions)->where('status', 'approved')->last()['id'] ?? null;
+            $snapshot = $this->budgets->snapshot($fundId, $year, $latestApprovedId === null ? null : [$latestApprovedId]);
+            $rows = $rows->concat($snapshot['rows'] ?? collect());
+        }
+
+        return $rows;
+    }
+
+    private function bpkIsReguler(array $payload): bool
+    {
+        return $this->kasMatchesFunds($payload);
     }
 
     /** @return list<array{key:string,label:string,type:string}> */
@@ -436,7 +517,7 @@ final class SpjPeriodicReportPrintService
             if (strtoupper((string) ($payload['KATEGORI_BKU'] ?? '')) !== 'BELANJA') {
                 continue;
             }
-            if (! $this->kasMatchesFund($payload, $fundSourceId)) {
+            if (! $this->kasMatchesFunds($payload)) {
                 continue;
             }
             if ($this->itemRecapIsTaxChild($payload)) {
@@ -713,15 +794,17 @@ final class SpjPeriodicReportPrintService
      */
     private function kertasKerjaData(): array
     {
-        if ($this->kertasKerjaCache !== null) {
+        $cacheKey = implode(',', $this->fundFilterIds());
+        if ($this->kertasKerjaCache !== null && $this->kertasKerjaCacheKey === $cacheKey) {
             return $this->kertasKerjaCache;
         }
+        $this->kertasKerjaCacheKey = $cacheKey;
 
         $yearModel = FiscalYear::query()->with('fundSource')->find($this->context->fiscalYearId());
         $year = (int) ($yearModel?->year ?: now()->year);
         $fundSourceId = (int) ($this->context->fundSourceId() ?? 0);
         $school = $this->context->school();
-        $fundName = (string) ($yearModel?->fundSource?->name ?? $yearModel?->fund_source ?? 'Dana BOSP');
+        $fundName = $this->fundSelectionLabel((string) ($yearModel?->fundSource?->name ?? $yearModel?->fund_source ?? 'Dana BOSP'));
 
         /** @var array<string,float> $anggaranLeaf */
         $anggaranLeaf = [];
@@ -730,34 +813,29 @@ final class SpjPeriodicReportPrintService
         /** @var array<string,array{0:float,1:float}> $anggaranTahap */
         $anggaranTahap = ['5.1' => [0.0, 0.0], '5.2' => [0.0, 0.0]];
 
-        if ($fundSourceId > 0) {
-            $revisions = $this->budgets->revisions($fundSourceId, $year);
-            $latestApprovedId = collect($revisions)->where('status', 'approved')->last()['id'] ?? null;
-            $snapshot = $this->budgets->snapshot($fundSourceId, $year, $latestApprovedId === null ? null : [$latestApprovedId]);
-            foreach (($snapshot['rows'] ?? collect()) as $row) {
-                $code = trim((string) ($row['account_code'] ?? ''));
-                if ($code === '' || ! str_starts_with($code, '5')) {
+        foreach ($this->budgetRowsForSelectedFunds($year) as $row) {
+            $code = trim((string) ($row['account_code'] ?? ''));
+            if ($code === '' || ! str_starts_with($code, '5')) {
+                continue;
+            }
+            $anggaranLeaf[$code] = ($anggaranLeaf[$code] ?? 0.0) + (float) ($row['amount'] ?? 0);
+            $name = trim((string) ($row['account_name'] ?? ''));
+            if ($name !== '' && ! isset($namaRekening[$code])) {
+                $namaRekening[$code] = $name;
+            }
+            $group = str_starts_with($code, '5.1') ? '5.1' : (str_starts_with($code, '5.2') ? '5.2' : null);
+            if ($group === null) {
+                continue;
+            }
+            foreach ((array) ($row['periods'] ?? []) as $fraction) {
+                if (! is_array($fraction)) {
                     continue;
                 }
-                $anggaranLeaf[$code] = ($anggaranLeaf[$code] ?? 0.0) + (float) ($row['amount'] ?? 0);
-                $name = trim((string) ($row['account_name'] ?? ''));
-                if ($name !== '' && ! isset($namaRekening[$code])) {
-                    $namaRekening[$code] = $name;
-                }
-                $group = str_starts_with($code, '5.1') ? '5.1' : (str_starts_with($code, '5.2') ? '5.2' : null);
-                if ($group === null) {
+                $semester = $this->kertasKerjaFractionSemester($fraction);
+                if ($semester === null) {
                     continue;
                 }
-                foreach ((array) ($row['periods'] ?? []) as $fraction) {
-                    if (! is_array($fraction)) {
-                        continue;
-                    }
-                    $semester = $this->kertasKerjaFractionSemester($fraction);
-                    if ($semester === null) {
-                        continue;
-                    }
-                    $anggaranTahap[$group][$semester - 1] += (float) (ArkasMirrorResolver::field($fraction, ['JUMLAH', 'AMOUNT', 'JUMLAH_TOTAL']) ?? 0);
-                }
+                $anggaranTahap[$group][$semester - 1] += (float) (ArkasMirrorResolver::field($fraction, ['JUMLAH', 'AMOUNT', 'JUMLAH_TOTAL']) ?? 0);
             }
         }
 
@@ -778,7 +856,7 @@ final class SpjPeriodicReportPrintService
 
         $receivedKeys = [];
         foreach ($records as $payload) {
-            if ($fundSourceId > 0 && ! $this->kasMatchesFund($payload, $fundSourceId)) {
+            if (! $this->kasMatchesFunds($payload)) {
                 continue;
             }
             $amount = (float) ($payload['JUMLAH'] ?? 0);
@@ -1057,12 +1135,9 @@ final class SpjPeriodicReportPrintService
         // di tengah BKU Reguler) disaring di sini agar tidak tampil ganda
         // dan tidak menggeser saldo berjalan. Baris tanpa
         // ID_REF_SUMBER_DANA (data lama) tetap lolos seperti aturan BPK.
-        $fundSourceId = $this->context->fundSourceId();
-        if ($fundSourceId !== null) {
-            $records = $records->filter(
-                fn (array $payload): bool => $this->kasMatchesFund($payload, $fundSourceId)
-            )->values();
-        }
+        $records = $records->filter(
+            fn (array $payload): bool => $this->kasMatchesFunds($payload)
+        )->values();
 
         // Baris backfill MIG-* (spj:backfill-mirror-from-local) yang sudah
         // dilengkapi baris PAJAK kanonis sync susulan dibuang di sini agar
@@ -2074,12 +2149,9 @@ final class SpjPeriodicReportPrintService
                 ->map(fn ($row): array => array_change_key_case(json_decode((string) $row->payload, true) ?? [], CASE_UPPER))
                 ->values();
 
-            $fundSourceId = $this->context->fundSourceId();
-            if ($fundSourceId !== null) {
-                $records = $records->filter(
-                    fn (array $payload): bool => $this->kasMatchesFund($payload, $fundSourceId)
-                )->values();
-            }
+            $records = $records->filter(
+                fn (array $payload): bool => $this->kasMatchesFunds($payload)
+            )->values();
 
             foreach ($records as $payload) {
                 $amount = (float) ($payload['JUMLAH'] ?? 0);
@@ -2231,12 +2303,9 @@ final class SpjPeriodicReportPrintService
             ->map(fn ($row): array => array_change_key_case(json_decode((string) $row->payload, true) ?? [], CASE_UPPER))
             ->values();
 
-        $fundSourceId = $this->context->fundSourceId();
-        if ($fundSourceId !== null) {
-            $records = $records->filter(
-                fn (array $payload): bool => $this->kasMatchesFund($payload, $fundSourceId)
-            )->values();
-        }
+        $records = $records->filter(
+            fn (array $payload): bool => $this->kasMatchesFunds($payload)
+        )->values();
 
         foreach ($records as $payload) {
             $amount = (float) ($payload['JUMLAH'] ?? 0);
@@ -2542,12 +2611,9 @@ final class SpjPeriodicReportPrintService
         $hasData = false;
         $totals = ['jumlah' => 0.0, 'months' => array_fill_keys($months, 0.0)];
 
-        if ($fundSourceId > 0) {
-            $revisions = $this->budgets->revisions($fundSourceId, $year);
-            $latestApprovedId = collect($revisions)->where('status', 'approved')->last()['id'] ?? null;
-            $snapshot = $this->budgets->snapshot($fundSourceId, $year, $latestApprovedId === null ? null : [$latestApprovedId]);
+        if ($this->fundFilterIds() !== []) {
             /** @var Collection<int,array> $budgetRows */
-            $budgetRows = $snapshot['rows'] ?? collect();
+            $budgetRows = $this->budgetRowsForSelectedFunds($year);
 
             $realization = $this->rpdRealization($months, $year);
 
@@ -2825,7 +2891,7 @@ final class SpjPeriodicReportPrintService
 
         foreach ($records as $record) {
             $payload = array_change_key_case(json_decode((string) $record->payload, true) ?? [], CASE_UPPER);
-            if ($fundSourceId !== null && ! $this->kasMatchesFund($payload, $fundSourceId)) {
+            if (! $this->kasMatchesFunds($payload)) {
                 continue;
             }
             if (strtoupper((string) ($payload['KATEGORI_BKU'] ?? '')) !== 'BELANJA') {
@@ -3273,12 +3339,9 @@ final class SpjPeriodicReportPrintService
             ->get(['payload'])
             ->map(fn ($row): array => array_change_key_case(json_decode((string) $row->payload, true) ?? [], CASE_UPPER))
             ->values();
-        $fundSourceId = $this->context->fundSourceId();
-        if ($fundSourceId !== null) {
-            $records = $records->filter(
-                fn (array $payload): bool => $this->kasMatchesFund($payload, $fundSourceId)
-            )->values();
-        }
+        $records = $records->filter(
+            fn (array $payload): bool => $this->kasMatchesFunds($payload)
+        )->values();
         $records = $this->bkuDedupBackfillTax($records);
 
         $receivedKeys = [];
@@ -3416,12 +3479,9 @@ final class SpjPeriodicReportPrintService
                 ->map(fn ($row): array => array_change_key_case(json_decode((string) $row->payload, true) ?? [], CASE_UPPER))
                 ->values();
 
-            $fundSourceId = $this->context->fundSourceId();
-            if ($fundSourceId !== null) {
-                $records = $records->filter(
-                    fn (array $payload): bool => $this->kasMatchesFund($payload, $fundSourceId)
-                )->values();
-            }
+            $records = $records->filter(
+                fn (array $payload): bool => $this->kasMatchesFunds($payload)
+            )->values();
 
             $receivedKeys = [];
             foreach ($records as $payload) {

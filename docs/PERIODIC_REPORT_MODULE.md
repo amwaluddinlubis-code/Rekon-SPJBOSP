@@ -163,6 +163,43 @@ generik dari baris Tabel 1. Lebar kolom dapat dikustom lewat
 `rincian`/`tahap`/`signature`). Dikunci oleh `KertasKerjaReportTest`.
 Status visual/runtime: RVR sampai QA browser/PDF aktual dijalankan.
 
+## Pilihan Sumber Dana (Multi-Pilih)
+
+Seluruh laporan pada modul ini dapat dibuat untuk **satu atau
+beberapa sumber dana sekaligus** (permintaan pengguna 2026-11-28:
+ada sekolah dengan lebih dari satu jenis penerimaan pada tahun yang
+sama, misalnya BOSP Reguler + BOS Kinerja). Sekolah dan tahun
+anggaran tetap mengikuti konteks aktif dan bersifat wajib; yang
+dipilih hanyalah sumber dananya.
+
+- Halaman `/laporan-periode` menampilkan kotak centang **Sumber
+  Dana** bila tahun aktif memiliki lebih dari satu sumber dana
+  (daftar dari baris `FiscalYear` pada nomor tahun yang sama).
+  Pilihan awal = sumber dana konteks aktif. Pilihan diteruskan ke
+  tautan Cetak/PDF/Excel sebagai parameter `dana[]` dan ikut
+  tercantum pada URL Livewire (`dana`).
+- Tanpa parameter `dana`, perilaku persis seperti sebelumnya:
+  konteks aktif (sekolah + tahun + sumber dana aktif).
+- Pilihan disanitasi di `SpjPeriodicReportUseCase::fundSelection()`:
+  hanya sumber dana yang memiliki tahun anggaran pada tahun aktif
+  yang diterima; pilihan kosong/tidak sah jatuh ke sumber dana
+  aktif.
+- Penggabungan berlaku konsisten di semua lapisan: transaksi use
+  case difilter `fiscal_year_id` + `fund_source_id` milik sumber
+  dana terpilih; agregat mirror memakai `kasMatchesFunds()` (baris
+  kas tanpa `ID_REF_SUMBER_DANA` tetap lolos, pola lama); snapshot
+  anggaran digabung per sumber dana dari revisi disahkan terakhir
+  masing-masing (`budgetRowsForSelectedFunds()`).
+- Kop dokumen menampilkan label gabungan, misalnya
+  `BOSP Reguler + BOS Kinerja`, pada baris Sumber Dana (dan baris
+  dana Tabel 1 Lembar Kertas Kerja).
+- Konteks tenant aplikasi tidak berubah: `ActiveSpjContext` tetap
+  sekolah + tahun + satu sumber dana aktif; pilihan ini hanya
+  berlaku per pembuatan laporan.
+
+Dikunci oleh `PeriodicReportFundSelectionTest` (opsi + sanitasi,
+ringkasan transaksi lintas dana, gabungan Kertas Kerja).
+
 ## Buku Pembantu Pajak (dimodelkan dari BKP-PAJAK ARKAS)
 
 Presentasi `tax` (`buku_pembantu_pajak`, scope bulanan) mengikuti contoh resmi

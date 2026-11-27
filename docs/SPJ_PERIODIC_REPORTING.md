@@ -10,7 +10,7 @@ Panduan fitur per-format laporan (aturan nilai, mapping sel, batasan presenter) 
 
 ## Prinsip
 
-1. Semua sumber data wajib dibatasi oleh `ActiveSpjContext`: sekolah aktif, tahun anggaran aktif, dan sumber dana aktif.
+1. Semua sumber data wajib dibatasi oleh `ActiveSpjContext`: sekolah aktif, tahun anggaran aktif, dan sumber dana aktif. Pengecualian terbatas: Laporan Periode menerima **pilihan sumber dana per laporan** (multi-pilih, parameter `dana[]`) — sekolah dan tahun tetap dari konteks aktif, sumber dana boleh digabung dari beberapa `FiscalYear` pada nomor tahun yang sama; tanpa pilihan, sumber dana aktif yang berlaku. Aturan lengkapnya di `PERIODIC_REPORT_MODULE.md` bagian "Pilihan Sumber Dana (Multi-Pilih)".
 2. Penentuan periode menggunakan `transaction_date` dari transaksi yang sudah berada pada konteks aktif.
 3. Registry daftar laporan berada di `App\Services\SpjPeriodicReportRegistry` dan menjadi satu-satunya sumber daftar paket laporan pada UI.
 4. Query/ringkasan sumber data berada di `App\UseCases\Spj\SpjPeriodicReportUseCase`.
