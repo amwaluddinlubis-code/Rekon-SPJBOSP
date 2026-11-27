@@ -4,8 +4,64 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d7ea6437f1ffcf75bff5f74e13ed44cb",
+    "content-hash": "162638e1c8c91cf847f7cd84aecd9b4d",
     "packages": [
+        {
+            "name": "amwaluddinlubis/laravel-tabel-form-helper",
+            "version": "v1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/amwaluddinlubis-code/Laravel-Table-Form-Helper.git",
+                "reference": "f60d71699d316cbfe9aa0075c2d6ef5b0456f5ec"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/amwaluddinlubis-code/Laravel-Table-Form-Helper/zipball/f60d71699d316cbfe9aa0075c2d6ef5b0456f5ec",
+                "reference": "f60d71699d316cbfe9aa0075c2d6ef5b0456f5ec",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/support": "^10.0 || ^11.0 || ^12.0 || ^13.0",
+                "php": "^8.1"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^10.5 || ^11.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "LaravelTabelForm\\TabelFormServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "files": [
+                    "src/Helpers/tabel_form_helper.php",
+                    "src/Helpers/tabel_form_plus_helper.php",
+                    "src/Helpers/crud_bantu_helper.php"
+                ],
+                "psr-4": {
+                    "LaravelTabelForm\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Amwaluddin Lubis",
+                    "email": "amwaluddin.lubis@gmail.com"
+                }
+            ],
+            "description": "Helper tabel daftar dan form modal CRUD untuk Laravel: tabel_bantu() + form_modal() + crud_bantu() dari konfigurasi, lengkap dengan paginasi/pencarian tabel, select searchable, isian tanggal dd-mm-yyyy, dan field uang. Versi Laravel dari ci4-tabel-form-helper.",
+            "support": {
+                "issues": "https://github.com/amwaluddinlubis-code/Laravel-Table-Form-Helper/issues",
+                "source": "https://github.com/amwaluddinlubis-code/Laravel-Table-Form-Helper/tree/v1.0.0"
+            },
+            "time": "2026-11-27T21:32:04+00:00"
+        },
         {
             "name": "barryvdh/laravel-dompdf",
             "version": "v3.1.2",
