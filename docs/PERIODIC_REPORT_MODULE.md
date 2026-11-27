@@ -196,6 +196,14 @@ dari tabel itu; bila belum ada (database belum tersinkron),
 memakai aturan bawaan `App\Services\KertasKerjaAccountGroups` yang
 isinya sama dengan seed.
 
+Definisi dapat dikelola dari halaman **Kelola Sub Kertas Kerja**
+(`/laporan-periode/grup-kertas-kerja`, tautan ada di hub Laporan
+Periode; komponen Livewire `KertasKerjaGroupManager`, khusus
+Administrator): tambah/ubah/hapus definisi dan kembalikan ke
+bawaan. Seed saat sinkron hanya menyisipkan definisi yang belum
+ada (`KertasKerjaAccountGroups::seedMissing()`), sehingga hasil
+pengelolaan pengguna tidak tertimpa sinkron berikutnya.
+
 Implementasi: `SpjPeriodicReportPrintService::kertasKerjaData/
 kertasKerjaColumns/kertasKerjaRows/kertasKerjaAccountNames` + partial
 `report-kertas-kerja-1.blade.php`. Ekspor Excel memakai penulis tabel

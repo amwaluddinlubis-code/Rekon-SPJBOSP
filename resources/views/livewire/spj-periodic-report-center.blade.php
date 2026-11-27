@@ -54,6 +54,11 @@
         </fieldset>
     @endif
 
+    <p class="mb-4 text-sm">
+        <a href="{{ route('spj.periodic-reports.kk-groups') }}" class="font-semibold text-[var(--ui-accent)] hover:underline">Kelola Sub Kertas Kerja</a>
+        <span class="text-[var(--ui-fg-muted)]"> — definisi sub-rincian Belanja Barang &amp; Jasa pada Lembar Kertas Kerja.</span>
+    </p>
+
     <div class="grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(20rem,0.65fr)]">
         <div class="overflow-hidden rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)]">
             <div class="flex items-center justify-between gap-3 border-b border-[var(--ui-line)] bg-[var(--ui-surface-soft)] px-4 py-3">

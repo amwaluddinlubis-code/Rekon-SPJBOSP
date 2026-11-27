@@ -161,6 +161,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/spj', [SpjController::class, 'index'])->name('spj.index');
         Route::get('/spj/rekap-triwulan', SpjQuarterRecapController::class)->name('spj.quarter-recap');
         Route::view('/laporan-periode', 'periodic-reports.index')->name('spj.periodic-reports.index');
+        Route::view('/laporan-periode/grup-kertas-kerja', 'periodic-reports.kertas-kerja-groups')->name('spj.periodic-reports.kk-groups');
         Route::get('/laporan-periode/{scope}/{report}/cetak', [PeriodicReportController::class, 'show'])->name('spj.periodic-reports.print');
         Route::get('/laporan-periode/{scope}/{report}/pdf', [PeriodicReportController::class, 'pdf'])->name('spj.periodic-reports.pdf');
         Route::get('/laporan-periode/{scope}/{report}/excel', [PeriodicReportController::class, 'excel'])->name('spj.periodic-reports.excel');

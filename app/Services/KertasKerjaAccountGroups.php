@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
 /**
  * Definisi sub-rincian Lembar Kertas Kerja di dalam induk
  * 5.1.02.01 (Belanja Barang) dan 5.1.02.02 (Belanja Jasa).
@@ -104,5 +107,29 @@ class KertasKerjaAccountGroups
     public static function defaultRules(): array
     {
         return self::rulesFromDefinitions(self::definitions());
+    }
+
+    /**
+     * Sisipkan baris definisi bawaan yang BELUM ada di tabel
+     * account_hierarchies database sekolah aktif. Baris yang sudah
+     * ada tidak diubah, agar hasil pengelolaan pengguna (halaman
+     * CRUD) tidak tertimpa sinkron referensi berikutnya.
+     */
+    public static function seedMissing(): void
+    {
+        $schema = Schema::connection('school');
+        if (! $schema->hasTable('account_hierarchies') || ! $schema->hasColumn('account_hierarchies', 'group_key')) {
+            return;
+        }
+        foreach (self::definitions() as $definition) {
+            $exists = DB::connection('school')->table('account_hierarchies')
+                ->where('account_code', $definition['account_code'])
+                ->exists();
+            if ($exists) {
+                continue;
+            }
+            DB::connection('school')->table('account_hierarchies')
+                ->insert($definition + ['created_at' => now(), 'updated_at' => now()]);
+        }
     }
 }
