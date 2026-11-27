@@ -197,7 +197,17 @@ class SpjPreflightNumberingCommandTest extends TestCase
             'source_status' => 'ACTIVE',
         ]);
 
-        return $transaction->spjPackage()->create(['status' => 'READY']);
+        $package = $transaction->spjPackage()->create(['status' => 'READY']);
+        // Momen siap kedua paket fixture disamakan dengan sengaja: urutan
+        // kanonis harus ditentukan rantai identitas sumber (item 2 < 10),
+        // bukan jam pembuatan baris uji yang bergantung kecepatan mesin.
+        $package->forceFill([
+            'ready_at' => '2026-04-07 08:10:00',
+            'created_at' => '2026-04-07 08:10:00',
+            'updated_at' => '2026-04-07 08:10:00',
+        ])->saveQuietly();
+
+        return $package;
     }
 
     private function reconnectTenant(): void
