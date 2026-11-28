@@ -19,19 +19,19 @@
 /* Public/auth/setup pages use light surfaces and must not inherit the
    on-dark heading hierarchy used by application chrome. */
 html[data-ui-appearance='light'] .public-layout-main :is(h1, h2, h3, h4, h5, h6) {
-    color: #1f2937 !important;
+    color: var(--ui-fg-strong) !important;
 }
 
 html[data-ui-appearance='light'] .public-layout-main :is(p, li, label, legend) {
-    color: #334155;
+    color: var(--ui-fg);
 }
 
 html[data-ui-appearance='dark'] .public-layout-main :is(h1, h2, h3, h4, h5, h6) {
-    color: #dce3ec !important;
+    color: var(--ui-fg-strong) !important;
 }
 
 html[data-ui-appearance='dark'] .public-layout-main :is(p, li, label, legend) {
-    color: #c4cfdd;
+    color: var(--ui-component-text);
 }
 
 /* Neutral/dark accents are dark enough to carry light foreground text. */
@@ -145,7 +145,7 @@ html[data-theme='yellow'][data-ui-header='soft'] main:has(a[href*='/data-sinkron
 html[data-theme='yellow'][data-ui-header='soft'] main[data-page='spj'] a[href='/transaksi'] {
     border: 1px solid color-mix(in srgb, var(--theme-sidebar) 42%, var(--theme-accent-soft)) !important;
     background: color-mix(in srgb, var(--theme-accent-soft) 76%, white) !important;
-    color: #0f172a !important;
+    color: var(--theme-action-fg) !important;
     box-shadow: none !important;
 }
 
@@ -153,22 +153,22 @@ html[data-theme='yellow'][data-ui-header='soft'] main:has(a[href*='/data-sinkron
 html[data-theme='yellow'][data-ui-header='soft'] main[data-page='spj'] a[href='/transaksi']:hover {
     border-color: color-mix(in srgb, var(--theme-sidebar) 58%, var(--theme-accent-soft)) !important;
     background: color-mix(in srgb, var(--theme-accent-soft) 58%, white) !important;
-    color: #0f172a !important;
+    color: var(--theme-action-fg) !important;
 }
 
 html[data-theme='yellow'][data-ui-header='soft'] main:has(a[href*='/data-sinkron/bku']) a[href='/spj'],
 html[data-theme='yellow'][data-ui-header='soft'] main[data-page='spj'] button[data-tab='monitoring'] {
-    border: 1px solid color-mix(in srgb, var(--theme-action-bg) 68%, #0f172a) !important;
+    border: 1px solid color-mix(in srgb, var(--theme-action-bg) 68%, var(--theme-action-fg)) !important;
     background: var(--theme-action-bg) !important;
-    color: #0f172a !important;
+    color: var(--theme-action-fg) !important;
     box-shadow: none !important;
 }
 
 html[data-theme='yellow'][data-ui-header='soft'] main:has(a[href*='/data-sinkron/bku']) a[href='/spj']:hover,
 html[data-theme='yellow'][data-ui-header='soft'] main[data-page='spj'] button[data-tab='monitoring']:hover {
-    border-color: color-mix(in srgb, var(--theme-action-bg) 52%, #0f172a) !important;
+    border-color: color-mix(in srgb, var(--theme-action-bg) 52%, var(--theme-action-fg)) !important;
     background: color-mix(in srgb, var(--theme-action-bg) 86%, white) !important;
-    color: #0f172a !important;
+    color: var(--theme-action-fg) !important;
 }
 
 html[data-theme='yellow'][data-ui-header='soft'] main:has(a[href*='/data-sinkron/bku']) :is(a[href*='/data-sinkron/bku'], a[href='/spj']) :is(svg, .app-nav-icon),
@@ -183,7 +183,7 @@ html[data-theme='yellow'][data-ui-header='soft'] main:has(a[href*='/data-sinkron
 html[data-theme='yellow'][data-ui-header='soft'] main[data-page='spj'] a.bg-white\/10.text-white {
     border: 1px solid color-mix(in srgb, var(--theme-sidebar) 48%, var(--theme-accent-soft)) !important;
     background: color-mix(in srgb, var(--theme-accent-soft) 72%, white) !important;
-    color: #0f172a !important;
+    color: var(--theme-action-fg) !important;
     box-shadow: none !important;
 }
 
@@ -191,22 +191,22 @@ html[data-theme='yellow'][data-ui-header='soft'] main:has(a[href*='/data-sinkron
 html[data-theme='yellow'][data-ui-header='soft'] main[data-page='spj'] a.bg-white\/10.text-white:hover {
     border-color: color-mix(in srgb, var(--theme-sidebar) 62%, var(--theme-accent-soft)) !important;
     background: color-mix(in srgb, var(--theme-accent-soft) 54%, white) !important;
-    color: #0f172a !important;
+    color: var(--theme-action-fg) !important;
 }
 
 html[data-theme='yellow'][data-ui-header='soft'] main:has(a[href*='/data-sinkron/bku']) a.bg-white.text-indigo-900,
 html[data-theme='yellow'][data-ui-header='soft'] main[data-page='spj'] button.bg-white.text-indigo-900 {
-    border: 1px solid color-mix(in srgb, var(--theme-action-bg) 66%, #0f172a) !important;
+    border: 1px solid color-mix(in srgb, var(--theme-action-bg) 66%, var(--theme-action-fg)) !important;
     background: var(--theme-action-bg) !important;
-    color: #0f172a !important;
+    color: var(--theme-action-fg) !important;
     box-shadow: none !important;
 }
 
 html[data-theme='yellow'][data-ui-header='soft'] main:has(a[href*='/data-sinkron/bku']) a.bg-white.text-indigo-900:hover,
 html[data-theme='yellow'][data-ui-header='soft'] main[data-page='spj'] button.bg-white.text-indigo-900:hover {
-    border-color: color-mix(in srgb, var(--theme-action-bg) 48%, #0f172a) !important;
+    border-color: color-mix(in srgb, var(--theme-action-bg) 48%, var(--theme-action-fg)) !important;
     background: color-mix(in srgb, var(--theme-action-bg) 84%, white) !important;
-    color: #0f172a !important;
+    color: var(--theme-action-fg) !important;
 }
 
 /* All light themes need the same semantic treatment for these legacy hero

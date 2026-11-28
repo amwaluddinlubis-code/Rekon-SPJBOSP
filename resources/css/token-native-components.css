@@ -94,12 +94,12 @@
 }
 
 .ui-btn-success {
-    background: #4d7f6a;
+    background: var(--btn-success-bg);
     color: var(--text-comfort-on-dark, #e8edf4);
 }
 
 .ui-btn-success:hover {
-    background: #3e6c59;
+    background: var(--btn-success-bg-hover);
 }
 
 .ui-btn-danger {
@@ -966,12 +966,12 @@ select:not([multiple]) {
 }
 
 .ui-toast-success {
-    border-color: color-mix(in srgb, #4d7f6a 42%, var(--ui-component-border));
+    border-color: color-mix(in srgb, var(--btn-success-bg) 42%, var(--ui-component-border));
 }
 
 .ui-toast-success .ui-toast-icon,
 .ui-toast-success .ui-toast-progress {
-    background: #4d7f6a;
+    background: var(--btn-success-bg);
 }
 
 .ui-toast-warning {

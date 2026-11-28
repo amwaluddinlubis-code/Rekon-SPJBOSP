@@ -70,14 +70,14 @@ main.context-selector-page > section.context-selector-surface > div {
 }
 
 html[data-ui-appearance='light'] main.context-selector-page > section.context-selector-surface {
-    background: #ffffff !important;
-    background-color: #ffffff !important;
+    background: var(--ui-bg) !important;
+    background-color: var(--ui-bg) !important;
 }
 
 html[data-ui-appearance='light'] main.context-selector-page > section.context-selector-surface > div:not(.context-keep-bg) {
-    background: #ffffff !important;
-    background-color: #ffffff !important;
-    color: #334155 !important;
+    background: var(--ui-bg) !important;
+    background-color: var(--ui-bg) !important;
+    color: var(--ui-fg) !important;
 }
 
 /* Hero mesh Apple di-hardcode di sini agar header dalam ikut berwarna,
@@ -93,22 +93,22 @@ html[data-ui-appearance='light'] main.context-selector-page > section.context-se
 }
 
 html[data-ui-appearance='light'] main.context-selector-page :is(h1, h2, h3, h4, h5, h6) {
-    color: #1f2937 !important;
-    -webkit-text-fill-color: #1f2937 !important;
+    color: var(--ui-fg-strong) !important;
+    -webkit-text-fill-color: var(--ui-fg-strong) !important;
 }
 
 html[data-ui-appearance='light'] main.context-selector-page :is(p, label, span) {
-    color: #334155;
+    color: var(--ui-fg);
 }
 
 html[data-ui-appearance='light'] main.context-selector-page .ui-btn-secondary {
     border-color: #94a3b8 !important;
-    background: #ffffff !important;
-    color: #1f2937 !important;
+    background: var(--ui-bg) !important;
+    color: var(--ui-fg-strong) !important;
 }
 
 html[data-ui-appearance='light'] main.context-selector-page .ui-btn-secondary:hover {
-    border-color: #64748b !important;
+    border-color: var(--ui-fg-muted) !important;
     background: #f1f5f9 !important;
     color: #0f172a !important;
 }

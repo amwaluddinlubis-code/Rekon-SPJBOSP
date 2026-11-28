@@ -32,7 +32,7 @@ html[data-ui-appearance='light'] main.auth-login-page {
 }
 
 html[data-ui-appearance='light'] main.auth-login-page .page-header-main {
-    background: #ffffff !important;
+    background: var(--ui-bg) !important;
     background-image: none !important;
 }
 
