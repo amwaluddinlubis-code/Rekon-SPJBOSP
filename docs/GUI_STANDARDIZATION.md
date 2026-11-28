@@ -54,9 +54,9 @@ Pada halaman panjang tersedia kontrol sticky **Ke atas**.
 
 Bilah progres tipis `#app-top-progress` (warna aksen tema) tampil saat load/navigasi/update Livewire pada layout authenticated; implementasi di `resources/js/top-progress.js` + `resources/css/top-progress.css` tanpa dependency tambahan.
 
-Pada desktop saat sidebar diciutkan, hanya icon navigasi yang ditampilkan pada rail sempit. Label menu disembunyikan agar tidak terpotong; link dan tombol utama tetap menyediakan `title`/`aria-label` untuk identifikasi dan aksesibilitas. Kontrol expand/collapse hanya berada di header aplikasi; sidebar tidak memiliki toggle kedua. Pada mobile, kontrol header yang sama membuka dan menutup drawer navigasi.
+Pada desktop saat sidebar diciutkan, hanya icon navigasi yang ditampilkan pada rail sempit. Label menu disembunyikan agar tidak terpotong; link dan tombol utama tetap menyediakan `title`/`aria-label` untuk identifikasi dan aksesibilitas. Area brand saat diciutkan hanya menampilkan logo aplikasi (terpusat) tanpa judul/teks nama aplikasi — menu ikon tetap tampil dan berfungsi seperti biasa. Sidebar tidak boleh memiliki scrollbar horizontal dalam keadaan diciutkan maupun diperluas. Kontrol expand/collapse hanya berada di header aplikasi; sidebar tidak memiliki toggle kedua. Pada mobile, kontrol header yang sama membuka dan menutup drawer navigasi.
 
-Label navigasi sidebar memakai skala body canonical `14px` dengan line-height `20px`. Tinggi item tetap sekitar `42px` agar area klik tidak terlalu kecil.
+Label navigasi sidebar memakai skala body canonical `14px` dengan line-height `20px`, selalu satu baris (elipsis bila melebihi lebar sidebar). Tinggi item menu sidebar mengikuti tinggi kontrol seragam `35px` (`--profile-control-height`, keputusan pengguna 2026-11-28 menggantikan ±42px sebelumnya).
 
 Dashboard pada desktop menengah (`1024px` sampai `1279px`) memakai header satu baris yang lebih padat. Nama sekolah dan select tahun diberi batas lebar yang responsif, sedangkan profil user tetap tersedia melalui icon dengan `title`/aksesibilitas. Tujuannya mencegah header membungkus ke baris kedua saat sidebar expanded.
 

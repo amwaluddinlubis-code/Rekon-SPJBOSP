@@ -208,7 +208,14 @@ main [class*="border-dashed"] {
     box-shadow: 10px 0 30px rgb(15 23 42 / .10);
 }
 .app-nav {
-    min-height: 2.65rem;
+    /* Item menu sidebar mengikuti tinggi kontrol seragam 35px
+       (keputusan Wilda 2026-11-28, menggantikan min-height 2.65rem):
+       pola deterministik yang sama seperti keluarga kontrol lain —
+       height tetap setara token + line-height eksplisit, padding-block
+       disetel agar ikon 20px nyaman di dalam 35px. */
+    height: var(--profile-control-height);
+    line-height: 1.25rem;
+    padding-block: .25rem;
     border: 1px solid transparent;
     border-radius: var(--profile-control-radius) !important;
 }

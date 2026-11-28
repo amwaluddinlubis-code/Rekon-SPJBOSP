@@ -158,7 +158,9 @@ var(--profile-section-gap)
 > tombol paginasi (`.ui-pagination`, `.ui-pagination-control`,
 > `.app-table-pagination`), chrome header (`.app-topbar-menu`,
 > `.app-topbar-select`, `#theme-select`, `.app-runtime-badge`),
-> `.dashboard-priority-action`, serta fallback legacy
+> `.dashboard-priority-action`, item menu sidebar `.app-nav`
+> (`human-ui.css`; keputusan pengguna 2026-11-28 menggantikan
+> `min-height: 2.65rem` ±42px), serta fallback legacy
 > (`input.form-control`/`select.form-select` dan input/select generik
 > di `forms-standardization.css` — textarea dikecualikan); tab utama
 > SPJ (`#spj-main-tabs .ui-tab`) dan tab paket
@@ -498,7 +500,7 @@ Get-Content resources/css/app.css
 | `dark-form-controls.css` | Dark control safety |
 | `arkas-theme-profiles.css` | Profil tema ARKAS |
 | `apple-theme-profiles.css` | Profil tema Apple |
-| `sidebar-toggle-fix.css` | Fix toggle sidebar |
+| `sidebar-toggle-fix.css` | Fix toggle sidebar — saat diciutkan (≥1024px) label menu + wordmark brand disembunyikan dan logo dipusatkan (menang spesifisitas atas `display:flex !important` wordmark di lapisan dilindungi, tanpa menyentuhnya); wadah gulir sidebar `overflow-x: hidden` + label satu baris elipsis di `layout-token-native.css` |
 | `minimum-font-size.css` | Baseline ukuran font minimum |
 
 ### Feature area

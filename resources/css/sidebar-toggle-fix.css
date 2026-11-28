@@ -11,4 +11,21 @@
     .app-sidebar.app-sidebar-collapsed .nav-label {
         display: none !important;
     }
+
+    /* Saat diciutkan area brand cukup menampilkan logo aplikasi
+       (instruksi Wilda 2026-11-28: hanya judul/teks nama aplikasi yang
+       hilang, menu ikon tetap tampil). Wordmark harus disembunyikan
+       lewat CSS karena lapisan dilindungi header-button-unification.css
+       memaksa display:flex !important + padding kanan 105px pada
+       .app-sidebar-brand-wordmark, yang mengalahkan display:none inline
+       dari x-show Alpine dan membuat sidebar 5.25rem meluber horizontal.
+       Spesifisitas (0,3,0) di sini menang atas (0,1,0) lapisan itu tanpa
+       menyentuhnya. Logo dipusatkan dengan margin-inline auto. */
+    .app-sidebar.app-sidebar-collapsed .app-sidebar-brand-wordmark {
+        display: none !important;
+    }
+
+    .app-sidebar.app-sidebar-collapsed .app-sidebar-brand {
+        margin-inline: auto;
+    }
 }

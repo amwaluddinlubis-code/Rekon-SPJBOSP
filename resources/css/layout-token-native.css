@@ -57,6 +57,16 @@
     z-index: 1;
 }
 
+/* Sidebar tidak boleh punya scrollbar horizontal (instruksi Wilda
+   2026-11-28). Wadah gulir sidebar memakai overflow-y-auto dari
+   utilitas; tanpa overflow-x eksplisit, overflow-x terhitung auto dan
+   scrollbar horizontal muncul begitu ada konten yang meluber (mis.
+   wordmark brand saat diciutkan). Sumber lubernya diperbaiki di
+   sidebar-toggle-fix.css; aturan ini penjaga wadahnya. */
+.app-sidebar > div {
+    overflow-x: hidden;
+}
+
 .app-sidebar {
     color: var(--app-sidebar-text) !important;
 }
@@ -89,6 +99,17 @@
     border-radius: var(--profile-sidebar-item-radius, var(--profile-control-radius)) !important;
     font-size: var(--ui-font-body, .875rem) !important;
     line-height: 1.25rem !important;
+}
+
+/* Label menu sidebar selalu satu baris: min-width 0 agar span flex bisa
+   menyusut, elipsis bila label lebih panjang dari lebar sidebar —
+   mencegah luber horizontal dan label membungkus ke baris kedua
+   (item kini setinggi tetap 35px). */
+.app-sidebar .nav-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .app-sidebar .app-nav:hover {
