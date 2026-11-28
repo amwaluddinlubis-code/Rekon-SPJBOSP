@@ -1,6 +1,6 @@
 :root {
     --profile-card-radius: 1rem;
-    --profile-control-radius: .625rem;
+    --profile-control-radius: 999px;
     --profile-section-gap: 1.5rem;
     --profile-control-height: 2.75rem;
     /* Form rhythm. Kept separate from --profile-section-gap so a data-heavy
@@ -94,29 +94,23 @@ html[data-ui-density='spacious'] {
     --profile-content-padding: 1.75rem;
 }
 
+/* Radius kontrol diseragamkan pil 999px untuk semua tema (keputusan Wilda 2026-11-28):
+   varian data-ui-radius tidak lagi mengubah radius kontrol/kartu/header. */
 html[data-ui-radius='small'] {
-    --profile-card-radius: .5rem;
-    --profile-control-radius: .375rem;
-    --profile-header-radius: .625rem;
+    --profile-control-radius: 999px;
 }
 
 html[data-ui-radius='medium'] {
-    --profile-card-radius: .875rem;
-    --profile-control-radius: .5rem;
-    --profile-header-radius: .875rem;
+    --profile-control-radius: 999px;
 }
 
 html[data-ui-radius='rounded'],
 html[data-ui-radius='large'] {
-    --profile-card-radius: 1rem;
-    --profile-control-radius: .75rem;
-    --profile-header-radius: 1rem;
+    --profile-control-radius: 999px;
 }
 
 html[data-ui-radius='xl'] {
-    --profile-card-radius: 1.5rem;
-    --profile-control-radius: .875rem;
-    --profile-header-radius: 1.5rem;
+    --profile-control-radius: 999px;
 }
 
 html[data-ui-controls='pill'] {

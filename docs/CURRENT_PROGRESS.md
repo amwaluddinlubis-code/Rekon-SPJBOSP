@@ -1,5 +1,7 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+Perapian CSS lanjutan (2026-11-28, belum commit): radius kontrol diseragamkan pil 999px untuk semua tema (keputusan Wilda) — `--profile-control-radius: 999px` di `theme-profiles.css`, varian `data-ui-radius` dinetralkan, override radius kontrol di workspace SPJ dihapus, literal radius kontrol (tombol/input/select/tab/lencana/nav/breadcrumb/pagination) diarahkan ke token; radius kartu/header tetap 1rem, warna tema tidak diubah. JS `theme-profiles.js` tidak diubah (atribut `data-ui-radius` tetap dipasang, tidak lagi berpengaruh). Status RVR: menunggu uji browser pengguna.
+
 Perapian CSS Tahap 0–2 (2026-11-28, belum commit): token hover
 `--theme-action-hover-bg/fg` kini punya definisi global di
 `theme-accessibility.css` (profil ARKAS/Apple tetap menimpa; consumer fallback

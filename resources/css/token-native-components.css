@@ -269,7 +269,7 @@ select:not([multiple]) {
     width: 100%;
     min-height: 2.25rem;
     border: 1px solid var(--ui-line);
-    border-radius: calc(var(--profile-control-radius) - .2rem);
+    border-radius: var(--profile-control-radius);
     background: var(--ui-surface-soft);
     color: var(--ui-fg-strong);
     padding: .4rem .65rem .4rem 2.1rem;
@@ -294,7 +294,7 @@ select:not([multiple]) {
     align-items: center;
     justify-content: space-between;
     gap: .75rem;
-    border-radius: calc(var(--profile-control-radius) - .2rem);
+    border-radius: var(--profile-control-radius);
     color: var(--ui-fg);
     padding: .45rem .65rem;
     font-size: var(--ui-font-caption);

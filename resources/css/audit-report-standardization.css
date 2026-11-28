@@ -96,7 +96,7 @@ main nav[aria-label='Tab laporan audit'] {
 
 main nav[aria-label='Tab laporan audit'] button {
     border: 1px solid transparent !important;
-    border-radius: var(--profile-control-radius, .625rem) !important;
+    border-radius: var(--profile-control-radius, 999px) !important;
     background: transparent !important;
     color: var(--ui-component-text-muted, var(--text-comfort-muted, #718096)) !important;
     box-shadow: none !important;

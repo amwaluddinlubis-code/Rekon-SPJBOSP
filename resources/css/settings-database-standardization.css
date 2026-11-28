@@ -58,7 +58,7 @@
 #database-control-center .db-action-card span{display:block;margin-top:.25rem;font-size:.7rem;line-height:1.45;color:var(--db-subtle)}
 #database-control-center .db-section-toolbar{flex-wrap:wrap}
 #database-control-center .db-search{display:grid;gap:.25rem;min-width:min(100%,18rem);font-size:.68rem;font-weight:800;color:var(--db-subtle)}
-#database-control-center .db-search input,#database-control-center #table-search{border:1px solid var(--db-border-strong);border-radius:var(--profile-control-radius,.625rem);background:var(--db-surface);color:var(--db-strong)}
+#database-control-center .db-search input,#database-control-center #table-search{border:1px solid var(--db-border-strong);border-radius:var(--profile-control-radius, 999px);background:var(--db-surface);color:var(--db-strong)}
 #database-control-center .db-search input{min-height:2.35rem;padding:.45rem .7rem}
 #database-control-center .db-search input:focus,#database-control-center #table-search:focus{border-color:var(--theme-content-accent);outline:2px solid color-mix(in srgb,var(--theme-content-accent) 28%,transparent);outline-offset:1px}
 #database-control-center .db-data-table{border-collapse:separate;border-spacing:0;color:var(--db-text);font-size:.76rem}

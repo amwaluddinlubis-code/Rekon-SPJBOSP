@@ -91,7 +91,7 @@ html[data-theme='apple_light'] .app-sidebar {
 html[data-theme='apple_light'] .app-nav-active {
     background: var(--theme-action-bg) !important;
     color: var(--theme-action-fg) !important;
-    border-radius: 10px !important;
+    border-radius: var(--profile-control-radius) !important;
 }
 
 /* ---------- Apple Dark (aksen biru Apple terang untuk kontras) ---------- */
@@ -142,7 +142,7 @@ html[data-theme='apple_dark'] .app-sidebar {
 html[data-theme='apple_dark'] .app-nav-active {
     background: var(--theme-action-bg) !important;
     color: var(--theme-action-fg) !important;
-    border-radius: 10px !important;
+    border-radius: var(--profile-control-radius) !important;
 }
 
 /* Shared Apple touches: Liquid Glass headers, hairline dividers, calm primary buttons. */
@@ -284,7 +284,7 @@ html[data-theme='apple_dark'] :is(.app-data-table, .ui-table) tbody tr:hover {
 /* --- Kontrol form: radius 10px + focus ring Apple --- */
 html[data-theme='apple_light'] :is(.ui-input, .ui-select, .ui-textarea, .form-control, .form-select),
 html[data-theme='apple_dark'] :is(.ui-input, .ui-select, .ui-textarea, .form-control, .form-select) {
-    border-radius: 10px !important;
+    border-radius: var(--profile-control-radius) !important;
 }
 
 html[data-theme='apple_light'] :is(.ui-input, .ui-select, .ui-textarea, .form-control, .form-select) {
@@ -367,7 +367,7 @@ html[data-theme='apple_dark'] .ui-tab-active {
 /* --- Pagination: kontrol membulat, aktif pill biru --- */
 html[data-theme='apple_light'] .ui-pagination-control,
 html[data-theme='apple_dark'] .ui-pagination-control {
-    border-radius: 8px !important;
+    border-radius: var(--profile-control-radius) !important;
     font-weight: 600 !important;
 }
 
@@ -401,7 +401,7 @@ html[data-theme='apple_dark'] .ui-action-menu-panel {
 
 html[data-theme='apple_light'] .ui-action-menu-item,
 html[data-theme='apple_dark'] .ui-action-menu-item {
-    border-radius: 8px !important;
+    border-radius: var(--profile-control-radius) !important;
     margin: 1px 4px !important;
 }
 
@@ -442,7 +442,7 @@ html[data-theme='apple_dark'] .app-global-breadcrumb {
 /* Ikon beranda & tautan memakai aksen; pemisah chevron disamarkan. */
 html[data-theme='apple_light'] .app-global-breadcrumb a,
 html[data-theme='apple_dark'] .app-global-breadcrumb a {
-    border-radius: 8px !important;
+    border-radius: var(--profile-control-radius) !important;
     font-weight: 500 !important;
     padding: .375rem .5rem !important;
 }
@@ -470,14 +470,14 @@ html[data-theme='apple_dark'] .app-global-breadcrumb a:hover {
 html[data-theme='apple_light'] .app-global-breadcrumb span[aria-current='page'] {
     background: color-mix(in srgb, var(--theme-action-bg) 10%, transparent) !important;
     border-color: transparent !important;
-    border-radius: 8px !important;
+    border-radius: var(--profile-control-radius) !important;
     color: var(--theme-content-accent) !important;
 }
 
 html[data-theme='apple_dark'] .app-global-breadcrumb span[aria-current='page'] {
     background: color-mix(in srgb, var(--theme-action-bg) 18%, transparent) !important;
     border-color: transparent !important;
-    border-radius: 8px !important;
+    border-radius: var(--profile-control-radius) !important;
     color: var(--theme-content-accent) !important;
 }
 

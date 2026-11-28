@@ -98,7 +98,7 @@
         min-height: var(--profile-control-height, 2.75rem);
         align-items: center;
         justify-content: center;
-        border-radius: var(--profile-control-radius, .625rem);
+        border-radius: var(--profile-control-radius, 999px);
         padding: .5rem 1rem;
         font-size: 1rem;
         font-weight: 600;
@@ -134,7 +134,7 @@
         min-height: var(--profile-control-height, 2.75rem);
         margin-top: .25rem;
         border: 1px solid var(--ui-component-border-strong, #cbd5e1);
-        border-radius: var(--profile-control-radius, .625rem);
+        border-radius: var(--profile-control-radius, 999px);
         background: var(--ui-component-surface, #fff);
         padding: .625rem .75rem;
         color: var(--ui-component-text-strong, #1f2937);

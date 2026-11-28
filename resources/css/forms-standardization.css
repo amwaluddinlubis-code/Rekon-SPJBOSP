@@ -7,7 +7,7 @@
        names are aliases only, so one value governs every control
        (perapian CSS Tahap 2, 2026-11-28). */
     --ui-control-height: var(--profile-control-height, 2.75rem);
-    --ui-control-radius: var(--profile-control-radius, .625rem);
+    --ui-control-radius: var(--profile-control-radius, 999px);
     --ui-form-header-bg: linear-gradient(135deg, #f8fafc 0%, #eef2ff 55%, #f5f3ff 100%);
     --ui-form-header-border: #cbd5e1;
     --ui-form-header-accent: var(--theme-accent, #4f46e5);
@@ -105,7 +105,7 @@ form fieldset {
 
 form fieldset > legend {
     border: 1px solid var(--ui-component-border, #dbe3ee);
-    border-radius: var(--profile-control-radius, .65rem);
+    border-radius: var(--profile-control-radius, 999px);
     background: var(--ui-component-surface-soft, #f8fafc);
     padding: .4rem .7rem;
     color: var(--ui-component-text, #334155);
@@ -136,7 +136,7 @@ form fieldset > legend {
     align-items: flex-start;
     gap: .625rem;
     border: 1px solid var(--ui-component-border, #e2e8f0);
-    border-radius: var(--profile-control-radius, .75rem);
+    border-radius: var(--profile-control-radius, 999px);
     background: var(--ui-component-surface-soft, #f8fafc);
     padding: .75rem;
     color: var(--ui-component-text, #334155);
@@ -199,7 +199,7 @@ select:not(.ui-select) {
     border-color: var(--ui-component-border-strong, #cbd5e1);
     --_select-bg: var(--ui-component-surface, #fff);
     --_select-text: var(--ui-component-text-strong, #0f172a);
-    --_select-radius: var(--ui-control-radius, .625rem);
+    --_select-radius: var(--ui-control-radius, 999px);
     background-color: var(--_select-bg);
     color: var(--_select-text);
     border-radius: var(--_select-radius);

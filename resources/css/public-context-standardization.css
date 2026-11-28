@@ -239,7 +239,7 @@ main.context-selector-page .school-db-dot {
 }
 
 main.context-selector-page .context-search {
-    border-radius: var(--profile-control-radius, 0.75rem);
+    border-radius: var(--profile-control-radius, 999px);
     background: var(--ui-surface-muted) !important;
     color: var(--ui-fg-strong) !important;
     border-color: transparent !important;
@@ -254,7 +254,7 @@ main.context-selector-page .context-dropdown-trigger {
     justify-content: space-between;
     gap: .75rem;
     border: 1px solid var(--ui-component-border-strong, var(--ui-line-strong));
-    border-radius: var(--profile-control-radius, .75rem);
+    border-radius: var(--profile-control-radius, 999px);
     background: var(--ui-component-surface, var(--ui-surface-base));
     padding: .5rem .75rem;
     color: var(--ui-component-text-strong, var(--ui-fg-strong));
@@ -284,7 +284,7 @@ main.context-selector-page .context-dropdown-menu {
     width: 100%;
     overflow-y: auto;
     border: 1px solid var(--ui-line-strong);
-    border-radius: var(--profile-control-radius, .75rem);
+    border-radius: var(--profile-control-radius, 999px);
     background: var(--ui-surface-base);
     padding: .3rem;
     box-shadow: 0 12px 24px rgb(15 23 42 / .14);
@@ -293,7 +293,7 @@ main.context-selector-page .context-dropdown-menu {
 main.context-selector-page .context-dropdown-option {
     display: block;
     width: 100%;
-    border-radius: calc(var(--profile-control-radius, .75rem) - .2rem);
+    border-radius: var(--profile-control-radius, 999px);
     padding: .65rem .75rem;
     color: var(--ui-fg-strong);
     text-align: left;

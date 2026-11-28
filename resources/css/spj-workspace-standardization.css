@@ -377,7 +377,6 @@ main[data-page="spj"] .spj-monitoring-status.is-empty {
    Only geometry that is genuinely workspace-specific belongs here. */
 main[data-page="spj"] .spj-semantic-workspace {
     --profile-card-radius: .75rem;
-    --profile-control-radius: .5rem;
     --profile-content-padding: 1.25rem;
     --profile-header-padding-x: 1.25rem;
     --profile-header-padding-y: 1.25rem;
@@ -507,7 +506,7 @@ main[data-page="spj"] .spj-semantic-workspace div[x-show="tab === 'persiapan'"]>
     min-height: 2.75rem;
     padding: .5rem .75rem;
     border: 1px solid var(--spj-border);
-    border-radius: var(--profile-control-radius, .625rem);
+    border-radius: var(--profile-control-radius, 999px);
     background: var(--spj-surface-soft);
     color: var(--spj-text);
     font-size: .8125rem;
@@ -601,12 +600,12 @@ main[data-page="spj"] .spj-semantic-workspace div[x-show="tab === 'persiapan'"]>
     text-decoration: none !important;
 }
 .ui-segment-group > :first-child {
-    border-top-left-radius: var(--profile-control-radius, .75rem) !important;
-    border-bottom-left-radius: var(--profile-control-radius, .75rem) !important;
+    border-top-left-radius: var(--profile-control-radius, 999px) !important;
+    border-bottom-left-radius: var(--profile-control-radius, 999px) !important;
 }
 .ui-segment-group > :last-child {
-    border-top-right-radius: var(--profile-control-radius, .75rem) !important;
-    border-bottom-right-radius: var(--profile-control-radius, .75rem) !important;
+    border-top-right-radius: var(--profile-control-radius, 999px) !important;
+    border-bottom-right-radius: var(--profile-control-radius, 999px) !important;
 }
 .ui-segment-group > button:hover:not(:disabled) {
     transform: none !important;

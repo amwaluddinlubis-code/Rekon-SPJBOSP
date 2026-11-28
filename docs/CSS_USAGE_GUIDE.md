@@ -133,10 +133,12 @@ var(--profile-section-gap)
 
 > **Nilai kanonik non-warna (perapian CSS Tahap 2, 2026-11-28).** Satu nilai
 > per peran, didefinisikan satu kali di berkas pemiliknya:
-> radius kontrol `--profile-control-radius: .625rem`, radius kartu
+> radius kontrol `--profile-control-radius: 999px` (pil, seragam untuk semua
+> tema sejak keputusan 2026-11-28 — varian `html[data-ui-radius=...]` tidak
+> lagi mengubah radius kontrol/kartu/header; atributnya tetap dipasang JS
+> tetapi tidak berpengaruh pada radius), radius kartu
 > `--profile-card-radius: 1rem`, radius header `--profile-header-radius: 1rem`
-> (semua di `theme-profiles.css`; varian `html[data-ui-radius=...]` adalah
-> pilihan profil tema yang disengaja, bukan duplikasi); tinggi kontrol
+> (semua di `theme-profiles.css`); tinggi kontrol
 > `--profile-control-height: 2.75rem` (`theme-profiles.css`); skala huruf
 > `--ui-font-*` di `minimum-font-size.css` (body .875rem, label .8125rem,
 > caption .75rem, heading 1rem, page-title 1.5rem, minimum .75rem); jenis
