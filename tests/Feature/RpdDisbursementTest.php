@@ -350,7 +350,8 @@ class RpdDisbursementTest extends TestCase
             ->assertSee('500.000')
             ->assertSee('Tambah Item Lagi')
             ->assertSee('name="volume[R-ATK]"', false)
-            ->assertSee('Pengadaan Buku Teks Utama');
+            ->assertSee('Pengadaan Buku Teks Utama')
+            ->assertSee('id="cari-item-tambah"', false);
 
         $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/rencana/'.$plan->id, [
             'pilih' => ['R-ATK', 'R-BUKU'],
@@ -435,6 +436,10 @@ class RpdDisbursementTest extends TestCase
         $pickerHtml = (string) $this->get('/laporan-periode/rpd-pencairan/'.$document->id)->getContent();
         $this->assertStringContainsString('sisa JUMLAH item', $pickerHtml);
         $this->assertStringContainsString('>100<span', $pickerHtml);
+        // Modal pemilih punya pencarian item dan dikecualikan dari
+        // paginasi tabel global agar pencarian menyaring semua baris.
+        $this->assertStringContainsString('id="cari-item-pemilih"', $pickerHtml);
+        $this->assertStringContainsString('data-pagination="none"', $pickerHtml);
 
         $this->storePlanViaFlow($document, ['R-ATK' => 100, 'R-KONSUMSI' => 80], [
             'description' => 'Pembelian ATK dan Konsumsi Rapat',

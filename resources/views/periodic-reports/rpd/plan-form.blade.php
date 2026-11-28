@@ -98,9 +98,13 @@
                             </div>
                             <button type="button" id="tutup-tambah-item" class="text-xl leading-none text-[var(--ui-fg-muted)] hover:text-[var(--ui-fg-strong)]" aria-label="Tutup">×</button>
                         </div>
+                        <div class="border-b border-[var(--ui-line)] px-5 py-3">
+                            <input type="search" id="cari-item-tambah" placeholder="Cari item… ketik nama barang, kode rekening, atau kegiatan" class="w-full rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-3 py-2 text-sm" autocomplete="off">
+                            <p id="info-cari-tambah" class="mt-1.5 hidden text-xs text-[var(--ui-fg-muted)]"></p>
+                        </div>
                         <div class="max-h-[60vh] overflow-y-auto">
-                            <table class="w-full text-sm">
-                                <thead>
+                            <table class="w-full text-sm" data-pagination="none">
+                                <thead class="sticky top-0 bg-[var(--ui-surface-soft)]">
                                     <tr class="border-b border-[var(--ui-line)] text-left text-xs uppercase tracking-wide text-[var(--ui-fg-muted)]">
                                         <th class="px-4 py-2.5">Item Anggaran</th>
                                         <th class="px-4 py-2.5">Kategori</th>
@@ -152,6 +156,7 @@
                                     @endforeach
                                 </tbody>
                             </table>
+                            <p id="pesan-cari-kosong-tambah" class="hidden px-5 py-6 text-sm text-[var(--ui-fg-muted)]">Tidak ada item yang cocok dengan pencarian.</p>
                         </div>
                         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ui-line)] px-5 py-4">
                             <p class="text-sm">Total tambahan: <strong id="total-tambahan">Rp 0</strong></p>
@@ -303,6 +308,28 @@
             document.getElementById('tutup-tambah-item').addEventListener('click', tutupTambah);
             document.getElementById('selesai-tambah-item').addEventListener('click', tutupTambah);
             modalTambah.addEventListener('click', function (e) { if (e.target === modalTambah) { tutupTambah(); } });
+        }
+        // Pencarian item pada modal tambah: saring baris menurut
+        // nama/kode/kegiatan tanpa memuat ulang halaman.
+        var cariTambah = document.getElementById('cari-item-tambah');
+        if (cariTambah) {
+            cariTambah.addEventListener('input', function () {
+                var kata = cariTambah.value.trim().toLowerCase();
+                var baris = document.querySelectorAll('#modal-tambah-item tbody tr');
+                var tampil = 0;
+                baris.forEach(function (row) {
+                    var cocok = kata === '' || row.textContent.toLowerCase().includes(kata);
+                    row.style.display = cocok ? '' : 'none';
+                    if (cocok) { tampil += 1; }
+                });
+                var info = document.getElementById('info-cari-tambah');
+                if (info) {
+                    info.classList.toggle('hidden', kata === '');
+                    info.textContent = 'Menampilkan ' + tampil + ' dari ' + baris.length + ' item';
+                }
+                var kosong = document.getElementById('pesan-cari-kosong-tambah');
+                if (kosong) { kosong.classList.toggle('hidden', tampil !== 0); }
+            });
         }
         segarkanJumlah();
 

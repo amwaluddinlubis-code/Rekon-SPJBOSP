@@ -165,8 +165,12 @@
             @else
                 <form method="POST" action="{{ route('spj.periodic-reports.rpd.plan-form', $document->id) }}">
                     @csrf
+                    <div class="border-b border-[var(--ui-line)] px-5 py-3">
+                        <input type="search" id="cari-item-pemilih" placeholder="Cari item… ketik nama barang, kode rekening, atau kegiatan" class="w-full rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-3 py-2 text-sm" autocomplete="off">
+                        <p id="info-cari-pemilih" class="mt-1.5 hidden text-xs text-[var(--ui-fg-muted)]"></p>
+                    </div>
                     <div class="max-h-[60vh] overflow-y-auto">
-                        <table class="w-full text-sm">
+                        <table class="w-full text-sm" data-pagination="none">
                             <thead class="sticky top-0 bg-[var(--ui-surface-soft)]">
                                 <tr class="border-b border-[var(--ui-line)] text-left text-xs uppercase tracking-wide text-[var(--ui-fg-muted)]">
                                     <th class="px-4 py-2.5">Item Anggaran</th>
@@ -219,6 +223,7 @@
                                 @endforeach
                             </tbody>
                         </table>
+                        <p id="pesan-cari-kosong-pemilih" class="hidden px-5 py-6 text-sm text-[var(--ui-fg-muted)]">Tidak ada item yang cocok dengan pencarian.</p>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ui-line)] px-5 py-4">
                         <p class="text-sm">Total pilihan: <strong id="total-pilihan">Rp 0</strong></p>
@@ -296,5 +301,28 @@
                 }
             });
         });
+
+        // Pencarian item pada modal pemilih: saring baris menurut
+        // nama/kode/kegiatan tanpa memuat ulang halaman.
+        var cariPemilih = document.getElementById('cari-item-pemilih');
+        if (cariPemilih) {
+            cariPemilih.addEventListener('input', function () {
+                var kata = cariPemilih.value.trim().toLowerCase();
+                var baris = document.querySelectorAll('#modal-pemilih tbody tr');
+                var tampil = 0;
+                baris.forEach(function (row) {
+                    var cocok = kata === '' || row.textContent.toLowerCase().includes(kata);
+                    row.style.display = cocok ? '' : 'none';
+                    if (cocok) { tampil += 1; }
+                });
+                var info = document.getElementById('info-cari-pemilih');
+                if (info) {
+                    info.classList.toggle('hidden', kata === '');
+                    info.textContent = 'Menampilkan ' + tampil + ' dari ' + baris.length + ' item';
+                }
+                var kosong = document.getElementById('pesan-cari-kosong-pemilih');
+                if (kosong) { kosong.classList.toggle('hidden', tampil !== 0); }
+            });
+        }
     </script>
 </x-layouts.tailwind-app>

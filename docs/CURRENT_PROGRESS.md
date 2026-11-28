@@ -71,6 +71,19 @@ item tambahan terpilih (nama — jumlah = total) yang diperbarui
 langsung. Terverifikasi Playwright lokal: modal membuka/menutup,
 total tambahan dan Jumlah otomatis konsisten (Rp 1.300.000 + Buku
 Rp 500.000 = Rp 1.800.000).
+Lanjutan hari yang sama atas permintaan pengguna: **kedua modal
+pemilih disamakan dan diberi pencarian item** — modal Tambah utama
+dan modal Tambah Item Lagi kini sama-sama memiliki kotak pencarian
+di bawah kepala modal (menyaring baris menurut nama barang, kode
+rekening, dan kegiatan, dengan keterangan "Menampilkan X dari Y
+item" dan pesan bila tidak ada yang cocok), kepala tabel lengket,
+dan struktur/kaki modal yang sama. Tabel kedua modal diberi
+`data-pagination="none"` agar mesin paginasi tabel global tidak
+memotong daftar menjadi halaman-halaman di dalam modal — seluruh
+daftar berada dalam satu area gulir modal dan pencarian menyaring
+semuanya sekaligus. Tes 12/169 lulus + QA Playwright lokal pada
+kedua modal (saring "buku" → 1 baris, kata tanpa hasil → pesan
+kosong, hapus kata → semua baris kembali).
 
 Penghapusan fitur 2026-11-28: **Asisten Operator DIHAPUS** atas permintaan
 pengguna — halaman `/asisten` (tanya-jawab Ollama), widget asisten global
