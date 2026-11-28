@@ -79,6 +79,21 @@ const enhanceSelect = (select) => {
 
         menu.style.left = `${Math.round(bounds.left)}px`;
         menu.style.width = `${Math.round(bounds.width)}px`;
+
+        // Panel portal dapat lebih lebar dari trigger karena min-width CSS
+        // (min(max-content, ...)); jepit left agar panel tidak meluber keluar
+        // tepi kanan viewport, mis. pada pemilih tema di pojok kanan bawah.
+        // Lebar aktual diukur sesudah width inline dipasang (menu mungkin
+        // masih hidden saat open() pertama memanggil fungsi ini).
+        const wasHiddenForWidth = menu.hidden;
+        menu.style.visibility = 'hidden';
+        if (wasHiddenForWidth) menu.hidden = false;
+        const menuWidth = menu.offsetWidth || Math.round(bounds.width);
+        if (wasHiddenForWidth) menu.hidden = true;
+        menu.style.visibility = '';
+        const maxLeft = Math.max(margin, window.innerWidth - margin - menuWidth);
+        menu.style.left = `${Math.min(Math.max(Math.round(bounds.left), margin), maxLeft)}px`;
+
         if (openUp) {
             menu.dataset.placement = 'up';
             menu.style.top = '';

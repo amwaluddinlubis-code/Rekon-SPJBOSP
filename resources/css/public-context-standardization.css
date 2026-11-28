@@ -275,6 +275,8 @@ main.context-selector-page .context-dropdown-trigger:disabled {
     color: var(--ui-component-text-muted, var(--ui-fg-muted));
 }
 
+/* Panel daftar memakai radius kartu 1rem seperti .ui-searchable-select-menu
+   (bukan pil kontrol 999px — temuan uji browser 2026-11-28). */
 main.context-selector-page .context-dropdown-menu {
     position: absolute;
     z-index: 30;
@@ -284,9 +286,9 @@ main.context-selector-page .context-dropdown-menu {
     width: 100%;
     overflow-y: auto;
     border: 1px solid var(--ui-line-strong);
-    border-radius: var(--profile-control-radius, 999px);
+    border-radius: var(--profile-card-radius, 1rem);
     background: var(--ui-surface-base);
-    padding: .3rem;
+    padding: .4rem;
     box-shadow: 0 12px 24px rgb(15 23 42 / .14);
 }
 

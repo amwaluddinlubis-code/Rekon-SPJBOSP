@@ -154,16 +154,26 @@ var(--profile-section-gap)
 > `--profile-toolbar-*`) didefinisikan hanya di `theme-profiles.css`;
 > `theme-profile-components.css` hanya mengonsumsi.
 >
-> **Pengecualian item option dropdown (koreksi pengguna 2026-11-28).**
-> Select dan trigger dropdown-nya **tetap pil 999px**, tetapi item option
-> pada daftar dropdown yang terbuka **bukan pil**: `.ui-searchable-select-option`
-> (dipakai komponen searchable-select dan dropdown custom hasil enhancer
-> `daisy-select-dropdown.js`, termasuk pemilih tema), `.context-dropdown-option`,
-> dan item menu aksi memakai radius sedang `var(--ui-radius-sm, .75rem)` dan
-> tampil satu baris (`white-space: nowrap`, elipsis bila viewport sempit).
-> Menu portal enhancer (`ui-daisy-select-menu-portal`) ber-`min-width`
-> selebar option terpanjang (dibatasi `calc(100vw - 2rem)`) agar nama tema
-> terpanjang tampil utuh satu baris.
+> **Pengecualian panel + item option dropdown (koreksi pengguna 2026-11-28).**
+> Select dan trigger dropdown-nya **tetap pil 999px**, tetapi **panel daftar**
+> yang terbuka memakai radius kartu `var(--profile-card-radius)` (1rem) —
+> `.ui-searchable-select-menu` (termasuk menu portal enhancer
+> `daisy-select-dropdown.js`) dan `.context-dropdown-menu`; radius pil pada
+> panel membentuk oval raksasa yang memotong label (temuan uji browser
+> 2026-11-28 pada pemilih tema). Item option di dalamnya **bukan pil**:
+> `.ui-searchable-select-option` (dipakai komponen searchable-select dan
+> dropdown custom hasil enhancer, termasuk pemilih tema),
+> `.context-dropdown-option`, dan item menu aksi memakai radius sedang
+> `var(--ui-radius-sm, .75rem)` dan tampil satu baris (`white-space: nowrap`,
+> elipsis bila viewport sempit). Panel menu adalah kolom flex: area opsi
+> menyusut dan menggulir vertikal di dalam `maxHeight` panel (diisi JS
+> enhancer untuk portal), bukan terpotong overflow. Menu portal enhancer
+> (`ui-daisy-select-menu-portal`) ber-`min-width` selebar option terpanjang
+> (dibatasi `calc(100vw - 2rem)`) agar nama tema terpanjang tampil utuh satu
+> baris; `max-width` panel juga `calc(100vw - 2rem)`. Karena panel dapat
+> lebih lebar dari trigger-nya, JS enhancer (`positionMenu`) menjepit
+> `left` panel ke dalam viewport (margin 16px dari tiap tepi) sesudah
+> mengukur lebar aktual panel.
 
 ---
 
