@@ -206,14 +206,20 @@
             document.querySelectorAll('.baris-tambah').forEach(function (row) {
                 var total = hitungBaris(row);
                 var box = row.querySelector('.kotak-tambah');
-                if (box) { box.checked = total > 0; }
                 if (box && box.checked) { grand += total; }
             });
             var el = document.getElementById('jumlah-otomatis');
             if (el) { el.textContent = 'Rp ' + formatAngka(grand); }
         }
+        // Centang mengikuti isian HANYA saat pengguna mengetik jumlah;
+        // klik centang manual tidak boleh dibatalkan oleh hitung ulang.
         document.querySelectorAll('.isian-volume, .isian-jumlah').forEach(function (input) {
-            input.addEventListener('input', segarkanJumlah);
+            input.addEventListener('input', function () {
+                var row = input.closest('tr');
+                var box = row ? row.querySelector('.kotak-tambah') : null;
+                if (box) { box.checked = hitungBaris(row) > 0; }
+                segarkanJumlah();
+            });
         });
         document.querySelectorAll('.kotak-tambah').forEach(function (box) {
             box.addEventListener('change', function () {

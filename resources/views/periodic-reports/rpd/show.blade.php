@@ -264,8 +264,6 @@
             } else if (jumlahInput) {
                 total = Number(jumlahInput.value || 0);
             }
-            var box = row.querySelector('.kotak-pilih-item');
-            if (box) { box.checked = total > 0; }
             return total;
         }
         function segarkanTotal() {
@@ -274,8 +272,17 @@
             var el = document.getElementById('total-pilihan');
             if (el) { el.textContent = formatRupiah(grand); }
         }
+        // Centang mengikuti isian HANYA saat pengguna mengetik jumlah;
+        // klik centang manual tidak boleh dibatalkan oleh hitung ulang.
         document.querySelectorAll('.isian-volume-item, .isian-jumlah-item').forEach(function (input) {
-            input.addEventListener('input', segarkanTotal);
+            input.addEventListener('input', function () {
+                var row = input.closest('tr');
+                if (row) {
+                    var box = row.querySelector('.kotak-pilih-item');
+                    if (box) { box.checked = segarkanBaris(row) > 0; }
+                }
+                segarkanTotal();
+            });
         });
         document.querySelectorAll('.kotak-pilih-item').forEach(function (box) {
             box.addEventListener('change', function () {

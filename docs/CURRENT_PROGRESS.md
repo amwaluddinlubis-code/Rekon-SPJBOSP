@@ -50,6 +50,16 @@ ditambah bagian **Tambah Item Lagi** berisi kandidat di luar rencana
 tetap memvalidasi gabungannya lewat `stageSelection()`, pada mode
 ubah dengan klaim rencana itu sendiri dikecualikan). Tes 12/166 lulus
 + QA render lokal halaman ubah terverifikasi visual.
+Perbaikan centang (hari yang sama, laporan pengguna "checkbox tidak
+bisa dipilih"): sinkronisasi centang otomatis pada pemilih modal dan
+bagian Tambah Item Lagi sebelumnya berjalan pada setiap hitung ulang
+termasuk saat pengguna mengeklik centang secara manual, sehingga
+klik centang pada baris yang belum terisi langsung terpental lepas.
+Kini centang hanya mengikuti isian saat pengguna mengetik jumlah;
+klik manual tidak lagi dibatalkan hitung ulang (melepas centang tetap
+mengosongkan isian barisnya). Terverifikasi Playwright lokal pada
+kedua halaman: centang manual bertahan, terisi tetap tercentang,
+klik ulang melepas + isian kembali 0.
 
 Penghapusan fitur 2026-11-28: **Asisten Operator DIHAPUS** atas permintaan
 pengguna — halaman `/asisten` (tanya-jawab Ollama), widget asisten global
