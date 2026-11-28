@@ -224,6 +224,14 @@ class RpdDisbursementTest extends TestCase
         $this->assertSame(0.0, $byId['R-LISTRIK']['unit_price']);
 
         $this->assertSame(0.0, $byId['R-HABIS']['available']);
+
+        // Sisa JUMLAH item (bukan rupiah): sisa rupiah / harga satuan.
+        $this->assertSame(100.0, $byId['R-ATK']['available_qty']);
+        $this->assertSame(80.0, $byId['R-KONSUMSI']['available_qty']);
+        $this->assertSame(40.0, $byId['R-BUKU']['available_qty']);
+        $this->assertNull($byId['R-LISTRIK']['available_qty']);
+        // R-HABIS juga tanpa harga satuan di RKAS -> sisa jumlah null.
+        $this->assertNull($byId['R-HABIS']['available_qty']);
     }
 
     public function test_create_document_snapshots_month_needs(): void
@@ -365,6 +373,13 @@ class RpdDisbursementTest extends TestCase
             ->assertSee('Buat Dokumen Baru');
 
         $document = $this->createDocument();
+
+        // Pemilih menampilkan Sisa sebagai sisa JUMLAH item:
+        // ATK tersisa 100 paket (150 rencana - 50 terealisasi).
+        $pickerHtml = (string) $this->get('/laporan-periode/rpd-pencairan/'.$document->id)->getContent();
+        $this->assertStringContainsString('sisa JUMLAH item', $pickerHtml);
+        $this->assertStringContainsString('>100<span', $pickerHtml);
+
         $this->storePlanViaFlow($document, ['R-ATK' => 100, 'R-KONSUMSI' => 80], [
             'description' => 'Pembelian ATK dan Konsumsi Rapat',
             'payment_type' => 'tunai',

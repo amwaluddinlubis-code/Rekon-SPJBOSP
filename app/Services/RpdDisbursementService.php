@@ -328,6 +328,7 @@ class RpdDisbursementService
             $description = trim((string) ($row['description'] ?? '')) ?: $accountName;
             $category = $this->categoryFor($accountCode, $accountName, $description);
 
+            $available = $details['plan'] - $realized - $claimedAmount;
             $candidates[] = [
                 'source_rapbs_id' => $rapbsId,
                 'account_code' => $accountCode,
@@ -340,7 +341,12 @@ class RpdDisbursementService
                 'unit_price' => $details['unit_price'],
                 'realized' => $realized,
                 'claimed' => $claimedAmount,
-                'available' => $details['plan'] - $realized - $claimedAmount,
+                'available' => $available,
+                // Sisa JUMLAH item (bukan rupiah): realisasi dan
+                // klaim tercatat dalam rupiah, jadi sisa jumlah
+                // diturunkan dari sisa rupiah dibagi harga satuan.
+                // Tanpa harga satuan RKAS, jumlah tidak bermakna.
+                'available_qty' => $details['unit_price'] > 0 ? $available / $details['unit_price'] : null,
                 'category_key' => $category,
                 'payment_type' => self::CATEGORIES[$category]['cash_default'] ? 'tunai' : 'non_tunai',
             ];

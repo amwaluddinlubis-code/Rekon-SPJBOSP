@@ -156,7 +156,7 @@
             <div class="flex items-start justify-between gap-3 border-b border-[var(--ui-line)] px-5 py-4">
                 <div>
                     <h3 class="text-base font-bold text-[var(--ui-fg-strong)]">Pilih Item Belanja</h3>
-                    <p class="mt-0.5 text-xs text-[var(--ui-fg-muted)]">Sisa = Rencana triwulan − Sudah terealisasi di BKU − Sudah dialokasikan rencana lain. Isi Jlh Rencana; Total terhitung dari harga satuan dan tidak boleh melebihi Sisa.</p>
+                    <p class="mt-0.5 text-xs text-[var(--ui-fg-muted)]">Sisa adalah sisa JUMLAH item: volume rencana triwulan dikurangi yang sudah terealisasi di BKU dan sudah dialokasikan rencana lain (dihitung dari sisa rupiah ÷ harga satuan). Isi Jlh Rencana; Total terhitung dari harga satuan dan tidak boleh melebihi sisa.</p>
                 </div>
                 <button type="button" id="tutup-pemilih" class="text-xl leading-none text-[var(--ui-fg-muted)] hover:text-[var(--ui-fg-strong)]" aria-label="Tutup">×</button>
             </div>
@@ -193,7 +193,7 @@
                                             </label>
                                         </td>
                                         <td class="px-4 py-3">{{ $categories[$candidate['category_key']]['name'] }}</td>
-                                        <td class="px-4 py-3 text-right font-semibold">{{ number_format(max(0, $candidate['available']), 0, ',', '.') }}@if($habis)<span class="block text-xs font-normal text-[var(--ui-fg-muted)]">Habis / sudah terpakai</span>@endif</td>
+                                        <td class="px-4 py-3 text-right font-semibold">@if($candidate['available_qty'] !== null){{ rtrim(rtrim(number_format(max(0, $candidate['available_qty']), 2, ',', '.'), '0'), ',') }}@if($candidate['unit'])<span class="block text-xs font-normal text-[var(--ui-fg-muted)]">{{ $candidate['unit'] }}</span>@endif@else—@endif@if($habis)<span class="block text-xs font-normal text-[var(--ui-fg-muted)]">Habis / sudah terpakai</span>@endif</td>
                                         <td class="px-4 py-3 text-right">{{ $candidate['unit_price'] > 0 ? number_format($candidate['unit_price'], 0, ',', '.') : '—' }}</td>
                                         <td class="px-4 py-3 text-right">
                                             @unless($habis)
