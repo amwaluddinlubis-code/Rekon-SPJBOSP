@@ -1,5 +1,24 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+QA browser lanjutan 2026-11-28 (halaman Kelola Sub Kertas Kerja di PC pengguna,
+diperiksa lewat tab terbawa): tata letak, tombol Tambah satu ikon, kotak cari,
+tombol aksi sebaris, modal Tambah/Ubah, dan satu widget Induk dinyatakan lulus;
+dua temuan kecil ditindaklanjuti di commit ini. **(1) Label dropdown Induk bisa
+basi sesudah form di-reset** — membuka Ubah baris Jasa lalu Tambah membuat
+label widget tetap "5.1.02.02 — Belanja Jasa" sementara nilai select sudah
+kembali ke "5.1.02.01" (akar masalah di paket: `form.reset()` tidak memicu
+`change`; direproduksi lokal dengan Chromium + dump halaman sebelum diperbaiki).
+Perbaikan di sumber paket (`select-cari.js` menyegarkan label sesudah reset
+form pemilik) menjadi rilis **laravel-tabel-form-helper v1.0.2** / CI4
+**v1.2.2**; aset vendor halaman ini diperbarui di commit ini dan urutan
+Ubah→Tambah terverifikasi sinkron sesudahnya. **(2) Kunci grup `lainnya_barang`
+patah di tengah kata** pada kolom Kunci Grup — aturan `overflow-wrap: anywhere`
+kini hanya berlaku untuk kolom Kata Kunci dan Kode; kunci grup terverifikasi
+tampil satu baris utuh. Lebar 375px juga terverifikasi lokal tanpa luapan
+dokumen. `KertasKerjaGroupPageTest` 6/33 lulus. Di PC: `git pull`, lalu
+`composer update amwaluddinlubis/laravel-tabel-form-helper` (sesudah rilis
+v1.0.2 terbit), lalu Ctrl+F5.
+
 Pembaruan GUI lanjutan 2026-11-28: sesudah aset helper final ditarik, pengecekan
 browser menemukan pagination ganda, aksi Hapus membungkus label, dan tabel
 meluap pada viewport mobile. `table-ui-standardization.js` kini melepas tabel

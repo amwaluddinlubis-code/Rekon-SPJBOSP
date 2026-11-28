@@ -33,7 +33,11 @@
             #kartu-sub-kk #sub-kk-tabel { width: 100%; }
             #kartu-sub-kk #sub-kk-tabel th,
             #kartu-sub-kk #sub-kk-tabel td { padding: 10px 12px; vertical-align: top; }
-            #kartu-sub-kk #sub-kk-tabel td { overflow-wrap: anywhere; }
+            #kartu-sub-kk #sub-kk-tabel td { overflow-wrap: break-word; }
+            /* Hanya kolom teks panjang tanpa spasi yang boleh patah di
+               tengah kata; kunci grup seperti "lainnya_barang" harus utuh. */
+            #kartu-sub-kk #sub-kk-tabel td:nth-child(3),
+            #kartu-sub-kk #sub-kk-tabel td:nth-child(4) { overflow-wrap: anywhere; }
             #kartu-sub-kk #sub-kk-tabel th:last-child,
             #kartu-sub-kk #sub-kk-tabel td:last-child { width: 130px; min-width: 130px; white-space: nowrap; }
             #kartu-sub-kk #sub-kk-tabel td:last-child form {
