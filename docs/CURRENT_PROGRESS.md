@@ -31,6 +31,14 @@ satuan; item tanpa harga satuan RKAS menampilkan "—"), bukan sisa rupiah
 — sesuai maksud pengguna. Batas pengisian tetap dihitung dalam rupiah
 di server. `RpdDisbursementTest` 11/147 lulus + QA render lokal pemilih.
 
+Lanjutan hari yang sama atas permintaan pengguna: **item yang sisanya
+sudah 0 diurutkan paling belakang** pada pemilih, dan **validasi
+maksimal rencana kini dalam jumlah item** — `stageSelection()` menolak
+jlh rencana melebihi sisa item dengan pesan "sisa item" (batas rupiah
+tetap sebagai pengaman); pemilih menampilkan peringatan langsung
+"Melebihi sisa item (N)" di bawah isian Jlh Rencana. Tes 11/149 lulus
++ QA render lokal (urutan + peringatan terverifikasi visual).
+
 Penghapusan fitur 2026-11-28: **Asisten Operator DIHAPUS** atas permintaan
 pengguna — halaman `/asisten` (tanya-jawab Ollama), widget asisten global
 di layout, menu sidebar "Asisten", dan entri breadcrumb-nya dicabut;
