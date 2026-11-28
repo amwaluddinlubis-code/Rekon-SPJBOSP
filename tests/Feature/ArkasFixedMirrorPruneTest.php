@@ -71,6 +71,9 @@ class ArkasFixedMirrorPruneTest extends TestCase
 
         $bridge = Mockery::mock(ArkasBridgeClient::class);
         $bridge->shouldReceive('execute')->andReturnUsing(function ($source, string $command, $year = null, $table = null): string {
+            if ($command === 'identity') {
+                return "NPSN|10208183\nNAMA_SEKOLAH|SD NEGERI 318 BANGUN SAROHA";
+            }
             if ($command === 'bku') {
                 return "FIELDS|ID_KAS_UMUM|ID_ANGGARAN|JUMLAH|KATEGORI_BKU\nDATA|KAS-OWN|ANG-OWN|500|BELANJA";
             }
@@ -114,6 +117,9 @@ class ArkasFixedMirrorPruneTest extends TestCase
 
         $bridge = Mockery::mock(ArkasBridgeClient::class);
         $bridge->shouldReceive('execute')->andReturnUsing(function ($source, string $command, $year = null, $table = null): string {
+            if ($command === 'identity') {
+                return "NPSN|10208183\nNAMA_SEKOLAH|SD NEGERI 318 BANGUN SAROHA";
+            }
             if ($command === 'rows' && $table === 'anggaran') {
                 return "FIELDS|ID_ANGGARAN|TAHUN_ANGGARAN|ID_REF_SUMBER_DANA\nDATA|ANG-OWN|2026|1";
             }
@@ -133,6 +139,41 @@ class ArkasFixedMirrorPruneTest extends TestCase
 
         // rapbs terbaca kosong (dijaga: fetch kosong tidak menghapus),
         // jadi baris milik sendiri tetap utuh.
+        $this->assertSame(['OWN-1'], DB::connection('school')->table('arkas_mirror_rapbs')->pluck('source_key')->all());
+    }
+
+    public function test_sync_is_blocked_when_source_npsn_differs(): void
+    {
+        $this->seedMirrorRow('arkas_mirror_rapbs', 'OWN-1', ['ID_RAPBS' => 'OWN-1', 'ID_ANGGARAN' => 'ANG-OWN', 'JUMLAH' => '1000']);
+
+        $bridge = Mockery::mock(ArkasBridgeClient::class);
+        $bridge->shouldReceive('execute')->andReturnUsing(function ($source, string $command, $year = null, $table = null): string {
+            if ($command === 'identity') {
+                // Database sekolah lain (SDN 316 Ranto Panjang).
+                return "NPSN|10208246\nNAMA_SEKOLAH|SD NEGERI 316 RANTO PANJANG";
+            }
+
+            return "FIELDS|ID_RAPBS|ID_ANGGARAN|JUMLAH\nDATA|LAIN-1|ANG-LAIN|9999";
+        });
+        $this->app->instance(ArkasBridgeClient::class, $bridge);
+
+        $source = ArkasSource::query()->create([
+            'school_id' => $this->school->id,
+            'database_path' => 'D:\arkas\arkas.316.db',
+            'bridge_path' => 'D:\arkas\ArkasBridge.exe',
+            'database_password' => 'rahasia-uji',
+        ]);
+
+        try {
+            app(ArkasFixedMirrorService::class)->syncSchool($source);
+            $this->fail('Sinkronisasi seharusnya digagalkan oleh penjaga NPSN.');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('10208246', $e->getMessage());
+            $this->assertStringContainsString('10208183', $e->getMessage());
+            $this->assertStringContainsString('tidak sama dengan NPSN sekolah', $e->getMessage());
+        }
+
+        // Tidak ada satu baris pun yang tertarik atau terhapus.
         $this->assertSame(['OWN-1'], DB::connection('school')->table('arkas_mirror_rapbs')->pluck('source_key')->all());
     }
 }

@@ -57,6 +57,34 @@ class ArkasFixedMirrorService
     /**
      * @return array{read: int, written: int, new: int, changed: int, unchanged: int, tables: array<string, array{read: int, written: int, new: int, changed: int, unchanged: int}>}
      */
+    /**
+     * Penjaga NPSN: penarikan data ARKAS hanya boleh berjalan bila NPSN pada
+     * database sumber sama dengan NPSN sekolah pemilik sumber. Bila berbeda
+     * (mis. path tertukar ke database sekolah lain), sinkronisasi digagalkan
+     * sebelum satu baris pun ditarik; pesan galatnya tampil sebagai
+     * pemberitahuan kegagalan pada halaman sinkronisasi dan flash galat.
+     */
+    private function assertSourceSchoolMatches(ArkasSource $source): void
+    {
+        $school = $source->school;
+
+        if (! $school) {
+            throw new \RuntimeException('Sinkronisasi dibatalkan: sumber ARKAS ini tidak terhubung ke sekolah mana pun.');
+        }
+
+        $identity = ArkasPipePayload::values($this->bridge->execute($source, 'identity'), 'identity');
+        $sourceNpsn = trim((string) ($identity['NPSN'] ?? ''));
+
+        if ($sourceNpsn === '' || $sourceNpsn !== trim((string) $school->npsn)) {
+            throw new \RuntimeException(sprintf(
+                'Sinkronisasi dibatalkan: NPSN database ARKAS (%s) tidak sama dengan NPSN sekolah %s (%s). Periksa kembali path sumber ARKAS — kemungkinan tertukar dengan database sekolah lain.',
+                $sourceNpsn !== '' ? $sourceNpsn : 'tidak terbaca',
+                $school->name,
+                $school->npsn,
+            ));
+        }
+    }
+
     public function syncAll(ArkasSource $source, ?int $fiscalYearId = null, ?\Closure $onProgress = null): array
     {
         $centralTables = config('arkas_mirror.central', []);
@@ -84,6 +112,8 @@ class ArkasFixedMirrorService
      */
     public function syncCentral(ArkasSource $source, ?\Closure $onProgress = null): array
     {
+        $this->assertSourceSchoolMatches($source);
+
         $lock = Cache::lock('arkas-fixed-mirror-refs', 900);
 
         if (! $lock->get()) {
@@ -117,6 +147,8 @@ class ArkasFixedMirrorService
      */
     public function syncSchool(ArkasSource $source, ?int $fiscalYearId = null, ?\Closure $onProgress = null): array
     {
+        $this->assertSourceSchoolMatches($source);
+
         $lock = Cache::lock('arkas-fixed-mirror:'.$source->school_id, 900);
 
         if (! $lock->get()) {

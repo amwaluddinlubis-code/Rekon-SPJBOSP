@@ -1,5 +1,12 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Penjaga NPSN pada sinkronisasi mirror ARKAS (2026-11-28)
+
+- **Permintaan AMWAL:** bila NPSN sekolah lokal berbeda dengan NPSN pada database sumber ARKAS, penarikan data harus GAGAL dan memberi pemberitahuan — mencegah terulangnya kontaminasi mirror oleh path sekolah lain.
+- **Penjaga baru `ArkasFixedMirrorService::assertSourceSchoolMatches()`:** dipanggil di awal `syncSchool()` dan `syncCentral()` (dengan demikian juga `syncAll()` serta semua jalur UI, antrean, dan CLI yang melewatinya). Penjaga membaca identitas sumber lewat perintah bridge `identity` lalu membandingkan `NPSN` dengan NPSN sekolah pemilik sumber. Bila sumber tidak terhubung ke sekolah, NPSN tidak terbaca, atau berbeda, sinkronisasi melempar `RuntimeException` SEBELUM satu baris pun ditarik: "Sinkronisasi dibatalkan: NPSN database ARKAS (X) tidak sama dengan NPSN sekolah ... (Y). Periksa kembali path sumber ARKAS — kemungkinan tertukar dengan database sekolah lain." Pesan itu tampil sebagai status GAGAL beserta pesannya pada halaman Pusat Sinkronisasi (jalur antrean) dan sebagai flash galat (jalur langsung).
+- Sinkronisasi utama V2 (`ArkasSynchronizationServiceV2`) sudah memiliki penjaga setara; perubahan ini menutup celah pada lajur mirror yang sebelumnya tidak memeriksanya.
+- Tes: `ArkasFixedMirrorPruneTest` ditambah kasus NPSN berbeda (sumber SDN 316 pada sekolah SDN 318) — sinkronisasi melempar galat berisi kedua NPSN dan isi mirror tidak berubah; regresi terkait 47 tes/249 assertions + 6 tes/147 assertions lulus, Pint lulus.
+
 Pemulihan data mirror terkontaminasi path sekolah lain (2026-11-28):
 kasus nyata SDN 318 Bangun Saroha — operator sempat sinkron dari path
 database ARKAS sekolah lain, lalu path dibetulkan dan sinkron diulang,
