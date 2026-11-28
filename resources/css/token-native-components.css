@@ -358,12 +358,15 @@ select:not([multiple]) {
     position: fixed !important;
     z-index: 1000 !important;
     right: auto !important;
-    /* Lebar daftar minimal selebar option terpanjang agar label (mis. nama
-       tema "Fuchsia Expressive") tampil satu baris; dibatasi lebar viewport
-       dan label dipotong elipsis bila viewport lebih sempit. Lebar inline
-       dari JS (= lebar trigger) tetap menjadi lebar dasar. */
-    min-width: min(max-content, calc(100vw - 2rem)) !important;
-    max-width: calc(100vw - 2rem);
+    /* Lebar panel dibatasi wajar: lebar dasar = lebar trigger (width inline
+       dari JS), minimum 16rem agar label terpanjang (mis. nama tema
+       "Fuchsia Expressive" ±12rem pada --ui-font-caption termasuk ikon
+       centang dan padding) tampil utuh satu baris, maksimum 24rem agar
+       panel tidak pernah fullwidth. Formula lama min(max-content, ...)
+       membuat panel selalu selebar viewport (temuan uji browser
+       2026-11-28). Label yang melebihi lebar panel terpotong elipsis. */
+    min-width: min(16rem, calc(100vw - 2rem)) !important;
+    max-width: min(24rem, calc(100vw - 2rem));
 }
 
 /* Penempatan ke atas: dipakai saat ruang bawah viewport tak mencukupi.

@@ -167,10 +167,18 @@ var(--profile-section-gap)
 > `var(--ui-radius-sm, .75rem)` dan tampil satu baris (`white-space: nowrap`,
 > elipsis bila viewport sempit). Panel menu adalah kolom flex: area opsi
 > menyusut dan menggulir vertikal di dalam `maxHeight` panel (diisi JS
-> enhancer untuk portal), bukan terpotong overflow. Menu portal enhancer
-> (`ui-daisy-select-menu-portal`) ber-`min-width` selebar option terpanjang
-> (dibatasi `calc(100vw - 2rem)`) agar nama tema terpanjang tampil utuh satu
-> baris; `max-width` panel juga `calc(100vw - 2rem)`. Karena panel dapat
+> enhancer untuk portal), bukan terpotong overflow. Lebar panel menu portal
+> enhancer (`ui-daisy-select-menu-portal`) dibatasi wajar: lebar dasar =
+> lebar trigger (width inline dari JS), `min-width`
+> `min(16rem, calc(100vw - 2rem))` agar label terpanjang (mis. nama tema
+> "Fuchsia Expressive", ±12rem pada `--ui-font-caption` termasuk ikon
+> centang dan padding) tampil utuh satu baris, dan `max-width`
+> `min(24rem, calc(100vw - 2rem))` agar panel tidak pernah fullwidth —
+> formula lama `min(max-content, ...)` membuat panel selalu selebar
+> viewport (temuan uji browser 2026-11-28); label yang melebihi lebar
+> panel terpotong elipsis. Panel non-portal komponen Blade
+> (`.ui-searchable-select-menu` dengan `left: 0; right: 0`) selalu selebar
+> wrapper/trigger-nya dan tidak memakai formula itu. Karena panel dapat
 > lebih lebar dari trigger-nya, JS enhancer (`positionMenu`) menjepit
 > `left` panel ke dalam viewport (margin 16px dari tiap tepi) sesudah
 > mengukur lebar aktual panel.
