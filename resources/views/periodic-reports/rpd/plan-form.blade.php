@@ -81,66 +81,86 @@
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ui-line)] bg-[var(--ui-surface-soft)] px-4 py-3">
                         <div>
                             <h3 class="text-sm font-bold text-[var(--ui-fg-strong)]">Tambah Item Lagi</h3>
-                            <p class="mt-0.5 text-xs text-[var(--ui-fg-muted)]">Masih ada item lain yang ingin digabungkan ke rencana ini? Centang dan isi jumlahnya — item terisi ikut tersimpan saat klik Simpan.</p>
+                            <p class="mt-0.5 text-xs text-[var(--ui-fg-muted)]">Masih ada item lain yang ingin digabungkan ke rencana ini? Buka pemilihnya — tampil sebagai modal seperti pemilih Tambah utama — lalu centang dan isi jumlahnya; item terpilih ikut tersimpan saat klik Simpan.</p>
                         </div>
                         <x-ui.button type="button" variant="secondary" id="tombol-tambah-item">+ Tambah Item</x-ui.button>
                     </div>
-                    <div id="wadah-tambah-item" class="hidden overflow-x-auto">
-                        <table class="w-full text-sm">
-                            <thead>
-                                <tr class="border-b border-[var(--ui-line)] text-left text-xs uppercase tracking-wide text-[var(--ui-fg-muted)]">
-                                    <th class="px-4 py-2.5">Item Anggaran</th>
-                                    <th class="px-4 py-2.5">Kategori</th>
-                                    <th class="px-4 py-2.5 text-right">Sisa</th>
-                                    <th class="px-4 py-2.5 text-right">Harga Satuan</th>
-                                    <th class="px-4 py-2.5 text-right">Jlh Rencana</th>
-                                    <th class="px-4 py-2.5 text-right">Total</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-[var(--ui-line)]">
-                                @foreach($moreCandidates as $candidate)
-                                    @php($habis = $candidate['available'] <= 0)
-                                    <tr class="baris-tambah {{ $habis ? 'opacity-50' : '' }}" data-harga="{{ (int) $candidate['unit_price'] }}" data-sisa-item="{{ $candidate['available_qty'] !== null ? rtrim(rtrim(number_format(max(0, $candidate['available_qty']), 2, '.', ''), '0'), '.') : '' }}">
-                                        <td class="px-4 py-3">
-                                            <label class="flex items-start gap-2">
-                                                @unless($habis)
-                                                    <input type="checkbox" name="pilih[]" value="{{ $candidate['source_rapbs_id'] }}" class="kotak-tambah mt-0.5 h-4 w-4 shrink-0">
-                                                @endunless
-                                                <span>
-                                                    <span class="block font-semibold text-[var(--ui-fg-strong)]">{{ $candidate['description'] }}</span>
-                                                    <span class="block text-xs text-[var(--ui-fg-muted)]">{{ $candidate['account_code'] }} · {{ $candidate['account_name'] }}@if($candidate['activity_name']) · {{ $candidate['activity_name'] }}@endif</span>
-                                                </span>
-                                            </label>
-                                        </td>
-                                        <td class="px-4 py-3">{{ $categories[$candidate['category_key']]['name'] }}</td>
-                                        <td class="px-4 py-3 text-right font-semibold">@if($candidate['available_qty'] !== null){{ rtrim(rtrim(number_format(max(0, $candidate['available_qty']), 2, ',', '.'), '0'), ',') }}@if($candidate['unit'])<span class="block text-xs font-normal text-[var(--ui-fg-muted)]">{{ $candidate['unit'] }}</span>@endif@else—@endif@if($habis)<span class="block text-xs font-normal text-[var(--ui-fg-muted)]">Habis / sudah terpakai</span>@endif</td>
-                                        <td class="px-4 py-3 text-right">{{ $candidate['unit_price'] > 0 ? number_format($candidate['unit_price'], 0, ',', '.') : '—' }}</td>
-                                        <td class="px-4 py-3 text-right">
-                                            @unless($habis)
-                                                @if($candidate['unit_price'] > 0)
-                                                    <input type="number" name="volume[{{ $candidate['source_rapbs_id'] }}]" value="0" min="0" step="any" class="isian-volume w-24 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-2 py-1.5 text-right">
-                                                    <span class="block text-xs text-[var(--ui-fg-muted)]">{{ $candidate['unit'] }}</span>
-                                                    <span class="peringatan-sisa-item block text-xs font-semibold text-red-600 hidden"></span>
-                                                @else
-                                                    <span class="text-xs text-[var(--ui-fg-muted)]">Isi total di kanan</span>
-                                                @endif
-                                            @endunless
-                                        </td>
-                                        <td class="px-4 py-3 text-right">
-                                            @unless($habis)
-                                                @if($candidate['unit_price'] > 0)
-                                                    <span class="total-baris font-semibold">0</span>
-                                                @else
-                                                    <input type="number" name="jumlah[{{ $candidate['source_rapbs_id'] }}]" value="0" min="0" step="1" class="isian-jumlah w-32 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-2 py-1.5 text-right">
-                                                @endif
-                                            @endunless
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+                    <div id="ringkasan-tambahan" class="px-4 py-3 text-sm text-[var(--ui-fg-muted)]">Belum ada item tambahan.</div>
                 </section>
+
+                {{-- Pemilih tambah item (modal, sama seperti pemilih Tambah utama). --}}
+                <div id="modal-tambah-item" class="fixed inset-0 z-50 hidden items-start justify-center overflow-y-auto bg-black/50 p-4 sm:p-8">
+                    <div class="w-full max-w-6xl rounded-xl bg-[var(--ui-surface-base)] shadow-xl">
+                        <div class="flex items-start justify-between gap-3 border-b border-[var(--ui-line)] px-5 py-4">
+                            <div>
+                                <h3 class="text-base font-bold text-[var(--ui-fg-strong)]">Pilih Item Belanja</h3>
+                                <p class="mt-0.5 text-xs text-[var(--ui-fg-muted)]">Sisa adalah sisa JUMLAH item: volume rencana triwulan dikurangi yang sudah terealisasi di BKU dan sudah dialokasikan rencana lain (dihitung dari sisa rupiah ÷ harga satuan). Isi Jlh Rencana; Total terhitung dari harga satuan dan tidak boleh melebihi sisa.</p>
+                            </div>
+                            <button type="button" id="tutup-tambah-item" class="text-xl leading-none text-[var(--ui-fg-muted)] hover:text-[var(--ui-fg-strong)]" aria-label="Tutup">×</button>
+                        </div>
+                        <div class="max-h-[60vh] overflow-y-auto">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="border-b border-[var(--ui-line)] text-left text-xs uppercase tracking-wide text-[var(--ui-fg-muted)]">
+                                        <th class="px-4 py-2.5">Item Anggaran</th>
+                                        <th class="px-4 py-2.5">Kategori</th>
+                                        <th class="px-4 py-2.5 text-right">Sisa</th>
+                                        <th class="px-4 py-2.5 text-right">Harga Satuan</th>
+                                        <th class="px-4 py-2.5 text-right">Jlh Rencana</th>
+                                        <th class="px-4 py-2.5 text-right">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-[var(--ui-line)]">
+                                    @foreach($moreCandidates as $candidate)
+                                        @php($habis = $candidate['available'] <= 0)
+                                        <tr class="baris-tambah {{ $habis ? 'opacity-50' : '' }}" data-harga="{{ (int) $candidate['unit_price'] }}" data-sisa-item="{{ $candidate['available_qty'] !== null ? rtrim(rtrim(number_format(max(0, $candidate['available_qty']), 2, '.', ''), '0'), '.') : '' }}">
+                                            <td class="px-4 py-3">
+                                                <label class="flex items-start gap-2">
+                                                    @unless($habis)
+                                                        <input type="checkbox" name="pilih[]" value="{{ $candidate['source_rapbs_id'] }}" class="kotak-tambah mt-0.5 h-4 w-4 shrink-0">
+                                                    @endunless
+                                                    <span>
+                                                        <span class="nama-item-tambah block font-semibold text-[var(--ui-fg-strong)]">{{ $candidate['description'] }}</span>
+                                                        <span class="block text-xs text-[var(--ui-fg-muted)]">{{ $candidate['account_code'] }} · {{ $candidate['account_name'] }}@if($candidate['activity_name']) · {{ $candidate['activity_name'] }}@endif</span>
+                                                    </span>
+                                                </label>
+                                            </td>
+                                            <td class="px-4 py-3">{{ $categories[$candidate['category_key']]['name'] }}</td>
+                                            <td class="px-4 py-3 text-right font-semibold">@if($candidate['available_qty'] !== null){{ rtrim(rtrim(number_format(max(0, $candidate['available_qty']), 2, ',', '.'), '0'), ',') }}@if($candidate['unit'])<span class="satuan-item-tambah block text-xs font-normal text-[var(--ui-fg-muted)]">{{ $candidate['unit'] }}</span>@endif@else—@endif@if($habis)<span class="block text-xs font-normal text-[var(--ui-fg-muted)]">Habis / sudah terpakai</span>@endif</td>
+                                            <td class="px-4 py-3 text-right">{{ $candidate['unit_price'] > 0 ? number_format($candidate['unit_price'], 0, ',', '.') : '—' }}</td>
+                                            <td class="px-4 py-3 text-right">
+                                                @unless($habis)
+                                                    @if($candidate['unit_price'] > 0)
+                                                        <input type="number" name="volume[{{ $candidate['source_rapbs_id'] }}]" value="0" min="0" step="any" class="isian-volume w-24 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-2 py-1.5 text-right">
+                                                        <span class="block text-xs text-[var(--ui-fg-muted)]">{{ $candidate['unit'] }}</span>
+                                                        <span class="peringatan-sisa-item block text-xs font-semibold text-red-600 hidden"></span>
+                                                    @else
+                                                        <span class="text-xs text-[var(--ui-fg-muted)]">Isi total di kanan</span>
+                                                    @endif
+                                                @endunless
+                                            </td>
+                                            <td class="px-4 py-3 text-right">
+                                                @unless($habis)
+                                                    @if($candidate['unit_price'] > 0)
+                                                        <span class="total-baris font-semibold">0</span>
+                                                    @else
+                                                        <input type="number" name="jumlah[{{ $candidate['source_rapbs_id'] }}]" value="0" min="0" step="1" class="isian-jumlah w-32 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-2 py-1.5 text-right">
+                                                    @endif
+                                                @endunless
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ui-line)] px-5 py-4">
+                            <p class="text-sm">Total tambahan: <strong id="total-tambahan">Rp 0</strong></p>
+                            <div class="flex gap-2">
+                                <x-ui.button type="button" id="selesai-tambah-item">Selesai</x-ui.button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             @endif
 
             <section class="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] p-4 sm:p-5">
@@ -203,13 +223,47 @@
         function segarkanJumlah() {
             var grand = 0;
             document.querySelectorAll('.baris-item').forEach(function (row) { grand += hitungBaris(row); });
+            var tambahan = 0;
+            var ringkasan = [];
             document.querySelectorAll('.baris-tambah').forEach(function (row) {
                 var total = hitungBaris(row);
                 var box = row.querySelector('.kotak-tambah');
-                if (box && box.checked) { grand += total; }
+                if (box && box.checked && total > 0) {
+                    tambahan += total;
+                    var nama = row.querySelector('.nama-item-tambah');
+                    var volumeInput = row.querySelector('.isian-volume');
+                    var satuan = row.querySelector('.satuan-item-tambah');
+                    var keterangan = nama ? nama.textContent.trim() : 'Item';
+                    if (volumeInput) {
+                        keterangan += ' — ' + Number(volumeInput.value || 0).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + (satuan ? ' ' + satuan.textContent.trim() : '') + ' = ';
+                    } else {
+                        keterangan += ' — ';
+                    }
+                    ringkasan.push(keterangan + 'Rp ' + formatAngka(total));
+                }
             });
+            grand += tambahan;
             var el = document.getElementById('jumlah-otomatis');
             if (el) { el.textContent = 'Rp ' + formatAngka(grand); }
+            var totalTambahan = document.getElementById('total-tambahan');
+            if (totalTambahan) { totalTambahan.textContent = 'Rp ' + formatAngka(tambahan); }
+            var wadahRingkasan = document.getElementById('ringkasan-tambahan');
+            if (wadahRingkasan) {
+                wadahRingkasan.innerHTML = '';
+                if (ringkasan.length === 0) {
+                    wadahRingkasan.textContent = 'Belum ada item tambahan.';
+                } else {
+                    var judul = document.createElement('p');
+                    judul.className = 'font-semibold text-[var(--ui-fg-strong)]';
+                    judul.textContent = 'Item tambahan terpilih:';
+                    wadahRingkasan.appendChild(judul);
+                    ringkasan.forEach(function (teks) {
+                        var baris = document.createElement('p');
+                        baris.textContent = '• ' + teks;
+                        wadahRingkasan.appendChild(baris);
+                    });
+                }
+            }
         }
         // Centang mengikuti isian HANYA saat pengguna mengetik jumlah;
         // klik centang manual tidak boleh dibatalkan oleh hitung ulang.
@@ -240,12 +294,15 @@
                 segarkanJumlah();
             });
         });
-        var tombolTambah = document.getElementById('tombol-tambah-item');
-        if (tombolTambah) {
-            tombolTambah.addEventListener('click', function () {
-                var wadah = document.getElementById('wadah-tambah-item');
-                if (wadah) { wadah.classList.toggle('hidden'); }
-            });
+        // Modal Tambah Item Lagi, mengikuti pola modal pemilih utama.
+        var modalTambah = document.getElementById('modal-tambah-item');
+        if (modalTambah) {
+            function bukaTambah() { modalTambah.classList.remove('hidden'); modalTambah.classList.add('flex'); }
+            function tutupTambah() { modalTambah.classList.add('hidden'); modalTambah.classList.remove('flex'); }
+            document.getElementById('tombol-tambah-item').addEventListener('click', bukaTambah);
+            document.getElementById('tutup-tambah-item').addEventListener('click', tutupTambah);
+            document.getElementById('selesai-tambah-item').addEventListener('click', tutupTambah);
+            modalTambah.addEventListener('click', function (e) { if (e.target === modalTambah) { tutupTambah(); } });
         }
         segarkanJumlah();
 
