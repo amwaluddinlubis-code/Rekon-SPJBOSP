@@ -39,6 +39,18 @@ tetap sebagai pengaman); pemilih menampilkan peringatan langsung
 "Melebihi sisa item (N)" di bawah isian Jlh Rencana. Tes 11/149 lulus
 + QA render lokal (urutan + peringatan terverifikasi visual).
 
+Lanjutan hari yang sama atas permintaan pengguna: **halaman
+detail/ubah rencana kini dapat diubah jumlah itemnya dan ditambah
+item lagi** — tabel Item Terpilih pada form rencana (dipakai mode
+susun maupun ubah) kini berisi isian Jlh Rencana/Jumlah yang dapat
+diedit (dengan petunjuk Sisa per item, peringatan melebihi sisa item,
+total baris + Jumlah otomatis yang hidup, dan tombol Hapus per baris),
+ditambah bagian **Tambah Item Lagi** berisi kandidat di luar rencana
+(centang + isi jumlah, ikut tersimpan dalam satu kali Simpan; server
+tetap memvalidasi gabungannya lewat `stageSelection()`, pada mode
+ubah dengan klaim rencana itu sendiri dikecualikan). Tes 12/166 lulus
++ QA render lokal halaman ubah terverifikasi visual.
+
 Penghapusan fitur 2026-11-28: **Asisten Operator DIHAPUS** atas permintaan
 pengguna — halaman `/asisten` (tanya-jawab Ollama), widget asisten global
 di layout, menu sidebar "Asisten", dan entri breadcrumb-nya dicabut;
