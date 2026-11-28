@@ -105,24 +105,15 @@
     color: var(--ui-dark-text-soft) !important;
     border-color: var(--ui-table-border-soft) !important;
 }
-.dark main table:not([data-ui-table="off"]) tbody tr,
-.dark main table:not([data-ui-table="off"]) tbody tr.app-table-row-odd {
+.dark main table:not([data-ui-table="off"]) tbody tr {
     background: var(--ui-dark-surface) !important;
 }
-.dark main table:not([data-ui-table="off"]) tbody tr:nth-child(even),
-.dark main table:not([data-ui-table="off"]) tbody tr.app-table-row-even {
+.dark main table:not([data-ui-table="off"]) tbody tr:nth-child(even) {
     background: var(--ui-dark-surface-alt) !important;
 }
 
 /* Force every application table hover away from light/white legacy utilities. */
-html.dark[data-theme='dark'] body main table tbody tr:hover,
-html.dark[data-theme='dark'] body main table tbody tr:nth-child(odd):hover,
-html.dark[data-theme='dark'] body main table tbody tr:nth-child(even):hover,
-html.dark[data-theme='dark'] body main table tbody tr.app-table-row-odd:hover,
-html.dark[data-theme='dark'] body main table tbody tr.app-table-row-even:hover,
-html.dark[data-theme='dark'] body main .table tbody tr:hover,
-html.dark[data-theme='dark'] body main .audit-table tbody tr:hover,
-html.dark[data-theme='dark'] body .fi-ta-row:hover {
+html.dark[data-theme='dark'] body main table tbody tr:hover, html.dark[data-theme='dark'] body main table tbody tr:nth-child(odd):hover, html.dark[data-theme='dark'] body main table tbody tr:nth-child(even):hover, html.dark[data-theme='dark'] body main .table tbody tr:hover {
     background-color: var(--ui-dark-surface-hover) !important;
     background-image: none !important;
 }

@@ -75,11 +75,7 @@ main .audit-panel:hover {
 }
 
 /* Humanized section headers */
-main .card-header,
-main .audit-panel-heading,
-main .ui-form-section-heading,
-main section > div:first-child.border-b:not([class*="bg-gradient"]),
-main section > header:not([class*="bg-gradient"]) {
+main .card-header, main .audit-panel-heading, main section > div:first-child.border-b:not([class*="bg-gradient"]), main section > header:not([class*="bg-gradient"]) {
     position: relative;
     border-bottom-color: color-mix(in srgb, var(--theme-accent, #14b8a6) 16%, var(--ui-border)) !important;
     background: linear-gradient(135deg,
@@ -88,9 +84,7 @@ main section > header:not([class*="bg-gradient"]) {
         #f8fafc 100%) !important;
 }
 
-main .card-header::before,
-main .audit-panel-heading::before,
-main .ui-form-section-heading::before {
+main .card-header::before, main .audit-panel-heading::before {
     content: '';
     position: absolute;
     left: 0;
@@ -101,8 +95,7 @@ main .ui-form-section-heading::before {
     background: var(--theme-accent, #14b8a6);
 }
 
-main .audit-panel-heading,
-main .ui-form-section-heading { padding-left: 1.4rem; }
+main .audit-panel-heading { padding-left: 1.4rem; }
 
 /* Typography hierarchy */
 main h1 { letter-spacing: -.025em; line-height: 1.15; }
@@ -221,11 +214,7 @@ main [class*="border-dashed"] {
 }
 
 /* Strong module hero headers remain expressive, but calmer. */
-main .bg-gradient-to-br.from-slate-950,
-main .bg-gradient-to-r.from-slate-950,
-main .bg-gradient-to-r.from-slate-900,
-main .theme-header,
-main .spj-builder-header {
+main .bg-gradient-to-br.from-slate-950, main .bg-gradient-to-r.from-slate-950, main .bg-gradient-to-r.from-slate-900, main .theme-header {
     box-shadow: inset 0 -1px 0 rgb(255 255 255 / .08), 0 10px 30px rgb(15 23 42 / .10);
 }
 
@@ -272,11 +261,7 @@ main .ui-form-actions {
         var(--ui-page-bg);
 }
 .dark main > header { background: rgb(15 23 42 / .88) !important; }
-.dark main .card-header,
-.dark main .audit-panel-heading,
-.dark main .ui-form-section-heading,
-.dark main section > div:first-child.border-b:not([class*="bg-gradient"]),
-.dark main section > header:not([class*="bg-gradient"]) {
+.dark main .card-header, .dark main .audit-panel-heading, .dark main section > div:first-child.border-b:not([class*="bg-gradient"]), .dark main section > header:not([class*="bg-gradient"]) {
     background: linear-gradient(135deg,
         color-mix(in srgb, var(--theme-accent, #14b8a6) 10%, #0f172a),
         #0f172a 62%,

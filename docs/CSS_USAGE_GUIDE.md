@@ -496,7 +496,7 @@ Get-Content resources/css/app.css
 | `page-header-unified.css` | Page Header |
 | `transactions-standardization.css` | Daftar/detail transaksi |
 | `transaction-list-actions.css` | Aksi pada daftar transaksi |
-| `transaction-detail-normalization.css` | Normalisasi detail transaksi |
+| `transaction-detail-normalization.css` | **Dikosongkan 2026-11-28** (penghapusan CSS mati): seluruh aturannya ter-scope `main.transaction-detail-page` yang tidak pernah cocok dengan markup mana pun; `@import`-nya sudah dicabut dari `theme-system.css`, berkas menunggu `git rm` dari PC pengguna |
 | `audit-report-standardization.css` | Laporan audit |
 | `dashboard-standardization.css` | Dashboard |
 | `spj-workspace-standardization.css` | SPJ workspace base |

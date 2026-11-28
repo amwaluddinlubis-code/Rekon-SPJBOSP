@@ -11,8 +11,6 @@ html[data-ui-appearance='dark'] {
     --ui-border-strong: #374151;
     --ui-text: #f3f4f6;
     --ui-muted: #9ca3af;
-    --ui-form-header-bg: linear-gradient(135deg, #111827 0%, #0f172a 58%, #111827 100%);
-    --ui-form-header-border: #374151;
 }
 
 html[data-ui-appearance='dark'] body {
@@ -111,19 +109,13 @@ html[data-ui-appearance='dark'] main input[type='file']::file-selector-button {
 }
 
 /* Legacy neutral actions. Canonical .ui-btn-* is resolved later. */
-html[data-ui-appearance='dark'] main .btn-outline-secondary,
-html[data-ui-appearance='dark'] main .theme-btn-outline,
-html[data-ui-appearance='dark'] main button[class*="bg-white"]:not(.ui-btn),
-html[data-ui-appearance='dark'] main a[class*="bg-white"][class*="rounded-"]:not(.ui-btn) {
+html[data-ui-appearance='dark'] main .btn-outline-secondary, html[data-ui-appearance='dark'] main button[class*="bg-white"]:not(.ui-btn), html[data-ui-appearance='dark'] main a[class*="bg-white"][class*="rounded-"]:not(.ui-btn) {
     background: var(--ui-surface, #111827) !important;
     border-color: var(--ui-border-strong, #374151) !important;
     color: var(--text-comfort-primary, #c4cfdd) !important;
 }
 
-html[data-ui-appearance='dark'] main .btn-outline-secondary:hover,
-html[data-ui-appearance='dark'] main .theme-btn-outline:hover,
-html[data-ui-appearance='dark'] main button[class*="bg-white"]:not(.ui-btn):hover,
-html[data-ui-appearance='dark'] main a[class*="bg-white"][class*="rounded-"]:not(.ui-btn):hover {
+html[data-ui-appearance='dark'] main .btn-outline-secondary:hover, html[data-ui-appearance='dark'] main button[class*="bg-white"]:not(.ui-btn):hover, html[data-ui-appearance='dark'] main a[class*="bg-white"][class*="rounded-"]:not(.ui-btn):hover {
     background: var(--ui-border, #1f2937) !important;
 }
 
@@ -132,9 +124,7 @@ html[data-ui-appearance='dark'] :is([role='dialog'],[role='menu'],[role='listbox
     color-scheme: dark;
 }
 
-html[data-ui-appearance='dark'] :is([role='dialog'],[role='menu'],[role='listbox']) [class*="bg-white"],
-html[data-ui-appearance='dark'] .fi-modal-window,
-html[data-ui-appearance='dark'] .fi-dropdown-panel {
+html[data-ui-appearance='dark'] :is([role='dialog'],[role='menu'],[role='listbox']) [class*="bg-white"] {
     background: var(--ui-surface, #111827) !important;
     border-color: var(--ui-border-strong, #374151) !important;
     color: var(--text-comfort-primary, #c4cfdd) !important;

@@ -5,10 +5,8 @@ main[data-page="documents"] {
     --doc-settings-surface: var(--ui-component-surface, var(--ui-surface, #fff));
     --doc-settings-surface-soft: var(--ui-component-surface-soft, var(--ui-surface-soft, #f8fafc));
     --doc-settings-border: var(--ui-component-border, var(--ui-border, #dbe3ec));
-    --doc-settings-border-strong: var(--ui-component-border-strong, var(--ui-border-strong, #cbd5e1));
     --doc-settings-text: var(--ui-component-text, var(--text-comfort-primary, #334155));
     --doc-settings-text-strong: var(--ui-component-text-strong, var(--text-comfort-strong, #1f2937));
-    --doc-settings-text-muted: var(--ui-component-text-muted, var(--text-comfort-muted, #64748b));
 }
 
 /* Numbering placeholder information becomes a theme-aware informational surface. */

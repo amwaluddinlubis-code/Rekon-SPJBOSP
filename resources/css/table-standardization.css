@@ -10,7 +10,6 @@
     --ui-table-row-alt: color-mix(in srgb, var(--ui-component-surface-soft, #f8fafc) 76%, var(--ui-component-surface, #fff));
     --ui-table-row-hover: color-mix(in srgb, var(--theme-accent-soft, #ccfbf1) 24%, var(--ui-component-surface, #fff));
     /* Material table surfaces are square; radius belongs to cards/controls only. */
-    --ui-table-radius: 0;
     --ui-table-shadow: var(--profile-card-shadow, 0 3px 12px rgb(15 23 42 / .045));
 }
 
@@ -75,29 +74,22 @@ main table:not(.fi-ta-table):not([data-ui-table="off"]) tbody tr:hover {
     background: var(--ui-table-row-hover) !important;
 }
 
-main table:not(.fi-ta-table):not([data-ui-table="off"]) :is(th,td).text-right,
-main table:not(.fi-ta-table):not([data-ui-table="off"]) :is(th,td)[data-align="number"],
-main table:not(.fi-ta-table):not([data-ui-table="off"]) :is(th,td).app-table-number {
+main table:not(.fi-ta-table):not([data-ui-table="off"]) :is(th,td).text-right, main table:not(.fi-ta-table):not([data-ui-table="off"]) :is(th,td)[data-align="number"] {
     text-align: right !important;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
 
-main table:not(.fi-ta-table):not([data-ui-table="off"]) :is(th,td).text-center,
-main table:not(.fi-ta-table):not([data-ui-table="off"]) :is(th,td)[data-align="center"],
-main table:not(.fi-ta-table):not([data-ui-table="off"]) :is(th,td).app-table-status {
+main table:not(.fi-ta-table):not([data-ui-table="off"]) :is(th,td).text-center, main table:not(.fi-ta-table):not([data-ui-table="off"]) :is(th,td)[data-align="center"] {
     text-align: center !important;
 }
 
-main table:not(.fi-ta-table):not([data-ui-table="off"]) :is(th,td)[data-column="actions"],
-main table:not(.fi-ta-table):not([data-ui-table="off"]) :is(th,td).app-table-actions {
+main table:not(.fi-ta-table):not([data-ui-table="off"]) :is(th,td)[data-column="actions"] {
     text-align: right !important;
     white-space: nowrap;
 }
 
-main table:not(.fi-ta-table):not([data-ui-table="off"]) td.wrap,
-main table:not(.fi-ta-table):not([data-ui-table="off"]) td[data-wrap="true"],
-main table:not(.fi-ta-table):not([data-ui-table="off"]) td.app-table-wrap {
+main table:not(.fi-ta-table):not([data-ui-table="off"]) td.wrap, main table:not(.fi-ta-table):not([data-ui-table="off"]) td[data-wrap="true"] {
     min-width: 14rem;
     max-width: 34rem;
     white-space: normal !important;
@@ -114,9 +106,7 @@ main table:not(.fi-ta-table):not([data-ui-table="off"]) th:last-child {
     padding-right: 1rem;
 }
 
-main table:not(.fi-ta-table):not([data-ui-table="off"]) td[colspan].text-center,
-main table:not(.fi-ta-table):not([data-ui-table="off"]) td.empty-cell,
-main table:not(.fi-ta-table):not([data-ui-table="off"]) td.app-table-empty {
+main table:not(.fi-ta-table):not([data-ui-table="off"]) td[colspan].text-center, main table:not(.fi-ta-table):not([data-ui-table="off"]) td.empty-cell {
     padding: 1rem !important;
     color: var(--ui-component-text-muted, #64748b);
     background: var(--ui-component-surface-soft, #f8fafc);

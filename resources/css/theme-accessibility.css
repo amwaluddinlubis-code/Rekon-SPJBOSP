@@ -59,20 +59,12 @@ html[data-ui-appearance='dark'] {
 }
 
 /* Primary/accent surfaces must use the semantic foreground instead of assuming white. */
-.ui-btn-primary,
-.btn-primary,
-.theme-btn,
-.app-sidebar .app-nav-active,
-html[data-theme] nav[aria-label='Pagination'] button[aria-current='page'],
-html[data-theme] .pagination .active span {
+.ui-btn-primary, .btn-primary, .app-sidebar .app-nav-active, html[data-theme] nav[aria-label='Pagination'] button[aria-current='page'], html[data-theme] .pagination .active span {
     background-color: var(--theme-action-bg) !important;
     color: var(--theme-action-fg) !important;
 }
 
-.ui-btn-primary:hover,
-.btn-primary:hover,
-.theme-btn:hover,
-.app-sidebar .app-nav-active:hover {
+.ui-btn-primary:hover, .btn-primary:hover, .app-sidebar .app-nav-active:hover {
     background-color: var(--theme-action-bg) !important;
     color: var(--theme-action-fg) !important;
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--theme-action-fg) 14%, transparent),
@@ -120,9 +112,7 @@ main :is(.text-indigo-500, .text-indigo-600, .text-indigo-700, .text-indigo-800,
     color: var(--theme-content-accent) !important;
 }
 
-html[data-theme] table thead th,
-html[data-theme] .table th,
-html[data-theme] .fi-ta-header-ctn th {
+html[data-theme] table thead th, html[data-theme] .table th {
     color: var(--theme-content-accent) !important;
 }
 
@@ -315,11 +305,7 @@ main a:not(.ui-btn):not(.btn):not(.app-nav):not([class*='button']):hover {
         box-shadow: none !important;
     }
 
-    .ui-btn-primary,
-    .btn-primary,
-    .theme-btn,
-    .app-sidebar .app-nav-active,
-    .app-sidebar-brand-mark {
+    .ui-btn-primary, .btn-primary, .app-sidebar .app-nav-active, .app-sidebar-brand-mark {
         forced-color-adjust: auto;
         border: 1px solid ButtonText !important;
     }

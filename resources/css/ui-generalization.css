@@ -127,18 +127,6 @@
     gap: 1.25rem;
 }
 
-.ui-content-grid {
-    display: grid;
-    gap: 1rem;
-}
-
-@media(min-width:1024px) {
-    .ui-content-grid-sidebar {
-        grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
-        align-items: start;
-    }
-}
-
 /* Generic surface & panels */
 .ui-surface {
     border: 1px solid var(--ui-line);
@@ -153,12 +141,6 @@
     border-radius: .875rem;
     background: var(--ui-surface-muted);
     color: var(--ui-fg);
-}
-
-.ui-surface-header {
-    border-bottom: 1px solid color-mix(in srgb, var(--ui-accent) 14%, var(--ui-line));
-    background: linear-gradient(135deg, color-mix(in srgb, var(--ui-accent-soft) 50%, white), var(--ui-surface-base));
-    padding: 1rem 1.25rem;
 }
 
 .ui-panel {
@@ -419,12 +401,6 @@
     font-weight: 800;
     letter-spacing: .06em;
     text-transform: uppercase;
-}
-
-@media(min-width:1024px) {
-    .rkas-filter-grid {
-        grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
-    }
 }
 
 /* Generic badges */
@@ -766,39 +742,7 @@
     color: var(--ui-accent-strong);
 }
 
-.ui-action-menu-danger {
-    color: #be123c;
-}
-
-.ui-action-menu-danger:hover {
-    background: #fff1f2;
-    color: #be123c;
-}
-
 /* Loading / skeleton */
-.ui-skeleton {
-    position: relative;
-    overflow: hidden;
-    border-radius: .45rem;
-    background: color-mix(in srgb, var(--ui-line) 62%, var(--ui-surface-muted));
-    color: transparent !important;
-    user-select: none;
-}
-
-.ui-skeleton::after {
-    position: absolute;
-    inset: 0;
-    transform: translateX(-100%);
-    background: linear-gradient(90deg, transparent, rgb(255 255 255 / .52), transparent);
-    content: '';
-    animation: ui-shimmer 1.4s infinite;
-}
-
-@keyframes ui-shimmer {
-    100% {
-        transform: translateX(100%);
-    }
-}
 
 .ui-loading {
     display: inline-flex;
@@ -1066,10 +1010,6 @@ html[data-ui-appearance='dark'],
 
 .dark .ui-danger-zone-description {
     color: #fda4af
-}
-
-.dark .ui-skeleton::after {
-    background: linear-gradient(90deg, transparent, rgb(255 255 255 / .08), transparent)
 }
 
 .dark main section.border-indigo-200.bg-indigo-50 {

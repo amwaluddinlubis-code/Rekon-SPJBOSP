@@ -34,52 +34,6 @@ main:has(nav[aria-label='Tab laporan audit']) .audit-panel-heading p {
     font-size: .8rem !important;
 }
 
-main:has(nav[aria-label='Tab laporan audit']) .audit-table-wrap {
-    width: 100% !important;
-    overflow-x: auto !important;
-    overscroll-behavior-inline: contain;
-}
-
-main:has(nav[aria-label='Tab laporan audit']) .audit-table {
-    width: 100% !important;
-    border-collapse: separate !important;
-    border-spacing: 0 !important;
-    font-size: .8rem !important;
-}
-
-main:has(nav[aria-label='Tab laporan audit']) .audit-table.reconciliation-table { min-width: 1080px !important; }
-main:has(nav[aria-label='Tab laporan audit']) .audit-table.register-table,
-main:has(nav[aria-label='Tab laporan audit']) .audit-table.completeness-table { min-width: 900px !important; }
-main:has(nav[aria-label='Tab laporan audit']) .audit-table.history-table { min-width: 780px !important; }
-
-main:has(nav[aria-label='Tab laporan audit']) .audit-table thead {
-    background: var(--ui-component-surface-soft, var(--ui-surface-soft, #f8fafc)) !important;
-    color: var(--ui-component-text-muted, var(--text-comfort-muted, #718096)) !important;
-}
-
-main:has(nav[aria-label='Tab laporan audit']) .audit-table th {
-    padding: .5rem .75rem !important;
-    color: var(--ui-component-text-muted, var(--text-comfort-muted, #718096)) !important;
-    font-size: .68rem !important;
-    font-weight: 700 !important;
-    letter-spacing: .04em !important;
-    text-transform: uppercase !important;
-    white-space: nowrap !important;
-}
-
-main:has(nav[aria-label='Tab laporan audit']) .audit-table td {
-    border-top: 1px solid var(--ui-component-border, var(--ui-border, #dbe3ec)) !important;
-    padding: .45rem .75rem !important;
-    color: var(--ui-component-text, var(--text-comfort-primary, #334155)) !important;
-    vertical-align: top !important;
-    white-space: nowrap !important;
-}
-
-main:has(nav[aria-label='Tab laporan audit']) .audit-table td.wrap {
-    white-space: normal !important;
-    overflow-wrap: anywhere;
-}
-
 main:has(nav[aria-label='Tab laporan audit']) .audit-panel > nav {
     border-top: 1px solid var(--ui-component-border, var(--ui-border, #dbe3ec)) !important;
     padding: 1rem 1.25rem !important;
@@ -147,10 +101,5 @@ main:has(nav[aria-label='Tab laporan audit']) .page-header-main a:is(.bg-white,.
     main:has(nav[aria-label='Tab laporan audit']) .audit-panel-heading {
         align-items: flex-start !important;
         padding: 1rem !important;
-    }
-
-    main:has(nav[aria-label='Tab laporan audit']) .audit-table th,
-    main:has(nav[aria-label='Tab laporan audit']) .audit-table td {
-        padding: .55rem .75rem !important;
     }
 }

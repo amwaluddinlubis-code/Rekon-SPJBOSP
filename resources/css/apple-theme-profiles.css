@@ -20,8 +20,6 @@ html[data-theme='apple_light'] {
     --theme-content-accent: #284393;
     --theme-focus-ring: #1f63e9;
     --theme-focus-halo: rgb(31 99 233 / .22);
-    --theme-secondary-accent: #16b8c8;
-    --theme-highlight: #ffc400;
 
     --profile-card-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px rgb(0 0 0 / .06);
     --profile-floating-shadow: 0 12px 32px rgb(0 0 0 / .12);
@@ -111,8 +109,6 @@ html[data-theme='apple_dark'] {
     --theme-content-accent: #64aaff;
     --theme-focus-ring: #64aaff;
     --theme-focus-halo: rgb(100 170 255 / .28);
-    --theme-secondary-accent: #64d2ff;
-    --theme-highlight: #ffd60a;
 
     --profile-card-shadow: 0 8px 24px rgb(0 0 0 / .42);
     --profile-floating-shadow: 0 20px 48px rgb(0 0 0 / .5);

@@ -83,18 +83,6 @@ main[data-page="spj"] [data-package-tab] {
     transition: color .2s ease, background-color .2s ease, box-shadow .2s ease, transform .2s ease;
 }
 
-main[data-page="spj"] .spj-package-tab-list {
-    display: flex;
-    width: 100%;
-    min-width: 0;
-    align-items: center;
-    gap: .35rem;
-    overflow: hidden;
-    border-bottom: 1px solid var(--spj-border);
-    background: var(--spj-surface);
-    padding: .25rem .5rem;
-}
-
 main[data-page="spj"] [data-package-tab] > span:not(.ui-tab-icon) {
     min-width: 0;
     overflow: hidden;
@@ -242,24 +230,6 @@ main[data-page="spj"] .spj-monitoring-row:hover {
 
 main[data-page="spj"] .spj-monitoring-row.is-cancelled {
     background: color-mix(in srgb, var(--theme-accent-soft) 42%, var(--spj-surface)) !important;
-}
-
-main[data-page="spj"] .spj-monitoring-status.is-cancelled {
-    border-color: color-mix(in srgb, var(--theme-content-accent) 28%, var(--spj-border));
-    background: color-mix(in srgb, var(--theme-accent-soft) 64%, var(--spj-surface));
-    color: var(--theme-content-accent);
-}
-
-main[data-page="spj"] .spj-monitoring-status.is-draft {
-    border-color: color-mix(in srgb, var(--theme-accent) 28%, var(--spj-border));
-    background: color-mix(in srgb, var(--theme-accent-soft) 56%, var(--spj-surface));
-    color: var(--theme-content-accent);
-}
-
-main[data-page="spj"] .spj-monitoring-status.is-empty {
-    border-color: var(--spj-border);
-    background: var(--spj-surface-muted);
-    color: var(--spj-text-muted);
 }
 
 .spj-semantic-workspace :is(section, article, aside, details, form, div)[class*="bg-white"][class*="rounded-"],

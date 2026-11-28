@@ -717,8 +717,7 @@ select:not([multiple]) {
     padding: .75rem;
 }
 
-.ui-filter-panel,
-.page-filter-shell {
+.ui-filter-panel {
     border-color: var(--ui-component-border);
     border-radius: var(--profile-card-radius);
     background: var(--ui-component-surface);

@@ -84,18 +84,6 @@
     white-space: nowrap;
 }
 
-.app-sidebar-brand-spj {
-    color: #1f63e9 !important;
-}
-
-.app-sidebar-brand-bos {
-    color: #dc2626 !important;
-}
-
-.app-sidebar-brand-p {
-    color: #eab308 !important;
-}
-
 .app-sidebar .app-nav {
     color: var(--app-sidebar-text) !important;
     border-radius: var(--profile-sidebar-item-radius, var(--profile-control-radius)) !important;

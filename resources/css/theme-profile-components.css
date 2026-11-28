@@ -257,13 +257,7 @@ main textarea {
     transition: border-radius .2s ease, min-height .2s ease, box-shadow .2s ease, transform .15s ease;
 }
 
-.ui-btn,
-.theme-btn,
-.theme-btn-outline,
-.btn,
-.btn-primary,
-.btn-outline-primary,
-.btn-outline-secondary {
+.ui-btn, .btn, .btn-primary, .btn-outline-primary, .btn-outline-secondary {
     min-height: var(--profile-control-height) !important;
 }
 
@@ -291,9 +285,7 @@ html[data-ui-personality='tech'] .ui-btn-primary {
 }
 
 /* Toolbars / filters */
-.ui-toolbar,
-.ui-filter,
-.page-filter-shell {
+.ui-toolbar, .ui-filter {
     background: var(--profile-toolbar-bg) !important;
     border-color: var(--profile-toolbar-border) !important;
     border-radius: var(--profile-card-radius) !important;

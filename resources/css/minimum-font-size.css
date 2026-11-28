@@ -36,12 +36,7 @@
 }
 
 /* Guard common small-text primitives that can inherit to less than 12px. */
-small,
-.ui-caption,
-.ui-kicker,
-.ui-badge,
-.ui-status-badge,
-.app-runtime-badge {
+small, .ui-badge, .ui-status-badge, .app-runtime-badge {
     font-size: max(var(--ui-font-size-min), 0.75em);
 }
 
@@ -88,9 +83,4 @@ main table :is(td, th) :is(p, a, span, strong) {
 
 main table :is(th) :is(span, p) {
     font-size: var(--ui-table-header-font-size) !important;
-}
-
-main table :is(.text-xs, .text-\[11px\], [class*='text-[11px]']) {
-    font-size: var(--ui-table-small-font-size) !important;
-    line-height: 1.15rem;
 }

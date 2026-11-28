@@ -1,7 +1,5 @@
 /* Context selection pages use a quiet, single-card onboarding surface. */
-main.context-selector-page,
-main.context-selector-page .context-elegance,
-main.context-selector-page .context-elegance :is(h1, h2, h3, p, label, span, a, button, input, select) {
+main.context-selector-page {
     font-family: var(--font-sans, 'Instrument Sans', ui-sans-serif, system-ui, sans-serif);
 }
 
@@ -57,10 +55,6 @@ main.context-selector-page > section.context-selector-surface {
     border-color: transparent !important;
     background: var(--ui-surface-base) !important;
     box-shadow: var(--public-panel-shadow) !important;
-}
-
-main.context-selector-page .context-elegance > header {
-    padding-right: 3rem;
 }
 
 html[data-ui-appearance='dark'] main.context-selector-page {
@@ -142,77 +136,6 @@ html[data-ui-appearance='light'] main.context-selector-page .ui-btn svg {
 /* Elegant context-selection dressing — presentation only, strictly scoped.
    Business rules, lifecycle, validation, and Livewire state are untouched.
    All surfaces/foregrounds resolve through theme tokens + color-mix. */
-main.context-selector-page .context-elegance {
-    --context-glow: color-mix(in srgb, var(--theme-accent-soft) 55%, transparent);
-}
-
-main.context-selector-page .context-brand-tile {
-    background: linear-gradient(140deg, var(--theme-accent-strong, var(--theme-accent)) 0%, var(--theme-accent) 62%, color-mix(in srgb, var(--theme-accent) 72%, var(--theme-content-accent)) 100%);
-    color: #ffffff;
-    box-shadow: 0 10px 22px -10px var(--context-glow);
-}
-
-main.context-selector-page .context-brand-tile.is-soft {
-    background: var(--theme-accent-soft);
-    color: var(--theme-content-accent);
-    box-shadow: none;
-}
-
-main.context-selector-page .context-eyebrow {
-    background: var(--theme-accent);
-    color: #ffffff;
-}
-
-main.context-selector-page .context-eyebrow-dot {
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 9999px;
-    background: color-mix(in srgb, #ffffff 85%, transparent);
-}
-
-main.context-selector-page .context-steps-line {
-    height: 1px;
-    flex: 1 1 auto;
-    min-width: 2rem;
-    background: var(--ui-line);
-}
-
-main.context-selector-page .context-steps-line.is-done {
-    background: var(--theme-accent);
-}
-
-main.context-selector-page .context-step-num {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: 9999px;
-    border: 1px solid var(--ui-line-strong);
-    color: var(--ui-fg-muted);
-    background: var(--ui-surface-soft);
-}
-
-main.context-selector-page .context-step-num.is-active {
-    border-color: var(--theme-accent);
-    background: var(--theme-accent);
-    color: #ffffff;
-}
-
-main.context-selector-page .context-step-num.is-done {
-    border-color: transparent;
-    background: var(--theme-accent-soft);
-    color: var(--theme-content-accent);
-}
-
-main.context-selector-page .context-step-label {
-    color: var(--ui-fg-muted);
-}
-
-main.context-selector-page .context-step-label.is-active,
-main.context-selector-page .context-step-label.is-done {
-    color: var(--theme-content-accent);
-}
 
 main.context-selector-page .school-card:hover {
     background: color-mix(in srgb, var(--theme-accent) 8%, var(--ui-surface-soft));
@@ -229,13 +152,6 @@ main.context-selector-page .monogram {
     background: var(--theme-accent-soft);
     color: var(--theme-content-accent);
     border: 1px solid color-mix(in srgb, var(--theme-accent) 30%, var(--ui-line));
-}
-
-main.context-selector-page .school-db-dot {
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 9999px;
-    background: var(--theme-accent);
 }
 
 main.context-selector-page .context-search {
@@ -379,8 +295,7 @@ html[data-ui-appearance='dark'] main.context-selector-page :is(.text-slate-500, 
 }
 
 @media (prefers-reduced-motion: reduce) {
-    main.context-selector-page .school-card,
-    main.context-selector-page .context-step-label {
+    main.context-selector-page .school-card {
         transition: none;
     }
 

@@ -10,8 +10,6 @@ html[data-theme='arkas_light'] {
     --theme-content-accent: #284393;
     --theme-focus-ring: #1f63e9;
     --theme-focus-halo: rgb(31 99 233 / .24);
-    --theme-secondary-accent: #16b8c8;
-    --theme-highlight: #ffc400;
 }
 
 html[data-theme='arkas_dark'] {
@@ -30,7 +28,6 @@ html[data-theme='arkas_dark'] {
     --theme-content-accent: #67d6e5;
     --theme-focus-ring: #67d6e5;
     --theme-focus-halo: rgb(103 214 229 / .24);
-    --theme-highlight: #facc15;
 }
 
 html[data-theme='arkas_dark_v2'] {
@@ -49,8 +46,6 @@ html[data-theme='arkas_dark_v2'] {
     --theme-content-accent: #38c5d6;
     --theme-focus-ring: #38c5d6;
     --theme-focus-halo: rgb(56 197 214 / .24);
-    --theme-secondary-accent: #38c5d6;
-    --theme-highlight: #ffc400;
 }
 
 html[data-theme='arkas_dark'] body,
