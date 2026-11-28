@@ -1,5 +1,21 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+Perapian CSS Tahap 0–2 (2026-11-28, belum commit): token hover
+`--theme-action-hover-bg/fg` kini punya definisi global di
+`theme-accessibility.css` (profil ARKAS/Apple tetap menimpa; consumer fallback
+disederhanakan kecuali `view-theme-hardening.css` yang dilindungi); seluruh
+definisi token `--profile-*` disatukan ke `theme-profiles.css` dari
+`theme-profile-components.css`; token non-warna diseragamkan ke satu nilai
+kanonik per peran (radius kontrol `.625rem`, radius kartu/header `1rem`,
+tinggi kontrol `2.75rem`, skala `--ui-font-*` di `minimum-font-size.css`,
+jenis huruf tunggal Instrument Sans — override SF Pro profil Apple dan `Inter`
+konteks publik dihapus); nama lama (`--ui-control-*`, `--ui-radius`,
+`--ui-shadow*`, `--profile-sidebar-item-radius`) menjadi alias. Warna tema
+tidak diubah. Evidence lokal: `npm run build` sukses (CSS 480,41 kB dari
+480,91 kB), `npm run theme:qa` + `density:qa` lulus, diff token CSS keluaran
+hanya perubahan yang disengaja. Verifikasi visual browser di PC pengguna
+**RVR** (belum dijalankan); PHPUnit tidak relevan (tanpa perubahan PHP).
+
 Fitur baru 2026-11-28: **RPD Pengajuan Pencairan** (permintaan pengguna dari
 contoh format Excel dinas SDN 318 Bangun Saroha TW III 2026) — dokumen
 tersimpan di hub Laporan Periode untuk menyusun pengajuan pencairan ke

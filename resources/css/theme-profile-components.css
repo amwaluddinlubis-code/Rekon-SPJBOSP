@@ -1,24 +1,8 @@
 /* Theme profile component layer.
    This file translates profile attributes into visible structural differences
-   across the shared UI primitives. Semantic success/warning/danger colors stay intact. */
-
-:root {
-    --profile-surface-bg: var(--ui-surface, #fff);
-    --profile-surface-muted: var(--ui-surface-soft, #f8fafc);
-    --profile-border-color: var(--ui-border, #dbe3ec);
-    --profile-text: var(--ui-text, #172033);
-    --profile-muted: var(--ui-muted, #64748b);
-    --profile-header-padding-x: 1.75rem;
-    --profile-header-padding-y: 1.75rem;
-    --profile-content-padding: 1.5rem;
-    --profile-sidebar-width: 17rem;
-    --profile-sidebar-item-radius: .625rem;
-    --profile-table-head-transform: uppercase;
-    --profile-table-head-spacing: .04em;
-    --profile-table-hover-mix: 3.5%;
-    --profile-toolbar-bg: var(--profile-surface-bg);
-    --profile-toolbar-border: var(--profile-border-color);
-}
+   across the shared UI primitives. Semantic success/warning/danger colors stay intact.
+   Token definitions for the --profile-* family live in theme-profiles.css
+   (consolidated 2026-11-28, perapian CSS Tahap 2); this file only consumes them. */
 
 /* Density becomes visible across page spacing and primitive paddings. */
 main>div.mx-auto,
@@ -26,24 +10,6 @@ main>div[class*="max-w"],
 main>div.p-5,
 main>div.lg\:p-8 {
     transition: padding .2s ease;
-}
-
-html[data-ui-density='compact'] {
-    --profile-header-padding-x: 1.25rem;
-    --profile-header-padding-y: 1.25rem;
-    --profile-content-padding: 1rem;
-}
-
-html[data-ui-density='comfortable'] {
-    --profile-header-padding-x: 1.75rem;
-    --profile-header-padding-y: 1.75rem;
-    --profile-content-padding: 1.5rem;
-}
-
-html[data-ui-density='spacious'] {
-    --profile-header-padding-x: 2rem;
-    --profile-header-padding-y: 2.25rem;
-    --profile-content-padding: 1.75rem;
 }
 
 html[data-ui-density] main :is(.space-y-6)> :not([hidden])~ :not([hidden]) {
@@ -384,30 +350,6 @@ html[data-ui-personality='premium'] .app-nav-active {
 }
 
 /* Tables */
-html[data-ui-table='dense'] {
-    --profile-table-hover-mix: 2.5%;
-}
-
-html[data-ui-table='minimal'] {
-    --profile-table-hover-mix: 1.8%;
-}
-
-html[data-ui-table='lined'] {
-    --profile-table-hover-mix: 3%;
-}
-
-html[data-ui-table='soft'] {
-    --profile-table-hover-mix: 4.5%;
-}
-
-html[data-ui-table='airy'] {
-    --profile-table-hover-mix: 3%;
-}
-
-html[data-ui-table='quiet'] {
-    --profile-table-hover-mix: 1.5%;
-}
-
 main table:not(.fi-ta-table):not([data-ui-table='off']) th,
 main table:not(.fi-ta-table):not([data-ui-table='off']) td {
     padding-top: var(--profile-table-row-y) !important;
@@ -477,14 +419,6 @@ html[data-ui-personality='soft'] :is(.ui-section-card-description, .ui-form-sect
 }
 
 /* Dark profile keeps structural personality while inheriting the existing dark palette. */
-html[data-ui-appearance='dark'] {
-    --profile-surface-bg: var(--ui-surface, #111827);
-    --profile-surface-muted: var(--ui-surface-soft, #0f172a);
-    --profile-border-color: var(--ui-border, #263244);
-    --profile-text: var(--ui-text, #e5e7eb);
-    --profile-muted: var(--ui-muted, #8b98aa);
-}
-
 html[data-ui-appearance='dark'] :is(.ui-section-card, .ui-form-section, .ui-toolbar, .page-header-summary) {
     background: var(--profile-surface-bg) !important;
     border-color: var(--profile-border-color) !important;
@@ -496,12 +430,6 @@ html[data-ui-appearance='dark'] :is(.ui-section-card-header, .ui-form-section-he
 }
 
 @media (max-width: 640px) {
-    :root {
-        --profile-header-padding-x: 1.1rem;
-        --profile-header-padding-y: 1.3rem;
-        --profile-content-padding: 1rem;
-    }
-
     .page-header-kicker {
         font-size: .6875rem !important;
         line-height: 1.25rem !important;

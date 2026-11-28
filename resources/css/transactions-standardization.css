@@ -132,7 +132,7 @@ main:has(#modul-buat-spj) :is(.spj-builder-primary,
     button.bg-violet-600,
     button.bg-indigo-600,
     a.bg-indigo-600):hover {
-    background: var(--theme-action-hover-bg, var(--theme-action-bg)) !important;
+    background: var(--theme-action-hover-bg) !important;
     color: var(--theme-action-fg) !important;
 }
 

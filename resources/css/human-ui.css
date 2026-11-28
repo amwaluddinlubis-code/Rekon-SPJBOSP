@@ -10,10 +10,15 @@
     --ui-border-strong: #cbd5e1;
     --ui-text: #172033;
     --ui-muted: #64748b;
-    --ui-radius: 1rem;
+    /* Canonical radius/shadow geometry lives in theme-profiles.css
+       (--profile-card-radius / --profile-card-shadow /
+       --profile-floating-shadow). These legacy names are aliases only
+       (perapian CSS Tahap 2, 2026-11-28). --ui-radius-sm stays a literal:
+       it is a distinct small-radius role with no current consumers. */
+    --ui-radius: var(--profile-card-radius, 1rem);
     --ui-radius-sm: .75rem;
-    --ui-shadow: 0 8px 24px rgb(15 23 42 / .06), 0 1px 3px rgb(15 23 42 / .05);
-    --ui-shadow-hover: 0 14px 34px rgb(15 23 42 / .10), 0 3px 8px rgb(15 23 42 / .06);
+    --ui-shadow: var(--profile-card-shadow, 0 1px 3px rgb(15 23 42 / .08));
+    --ui-shadow-hover: var(--profile-floating-shadow, 0 14px 34px rgb(15 23 42 / .12));
 }
 
 html { scroll-behavior: smooth; }

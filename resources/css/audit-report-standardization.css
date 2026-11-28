@@ -116,8 +116,8 @@ main nav[aria-label='Tab laporan audit'] button.bg-indigo-600 {
 }
 
 main nav[aria-label='Tab laporan audit'] button.bg-indigo-600:hover {
-    background: var(--theme-action-hover-bg, var(--theme-accent-strong)) !important;
-    color: var(--theme-action-hover-fg, var(--theme-action-fg, #0f172a)) !important;
+    background: var(--theme-action-hover-bg) !important;
+    color: var(--theme-action-hover-fg) !important;
 }
 
 main nav[aria-label='Tab laporan audit'] button:focus-visible {

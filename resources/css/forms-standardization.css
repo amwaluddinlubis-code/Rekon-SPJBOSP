@@ -2,8 +2,12 @@
    Canonical .ui-* controls and sections are owned by token-native-components.css. */
 
 :root {
-    --ui-control-height: 2.625rem;
-    --ui-control-radius: .625rem;
+    /* Canonical control geometry lives in theme-profiles.css
+       (--profile-control-height / --profile-control-radius). These legacy
+       names are aliases only, so one value governs every control
+       (perapian CSS Tahap 2, 2026-11-28). */
+    --ui-control-height: var(--profile-control-height, 2.75rem);
+    --ui-control-radius: var(--profile-control-radius, .625rem);
     --ui-form-header-bg: linear-gradient(135deg, #f8fafc 0%, #eef2ff 55%, #f5f3ff 100%);
     --ui-form-header-border: #cbd5e1;
     --ui-form-header-accent: var(--theme-accent, #4f46e5);

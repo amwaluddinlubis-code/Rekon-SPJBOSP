@@ -81,8 +81,8 @@
 .app-main-content :is(a, button)[class*="bg-indigo-600"]:hover,
 .app-main-content :is(a, button)[class*="bg-violet-600"]:hover,
 .app-main-content :is(a, button)[class*="bg-sky-600"]:hover {
-    background: var(--theme-action-hover-bg, color-mix(in srgb, var(--theme-action-bg) 88%, var(--ui-fg-strong))) !important;
-    color: var(--theme-action-hover-fg, var(--theme-action-fg)) !important;
+    background: var(--theme-action-hover-bg) !important;
+    color: var(--theme-action-hover-fg) !important;
 }
 
 .app-main-content :is(a, button) svg {

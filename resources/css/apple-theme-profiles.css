@@ -3,11 +3,6 @@
     header/sidebar, quiet surfaces, blue accent. Tailwind stays the layout
     foundation; this file only sets tokens + scoped Apple treatments. */
 
-html[data-theme='apple_light'],
-html[data-theme='apple_dark'] {
-    --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
-}
-
 /* ---------- Apple Light (aksen biru ARKAS) ---------- */
 html[data-theme='apple_light'] {
     --ui-page-bg: #f5f5f7;

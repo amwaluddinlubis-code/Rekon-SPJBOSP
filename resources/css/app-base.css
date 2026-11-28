@@ -168,7 +168,7 @@
         background: color-mix(in srgb, var(--theme-accent-soft) 72%, var(--ui-component-surface, #fff));
     }
     .spj-builder-primary { background: var(--theme-action-bg, var(--theme-accent)); color: var(--theme-action-fg, #f8fafc); transition: background-color .15s ease; }
-    .spj-builder-primary:hover { background: var(--theme-action-hover-bg, var(--theme-accent-strong)); }
+    .spj-builder-primary:hover { background: var(--theme-action-hover-bg); }
     .spj-builder-header {
         background: linear-gradient(135deg, var(--theme-sidebar-deep), var(--theme-sidebar) 42%, var(--theme-accent));
         border-color: color-mix(in srgb, var(--theme-accent) 42%, transparent);

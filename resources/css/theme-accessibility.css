@@ -5,6 +5,12 @@
 :root {
     --theme-action-bg: var(--theme-accent);
     --theme-action-fg: #0f172a;
+    /* Global hover pair for primary actions. Profiles ARKAS/Apple override
+       these on html[data-theme='...'] (higher specificity), so their values
+       still win; every other profile now resolves to the same fallback the
+       consumers used to write inline. */
+    --theme-action-hover-bg: var(--theme-accent-strong);
+    --theme-action-hover-fg: var(--theme-action-fg);
     --theme-content-accent: var(--theme-sidebar);
     --theme-focus-ring: var(--theme-sidebar);
     --theme-focus-halo: color-mix(in srgb, var(--theme-accent) 24%, transparent);

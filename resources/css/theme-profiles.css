@@ -16,6 +16,27 @@
     --profile-table-hover-strength: .035;
     --profile-header-radius: 1rem;
     --profile-sidebar-blur: 0px;
+    /* Consolidated 2026-11-28 (perapian CSS Tahap 2): the --profile-*
+       surface/layout tokens below used to be declared in
+       theme-profile-components.css. This file is the single owner of the
+       --profile-* family; values are unchanged. */
+    --profile-surface-bg: var(--ui-surface, #fff);
+    --profile-surface-muted: var(--ui-surface-soft, #f8fafc);
+    --profile-border-color: var(--ui-border, #dbe3ec);
+    --profile-text: var(--ui-text, #172033);
+    --profile-muted: var(--ui-muted, #64748b);
+    --profile-header-padding-x: 1.75rem;
+    --profile-header-padding-y: 1.75rem;
+    --profile-content-padding: 1.5rem;
+    --profile-sidebar-width: 17rem;
+    /* Sidebar item radius follows the canonical control radius so radius
+       profiles apply uniformly (was a fixed .625rem literal). */
+    --profile-sidebar-item-radius: var(--profile-control-radius);
+    --profile-table-head-transform: uppercase;
+    --profile-table-head-spacing: .04em;
+    --profile-table-hover-mix: 3.5%;
+    --profile-toolbar-bg: var(--profile-surface-bg);
+    --profile-toolbar-border: var(--profile-border-color);
 }
 
 /* Dense is for operator forms: long checklists and manual-entry pages where the
@@ -44,6 +65,9 @@ html[data-ui-density='compact'] {
     --profile-form-gap: .75rem;
     --profile-form-row-gap: .625rem;
     --profile-form-control-height: 2.25rem;
+    --profile-header-padding-x: 1.25rem;
+    --profile-header-padding-y: 1.25rem;
+    --profile-content-padding: 1rem;
 }
 
 html[data-ui-density='comfortable'] {
@@ -53,6 +77,9 @@ html[data-ui-density='comfortable'] {
     --profile-form-gap: 1rem;
     --profile-form-row-gap: .75rem;
     --profile-form-control-height: 2.375rem;
+    --profile-header-padding-x: 1.75rem;
+    --profile-header-padding-y: 1.75rem;
+    --profile-content-padding: 1.5rem;
 }
 
 html[data-ui-density='spacious'] {
@@ -62,6 +89,9 @@ html[data-ui-density='spacious'] {
     --profile-form-gap: 1.25rem;
     --profile-form-row-gap: 1rem;
     --profile-form-control-height: 2.75rem;
+    --profile-header-padding-x: 2rem;
+    --profile-header-padding-y: 2.25rem;
+    --profile-content-padding: 1.75rem;
 }
 
 html[data-ui-radius='small'] {
@@ -121,27 +151,33 @@ html[data-ui-shadow='floating'] {
 html[data-ui-table='dense'] {
     --profile-table-row-y: .55rem;
     --profile-table-hover-strength: .025;
+    --profile-table-hover-mix: 2.5%;
 }
 
 html[data-ui-table='minimal'] {
     --profile-table-hover-strength: .018;
+    --profile-table-hover-mix: 1.8%;
 }
 
 html[data-ui-table='lined'] {
     --profile-table-hover-strength: .03;
+    --profile-table-hover-mix: 3%;
 }
 
 html[data-ui-table='soft'] {
     --profile-table-hover-strength: .045;
+    --profile-table-hover-mix: 4.5%;
 }
 
 html[data-ui-table='airy'] {
     --profile-table-row-y: 1.05rem;
     --profile-table-hover-strength: .03;
+    --profile-table-hover-mix: 3%;
 }
 
 html[data-ui-table='quiet'] {
     --profile-table-hover-strength: .015;
+    --profile-table-hover-mix: 1.5%;
 }
 
 html[data-ui-sidebar='soft'] {
@@ -155,4 +191,17 @@ html[data-ui-sidebar='gradient'] {
 html[data-ui-appearance='dark'] {
     --profile-card-shadow: 0 8px 24px rgb(0 0 0 / .16);
     --profile-floating-shadow: 0 20px 48px rgb(0 0 0 / .28);
+    --profile-surface-bg: var(--ui-surface, #111827);
+    --profile-surface-muted: var(--ui-surface-soft, #0f172a);
+    --profile-border-color: var(--ui-border, #263244);
+    --profile-text: var(--ui-text, #e5e7eb);
+    --profile-muted: var(--ui-muted, #8b98aa);
+}
+
+@media (max-width: 640px) {
+    :root {
+        --profile-header-padding-x: 1.1rem;
+        --profile-header-padding-y: 1.3rem;
+        --profile-content-padding: 1rem;
+    }
 }

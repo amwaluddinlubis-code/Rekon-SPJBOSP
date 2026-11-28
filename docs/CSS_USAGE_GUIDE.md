@@ -107,15 +107,16 @@ var(--theme-action-hover-bg)
 var(--theme-action-hover-fg)
 ```
 
-> **Status definisi hover token (2026-10-05).** `--theme-action-hover-bg` dan
-> `--theme-action-hover-fg` **tidak punya definisi global** di `:root` maupun di
-> `theme-accessibility.css`; keduanya hanya dideklarasikan pada profil
-> `arkas-theme-profiles.css` dan `apple-theme-profiles.css`. Karena itu semua
-> consumer saat ini menulis fallback, misalnya
-> `var(--theme-action-hover-bg, var(--theme-accent-strong))`. Untuk 25+ profil
-> tema non-ARKAS/non-Apple, kedua token itu undefined saat runtime — jangan
-> keduanya diperlakukan sebagai token canonical tanpa menambahkan definisi
-> global lebih dulu.
+> **Status definisi hover token (diperbarui 2026-11-28).** Sejak perapian CSS
+> Tahap 1, `--theme-action-hover-bg` dan `--theme-action-hover-fg` **punya
+> definisi global** di `:root` pada `theme-accessibility.css` (pemilik
+> `--theme-action-bg/fg`): `--theme-action-hover-bg: var(--theme-accent-strong)`
+> dan `--theme-action-hover-fg: var(--theme-action-fg)`. Profil
+> `arkas-theme-profiles.css` dan `apple-theme-profiles.css` tetap menimpa
+> keduanya pada `html[data-theme='...']` (spesifisitas lebih tinggi), jadi
+> nilai profil itu tidak berubah. Consumer tidak perlu lagi menulis fallback;
+> fallback yang tersisa hanya di `view-theme-hardening.css` (lapisan yang
+> dilindungi, tidak diubah).
 
 ### Radius, shadow, density
 
@@ -129,6 +130,27 @@ var(--profile-control-height)
 var(--profile-content-padding)
 var(--profile-section-gap)
 ```
+
+> **Nilai kanonik non-warna (perapian CSS Tahap 2, 2026-11-28).** Satu nilai
+> per peran, didefinisikan satu kali di berkas pemiliknya:
+> radius kontrol `--profile-control-radius: .625rem`, radius kartu
+> `--profile-card-radius: 1rem`, radius header `--profile-header-radius: 1rem`
+> (semua di `theme-profiles.css`; varian `html[data-ui-radius=...]` adalah
+> pilihan profil tema yang disengaja, bukan duplikasi); tinggi kontrol
+> `--profile-control-height: 2.75rem` (`theme-profiles.css`); skala huruf
+> `--ui-font-*` di `minimum-font-size.css` (body .875rem, label .8125rem,
+> caption .75rem, heading 1rem, page-title 1.5rem, minimum .75rem); jenis
+> huruf tunggal `--font-sans` = Instrument Sans (`app-base.css` `@theme`) —
+> override SF Pro pada profil Apple dan `Inter` pada konteks publik sudah
+> dihapus. Nama lama `--ui-control-height`, `--ui-control-radius`,
+> `--ui-radius`, `--ui-shadow`, `--ui-shadow-hover`, dan
+> `--profile-sidebar-item-radius` kini **alias** ke token kanonik di atas;
+> jangan beri nilai literal baru pada nama-nama itu. Seluruh token
+> `--profile-*` (termasuk `--profile-surface-*`, `--profile-header-padding-*`,
+> `--profile-content-padding`, `--profile-sidebar-*`,
+> `--profile-table-head-*`, `--profile-table-hover-mix`,
+> `--profile-toolbar-*`) didefinisikan hanya di `theme-profiles.css`;
+> `theme-profile-components.css` hanya mengonsumsi.
 
 ---
 
@@ -410,8 +432,8 @@ Get-Content resources/css/app.css
 | File | Tanggung jawab |
 |---|---|
 | `theme-system.css` | Urutan canonical cascade |
-| `theme-profiles.css` | Density/radius/shadow profile — **pemilik sah** token `--profile-section-gap`, `--profile-control-height`, `--profile-table-row-y`, `--profile-form-*` |
-| `theme-profile-components.css` | Mapping profile → components |
+| `theme-profiles.css` | Density/radius/shadow profile — **pemilik sah** seluruh token `--profile-*` (`--profile-section-gap`, `--profile-control-height`, `--profile-table-row-y`, `--profile-form-*`, `--profile-surface-*`, `--profile-header-padding-*`, `--profile-content-padding`, `--profile-sidebar-*`, `--profile-table-head-*`, `--profile-table-hover-mix`, `--profile-toolbar-*`) |
+| `theme-profile-components.css` | Mapping profile → components (hanya mengonsumsi token `--profile-*`; tidak mendefinisikan token sejak 2026-11-28) |
 | `theme-soft-surfaces.css` | Permukaan soft |
 | `theme-accessibility.css` | Focus/contrast/accessibility |
 | `comfortable-text.css` | Skala teks `--text-comfort-*` |
