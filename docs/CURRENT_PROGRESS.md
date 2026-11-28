@@ -1,5 +1,39 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Desain ulang halaman login: split screen + kartu kaca (2026-11-29)
+
+- **Keputusan Wilda (2026-11-29):** halaman `/masuk` memakai desain acuan
+  gabungan varian 2 (split screen) dan 3 (kaca gelap): panel ilustrasi
+  kiri bergradasi, kartu login kaca buram kanan, pengalih tema kanan atas.
+- **Penerapan (3 berkas):** `auth-login-standardization.css` ditulis ulang
+  berbasis token (panel gradasi aksen/sidebar, kartu
+  `color-mix(--ui-surface-base 78%)` + `backdrop-filter: blur(20px)
+  saturate(1.5)`, tombol solid `--theme-action-bg` sebagai pengecualian
+  ter-scope dari penyatuan aksen-wash, kontrol tema pindah kanan atas
+  khusus halaman login via `body:has(main.auth-login-page)`); markup panel
+  visual + ilustrasi SVG inline (gedung sekolah, buku, kalkulator) di
+  layout `public-tailwind.blade.php` hanya untuk halaman login; judul
+  login menjadi "Selamat Datang di SPJ BOSP" + `data-page-header-raw`
+  agar normalizer page-header tidak menempelkan hero mesh. Warna 29
+  profil tema dipertahankan; mode terang memakai permukaan terang dengan
+  struktur sama; kunci putih input mode gelap dihapus (input mengikuti
+  token komponen). Tanpa aset eksternal; logika autentikasi, CSRF,
+  pesan galat, dan tautan tidak berubah.
+- **Catatan teknis:** jangan menulis `-webkit-backdrop-filter` bersamaan
+  dengan properti standar — minifier membuang yang standar dan Chrome
+  mengabaikan bentuk berawalan saja (terverifikasi QA lokal); jangan
+  menulis pola `*/` (mis. `--ui-*/`) di dalam komentar CSS — menutup
+  komentar lebih awal dan menggugurkan sisa berkas.
+- **Verifikasi QA lokal (mesin P.A, Chrome headless):** tangkapan
+  sebelum/sesudah desktop + mobile pada tema Light Modern, ARKAS Light,
+  ARKAS Dark V2, Apple Dark; login akun QA berhasil ke Pilih Sekolah;
+  kata sandi salah menampilkan galat dengan benar; toggle tema bekerja;
+  Pilih Sekolah tidak berubah. `npm run build` sukses (435,98 kB),
+  `theme:qa` + `density:qa` lulus, `git diff --check` bersih.
+- Sesudah `git pull` di mesin pengguna cukup `npm run build` (tanpa
+  migrasi). Belum di-commit/push saat entri ini ditulis — menunggu
+  persetujuan Wilda sesudah melihat tangkapan.
+
 ## Penjaga NPSN pada sinkronisasi mirror ARKAS (2026-11-28)
 
 - **Permintaan AMWAL:** bila NPSN sekolah lokal berbeda dengan NPSN pada database sumber ARKAS, penarikan data harus GAGAL dan memberi pemberitahuan — mencegah terulangnya kontaminasi mirror oleh path sekolah lain.

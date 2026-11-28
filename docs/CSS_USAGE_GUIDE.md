@@ -541,7 +541,7 @@ Get-Content resources/css/app.css
 | `spj-package-document-placement.css` | Pemisahan panel Rincian Transaksi vs Dokumen Template setelah DOM placement |
 | `view-theme-hardening.css` | Global bridge untuk hard-coded neutral/accent background, font, border, gradient, hover/focus/ring pada authenticated views |
 | `semantic-status-colors.css` | Exception semantic sesudah hardening untuk mempertahankan perbedaan workflow status canonical |
-| `auth-login-standardization.css` | Scoped halaman login (kartu selalu putih, kontrol terang) |
+| `auth-login-standardization.css` | Scoped halaman login: split screen (panel ilustrasi gradasi + kartu kaca `backdrop-filter`), tombol solid `--theme-action-bg` (pengecualian ter-scope dari aksen-wash), kontrol tema kanan atas khusus login; input mengikuti token komponen di kedua mode |
 | `public-context-standardization.css` | Scoped halaman publik/auth/setup |
 | `top-progress.css` | Bilah progres atas mengikuti aksen tema |
 | `header-button-unification.css` | **Lapisan paling akhir cascade.** Menyamakan header terang + tombol primary accent-wash lintas tema (keputusan desain 2026-09-27) |

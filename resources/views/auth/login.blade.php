@@ -9,14 +9,13 @@
                 <div data-login-logo-fallback class="hidden">
                     <span class="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl text-xl font-black text-white"
                         style="background: var(--theme-action-bg, var(--theme-accent));">SPJ</span>
-                    <p class="mt-3 text-2xl font-black tracking-tight text-[var(--login-fg-strong)]">SPJ BOSP</p>
+                    <p class="mt-3 text-2xl font-black tracking-tight text-[var(--ui-fg-strong)]">SPJ BOSP</p>
                 </div>
             </div>
         </div>
         <div class="auth-login-heading text-center">
-            <p class="auth-login-kicker">Client Area</p>
-            <h1 class="mt-2 text-2xl font-bold text-[var(--login-fg-strong)]">Masuk ke SPJ BOSP</h1>
-            <p class="mt-2 text-sm leading-6 text-[var(--login-fg-muted)]">Gunakan akun sekolah yang telah terdaftar.</p>
+            <h1 class="text-2xl font-bold text-[var(--ui-fg-strong)]" data-page-header-raw>Selamat Datang di SPJ BOSP</h1>
+            <p class="mt-2 text-sm leading-6 text-[var(--ui-fg-muted)]">Masuk untuk mengelola keuangan dana BOS sekolah Anda.</p>
         </div>
 
         <form method="POST" action="{{ route('login.store') }}" class="auth-login-form mt-7 space-y-5">

@@ -1,135 +1,266 @@
-/* Halaman login (/masuk): kartu selalu putih, hanya latar global yang mengikuti tema.
-   Scope ini dikecualikan dari palette aplikasi karena pre-login/branding,
-   mengikuti pengecualian public/auth pada CSS_USAGE_GUIDE. Aksen tema
-   (tombol Masuk, tautan lupa sandi, ring fokus) tetap memakai token tema. */
+/* Halaman login (/masuk): desain split-screen + kartu kaca buram
+   (disetujui pengguna 2026-11-29, acuan gabungan varian split-screen
+   dan gelap-kaca). Panel visual kiri berisi brand, ilustrasi SVG inline,
+   dan tagline; kartu formulir kanan memakai permukaan tembus cahaya
+   (backdrop blur) dari token tema sehingga mengikuti profil tema publik
+   aktif pada mode terang maupun gelap. Di mobile panel menyusut menjadi
+   header ringkas di atas kartu.
 
-main.auth-login-page section.auth-login-surface,
-.auth-login-card,
-.auth-login-card form {
-    background: #ffffff !important;
-    background-color: #ffffff !important;
+   Scope tetap dikecualikan dari palette aplikasi karena pre-login/
+   branding (pengecualian public/auth pada CSS_USAGE_GUIDE), tetapi
+   seluruh warna kini diturunkan dari token ui dan theme lewat
+   color-mix — tidak ada lagi kunci putih literal. Teks di atas panel
+   gradasi gelap memakai putih sesuai izin hero gelap/aksen tema pada
+   CSS_USAGE_GUIDE §7.
+
+   Tombol Masuk adalah pengecualian ter-scope dari unifikasi
+   accent-wash header-button-unification.css (lapisan dilindungi, tidak
+   disentuh): selektor di bawah memakai spesifisitas lebih tinggi
+   (main.auth-login-page .auth-login-card .ui-btn-primary) agar tombol
+   tampil pil solid --theme-action-bg sesuai desain yang disetujui,
+   tanpa mengubah lapisan dilindungi itu sendiri. */
+
+/* ---- Latar halaman: gradasi lembut mengikuti aksen tema ---- */
+
+html[data-ui-appearance='light'] body.public-layout:has(main.auth-login-page) {
+    background:
+        radial-gradient(90% 70% at 8% 0%, color-mix(in srgb, var(--theme-accent) 16%, transparent), transparent 55%),
+        radial-gradient(80% 70% at 100% 100%, color-mix(in srgb, var(--theme-accent) 10%, transparent), transparent 60%),
+        var(--ui-surface-soft) !important;
 }
 
-main.auth-login-page > section.auth-login-surface {
-    padding: .875rem !important;
-    box-shadow: var(--public-panel-shadow) !important;
+html[data-ui-appearance='dark'] body.public-layout:has(main.auth-login-page) {
+    background:
+        radial-gradient(90% 70% at 8% 0%, color-mix(in srgb, var(--theme-accent) 22%, transparent), transparent 55%),
+        radial-gradient(80% 70% at 100% 100%, color-mix(in srgb, var(--theme-accent-strong) 16%, transparent), transparent 60%),
+        var(--ui-page-bg, #020617) !important;
 }
 
 main.auth-login-page {
-    --public-panel-shadow: 0 24px 48px -18px rgb(15 23 42 / .30), 0 8px 16px -8px rgb(15 23 42 / .14);
-}
-
-html[data-ui-appearance='dark'] main.auth-login-page {
-    --public-panel-shadow: 0 28px 58px -20px rgb(0 0 0 / .72), 0 10px 20px -8px rgb(0 0 0 / .42);
-}
-
-html[data-ui-appearance='light'] body.public-layout:has(main.auth-login-page) {
-    background: #f8fafc !important;
-}
-
-html[data-ui-appearance='light'] main.auth-login-page {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
     background: transparent !important;
 }
 
-html[data-ui-appearance='light'] main.auth-login-page .page-header-main {
-    background: var(--ui-bg) !important;
-    background-image: none !important;
+@media (min-width: 1024px) {
+    main.auth-login-page {
+        grid-template-columns: 1.05fr 1fr;
+        align-items: stretch;
+        gap: 1.5rem;
+        max-width: 72rem;
+    }
 }
 
-.auth-login-card {
-    --login-fg-strong: #0f172a;
-    --login-fg: #334155;
-    --login-fg-muted: #64748b;
-    --login-line: #d3dbe5;
-    --login-accent: #2563eb;
-    --login-accent-hover: #1d4ed8;
-    color-scheme: light;
-}
+/* ---- Panel visual (brand + ilustrasi + tagline) ---- */
 
-main.auth-login-page .auth-login-card :is(h1, h2, h3, h4, h5, h6, p, li, label) {
-    color: var(--login-fg) !important;
-    opacity: 1 !important;
-}
-
-main.auth-login-page .auth-login-card :is(h1, h2, h3, h4, h5, h6) {
-    color: var(--login-fg-strong) !important;
-    -webkit-text-fill-color: var(--login-fg-strong) !important;
-}
-
-main.auth-login-page .auth-login-card p,
-main.auth-login-page .auth-login-card label {
-    -webkit-text-fill-color: var(--login-fg) !important;
-}
-
-.auth-login-brand {
-    padding-top: .25rem;
-}
-
-.auth-login-logo-circle {
+.auth-login-visual {
     display: flex;
-    box-sizing: border-box;
-    width: 8rem;
-    height: 8rem;
-    align-items: center;
-    justify-content: center;
+    flex-direction: column;
+    gap: 1.25rem;
+    border-radius: var(--profile-card-radius);
+    padding: 1.25rem;
     overflow: hidden;
-    padding: .75rem;
-    border: 1px solid color-mix(in srgb, var(--theme-accent) 22%, var(--login-line));
-    border-radius: 9999px;
-    background: #ffffff !important;
 }
 
-.auth-login-logo {
-    display: block;
-    width: 5rem;
-    height: 5rem;
+html[data-ui-appearance='light'] .auth-login-visual {
+    background:
+        radial-gradient(120% 90% at 15% 0%, color-mix(in srgb, var(--theme-accent) 22%, transparent), transparent 55%),
+        radial-gradient(100% 80% at 100% 100%, color-mix(in srgb, var(--theme-accent) 14%, transparent), transparent 60%),
+        linear-gradient(155deg, var(--theme-accent-soft), var(--ui-surface-soft));
+    color: var(--ui-fg-strong);
+}
+
+html[data-ui-appearance='dark'] .auth-login-visual {
+    background:
+        radial-gradient(120% 90% at 15% 0%, color-mix(in srgb, var(--theme-accent) 30%, transparent), transparent 55%),
+        radial-gradient(100% 80% at 100% 100%, color-mix(in srgb, var(--theme-accent-strong) 22%, transparent), transparent 60%),
+        linear-gradient(155deg, color-mix(in srgb, var(--theme-sidebar) 88%, var(--theme-accent) 12%), var(--theme-sidebar-deep));
+    color: #ffffff;
+}
+
+.auth-login-visual-brand {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    font-size: 1.125rem;
+    font-weight: 800;
+    letter-spacing: .01em;
+}
+
+.auth-login-visual-logo {
+    height: 2.25rem;
+    width: 2.25rem;
+    border-radius: 9999px;
     object-fit: contain;
+    background: #ffffff;
+    padding: .2rem;
+}
+
+.auth-login-visual-art {
+    display: none;
+}
+
+.auth-login-visual-art svg {
+    width: 100%;
+    max-width: 26rem;
+    height: auto;
+}
+
+html[data-ui-appearance='light'] .auth-login-visual-art svg {
+    color: var(--theme-accent-strong);
+}
+
+html[data-ui-appearance='dark'] .auth-login-visual-art svg {
+    color: color-mix(in srgb, var(--theme-accent) 72%, #ffffff);
+    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--theme-accent) 40%, transparent));
+}
+
+.auth-login-visual-art .art-line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.auth-login-visual-art .art-line-soft {
+    fill: none;
+    stroke: color-mix(in srgb, currentColor 55%, transparent);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.auth-login-visual-art .art-fill-soft {
+    fill: color-mix(in srgb, var(--theme-accent) 32%, transparent);
+    stroke: currentColor;
+    stroke-width: 1.5;
+}
+
+.auth-login-visual-art .art-fill-accent {
+    fill: var(--theme-accent);
+}
+
+.auth-login-visual-art .art-glow {
+    fill: color-mix(in srgb, var(--theme-accent) 14%, transparent);
+}
+
+.auth-login-visual-art .art-dot {
+    fill: color-mix(in srgb, var(--theme-accent) 55%, transparent);
+}
+
+.auth-login-visual-title {
+    font-size: 1.125rem;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.auth-login-visual-sub {
+    margin-top: .25rem;
+    font-size: .8125rem;
+    font-weight: 500;
+}
+
+html[data-ui-appearance='light'] .auth-login-visual-sub {
+    color: var(--ui-fg-muted);
+}
+
+html[data-ui-appearance='dark'] .auth-login-visual-sub {
+    color: color-mix(in srgb, #ffffff 72%, transparent);
+}
+
+@media (min-width: 1024px) {
+    .auth-login-visual {
+        padding: 2rem;
+    }
+
+    .auth-login-visual-art {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .auth-login-visual-title {
+        font-size: 1.5rem;
+    }
+
+    .auth-login-visual-sub {
+        font-size: .875rem;
+    }
+}
+
+/* ---- Kartu formulir kaca buram ---- */
+
+main.auth-login-page > section.auth-login-surface {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-radius: var(--profile-card-radius);
+    border-color: color-mix(in srgb, var(--ui-line) 70%, transparent);
+    background: color-mix(in srgb, var(--ui-surface-base) 78%, transparent) !important;
+    /* Tanpa awalan -webkit-: minifier membuang properti standar bila
+       keduanya ditulis, dan Chrome kini mengabaikan bentuk berawalan
+       saja (terverifikasi QA lokal 2026-11-29). */
+    backdrop-filter: blur(20px) saturate(1.5);
+    box-shadow: var(--profile-floating-shadow, 0 24px 48px -18px rgb(15 23 42 / .30)) !important;
+    padding: 1.5rem !important;
+}
+
+@media (min-width: 640px) {
+    main.auth-login-page > section.auth-login-surface {
+        padding: 1.75rem !important;
+    }
+}
+
+main.auth-login-page :is(.auth-login-card, .auth-login-card form) {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+/* Brand di dalam kartu disembunyikan: panel visual sudah memuat brand
+   pada semua ukuran layar (header ringkas di mobile). */
+.auth-login-brand {
+    display: none;
 }
 
 .auth-login-heading {
-    margin-top: 1rem;
-}
-
-.auth-login-kicker {
-    color: var(--login-fg-muted) !important;
-    font-size: .75rem;
-    font-weight: 600;
-    letter-spacing: .08em;
-    text-transform: uppercase;
+    margin-top: .25rem;
 }
 
 .auth-login-icon {
-    color: var(--login-fg-muted);
+    color: var(--ui-fg-muted);
 }
 
 main.auth-login-page .auth-login-password-toggle,
 main.auth-login-page .auth-login-forgot {
-    color: var(--login-accent) !important;
-    -webkit-text-fill-color: var(--login-accent) !important;
+    color: var(--theme-content-accent) !important;
+    -webkit-text-fill-color: var(--theme-content-accent) !important;
     opacity: 1 !important;
 }
 
 main.auth-login-page .auth-login-password-toggle:hover,
 main.auth-login-page .auth-login-forgot:hover {
-    color: var(--login-accent-hover) !important;
+    color: var(--theme-accent-strong) !important;
+    -webkit-text-fill-color: var(--theme-accent-strong) !important;
 }
 
 .auth-login-remember {
-    color: var(--login-fg);
+    color: var(--ui-fg);
 }
 
 .auth-login-remember input {
-    accent-color: var(--login-accent);
+    accent-color: var(--theme-accent);
 }
 
+/* Input mengikuti token komponen (terang/gelap otomatis); hanya geometri
+   ikon dan ukuran huruf login yang dipertahankan dari desain lama. */
 .auth-login-card .ui-input {
-    min-height: var(--profile-control-height);
-    border-radius: var(--profile-control-radius);
     font-size: 1rem;
-    /* Padding vertikal .25rem agar render input = token 35px pada font 1rem. */
+    /* Padding vertikal .25rem agar teks tetap di tengah pada tinggi
+       tetap token 35px dengan huruf 1rem. */
     padding-block: .25rem;
     padding-left: 2.75rem;
-    box-shadow: inset 0 1px 2px rgb(15 23 42 / 0.04);
 }
 
 .auth-login-card #login-password {
@@ -137,99 +268,36 @@ main.auth-login-page .auth-login-forgot:hover {
 }
 
 .auth-login-card .ui-input:focus {
-    border-color: var(--login-accent) !important;
-    box-shadow: 0 0 0 3px rgb(37 99 235 / 0.16), inset 0 1px 2px rgb(15 23 42 / 0.04);
+    border-color: color-mix(in srgb, var(--theme-accent) 64%, var(--ui-component-border-strong));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent) 16%, transparent);
 }
 
-.auth-login-card .ui-btn-primary {
+/* Tombol Masuk: pil solid --theme-action-bg (pengecualian ter-scope
+   dari accent-wash lapisan dilindungi — lihat catatan kepala berkas). */
+main.auth-login-page .auth-login-card .ui-btn-primary {
     min-height: var(--profile-control-height);
     border-radius: var(--profile-control-radius);
     font-size: 1rem;
     font-weight: 700;
-    border-color: var(--login-accent) !important;
-    background: var(--login-accent) !important;
-    color: #ffffff !important;
-    box-shadow: 0 5px 12px rgb(37 99 235 / 0.24);
+    border-color: transparent !important;
+    background: var(--theme-action-bg) !important;
+    color: var(--theme-action-fg) !important;
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--theme-action-bg) 32%, transparent);
 }
 
-.auth-login-card .ui-btn-primary:hover {
-    background: var(--login-accent-hover) !important;
-    color: #ffffff !important;
+main.auth-login-page .auth-login-card .ui-btn-primary:hover {
+    background: var(--theme-action-hover-bg) !important;
+    color: var(--theme-action-hover-fg) !important;
 }
 
-@media (max-width: 639px) {
-    .auth-login-card {
-        padding-inline: 0;
-    }
+/* ---- Kontrol tema publik: pindah ke kanan atas khusus halaman login ---- */
 
-    .auth-login-logo {
-        width: 5rem;
-        height: 5rem;
-    }
-
-    .auth-login-logo-circle {
-        width: 7rem;
-        height: 7rem;
-    }
-
-    .auth-login-heading {
-        margin-top: .875rem;
-    }
-
-    .auth-login-card .ui-input,
-    .auth-login-card .ui-btn-primary {
-        min-height: var(--profile-control-height);
-    }
+body:has(main.auth-login-page) .public-theme-controls {
+    top: 1rem !important;
+    bottom: auto !important;
 }
 
-@media (min-width: 640px) {
-    main.auth-login-page > section.auth-login-surface {
-        padding: 1.225rem !important;
-    }
-}
-
-/* Label x-ui.field dan label "Ingat saya" dikunci gelap agar terbaca di kartu putih. */
-.auth-login-card label {
-    color: var(--login-fg-strong);
-}
-
-/* Kontrol input dikunci terang; fokus tetap memakai aksen tema aktif. */
-.auth-login-card .ui-input {
-    background-color: #ffffff;
-    border-color: var(--login-line);
-    color: var(--login-fg-strong);
-}
-
-/* The global dark-control safety layer has a more specific selector. Keep
-   login controls white in every appearance, including dark profiles. */
-html[data-ui-appearance='dark'] main.auth-login-page .auth-login-card .ui-input {
-    background-color: #ffffff !important;
-    border-color: var(--login-line) !important;
-    color: var(--login-fg-strong) !important;
-    color-scheme: light;
-}
-
-html[data-ui-appearance='dark'] main.auth-login-page :is(section.auth-login-surface, .auth-login-card, .auth-login-card form) {
-    background: color-mix(in srgb, var(--ui-surface-base) 95%, #ffffff 5%) !important;
-    background-color: color-mix(in srgb, var(--ui-surface-base) 95%, #ffffff 5%) !important;
-}
-
-html[data-ui-appearance='dark'] main.auth-login-page .auth-login-card :is(h1, h2, h3, h4, h5, h6, p, li, label) {
-    color: #e7eef6 !important;
-    -webkit-text-fill-color: #e7eef6 !important;
-}
-
-html[data-ui-appearance='dark'] main.auth-login-page .auth-login-card :is(h1, h2, h3, h4, h5, h6) {
-    color: #f1f5f9 !important;
-    -webkit-text-fill-color: #f1f5f9 !important;
-}
-
-.auth-login-card .ui-input::placeholder {
-    color: #94a3b8;
-    opacity: 1;
-}
-
-.auth-login-card input[type='checkbox'] {
-    border-color: #cbd5e1;
-    background-color: #ffffff;
+body:has(main.auth-login-page) :is(.public-theme-select, .public-theme-toggle) {
+    background: color-mix(in srgb, var(--ui-surface-base) 78%, transparent);
+    backdrop-filter: blur(12px) saturate(1.4);
 }
