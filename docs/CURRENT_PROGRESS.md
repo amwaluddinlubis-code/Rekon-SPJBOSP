@@ -1,5 +1,29 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+Fitur baru 2026-11-28: **RPD Pengajuan Pencairan** (permintaan pengguna dari
+contoh format Excel dinas SDN 318 Bangun Saroha TW III 2026) — dokumen
+tersimpan di hub Laporan Periode untuk menyusun pengajuan pencairan ke
+dinas dengan pola Rencana Belanja: operator memilih item dari RPD per
+triwulan (rencana RKAS per bulan di cermin ARKAS) yang **masih bersisa**
+(tersedia = rencana − realisasi BKU − klaim dokumen RPD lain pada tahun +
+sumber dana yang sama dan bulan beririsan), jumlah penarikan dapat
+disesuaikan tetapi tidak melebihi sisa, kategori dinas 1.1–1.8 dipetakan
+otomatis dari kode rekening (dapat dipindah per item), kolom oranye format
+dinas (nomor VA/rekening + nama rekening penerima) diisi per item dan
+diingat untuk pengajuan berikutnya, rekap Tunai/Non Tunai dihitung dari
+pilihan per item. Keluaran cetak Blade + ekspor xlsx meniru tata letak
+format dinas (total sebagai rumus Excel; kolom E/F rincian berisian oranye
+FFC000). Migrasi sekolah baru `2026_11_28_000002` (berjalan otomatis saat
+halaman dibuka dengan sekolah aktif). Detail di
+`docs/PERIODIC_REPORT_MODULE.md` bagian "RPD Pengajuan Pencairan".
+`RpdDisbursementTest` 9/90 lulus; regresi terdekat (RpdBosReportTest,
+KertasKerjaGroupPageTest, SpjPeriodicReportModuleUiTest,
+PeriodicReportFundSelectionTest) 29/235 lulus; QA render lokal dari dump
+HTML: halaman daftar/kerja/cetak tampil benar dan angka rekap cocok
+(kebutuhan 5.200.000; pengajuan 4.100.000 = Tunai 800.000 + Non Tunai
+3.300.000). Pemeriksaan di PC pengguna dengan data ARKAS asli tetap RVR.
+Di PC: `git pull` saja (tanpa composer/migrate manual).
+
 QA browser lanjutan 2026-11-28 (halaman Kelola Sub Kertas Kerja di PC pengguna,
 diperiksa lewat tab terbawa): tata letak, tombol Tambah satu ikon, kotak cari,
 tombol aksi sebaris, modal Tambah/Ubah, dan satu widget Induk dinyatakan lulus;

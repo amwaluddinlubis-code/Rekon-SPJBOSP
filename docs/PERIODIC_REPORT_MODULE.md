@@ -499,6 +499,67 @@ terpilih. Keduanya dikunci oleh `RpdBosReportTest`
 (`..._when_rows_carry_period_coordinates` dan
 `..._without_fund_source_renders_empty_quarter_grid`).
 
+## RPD Pengajuan Pencairan (format Dinas, 2026-11-28)
+
+Dokumen tersimpan untuk mengajukan pencairan dana BOSP ke dinas,
+meniru format Excel "FORMAT RINCIAN PENGGUNAAN DANA (RPD) DANA BOS"
+(contoh terisi SDN 318 Bangun Saroha TW III 2026). Berbeda dari
+RPD BOS di atas yang tercetak langsung dari cermin, dokumen ini
+**disusun operator dengan pola Rencana Belanja**: operator memilih
+item dari RPD per triwulan (rencana RKAS per bulan pada cermin
+ARKAS) dan boleh menyesuaikan jumlah penarikannya.
+
+Aturan kelayakan (dihitung `RpdDisbursementService`, semantik sama
+dengan `rpdData()`/`rpdRealization()` laporan RPD BOS):
+
+```text
+tersedia = rencana triwulan − realisasi BKU triwulan (BELANJA)
+           − jumlah yang sudah diajukan dokumen RPD lain
+             (tahun + sumber dana sama, bulan beririsan)
+```
+
+Item hanya dapat dipilih bila tersedia > 0; jumlah custom tidak
+boleh melebihi tersedia (divalidasi ulang saat tambah maupun saat
+simpan item). Menghapus dokumen membebaskan klaim itemnya.
+
+Struktur:
+
+- Tabel DB sekolah (migrasi `2026_11_28_000002`): `rpd_documents`
+  (kepala: label triwulan bebas, bulan awal 1/4/7/10, kebutuhan
+  RKAS per bulan yang DIBEKUKAN saat dibuat dan dapat disunting/
+  disegarkan, tempat + tanggal tanda tangan), `rpd_items`
+  (snapshot rencana/realisasi + jumlah custom + kategori +
+  Tunai/Non Tunai + kolom oranye penerima), `rpd_recipients`
+  (ingatan nama penerima → nomor rekening terakhir).
+- Kategori dinas 1.1–1.8 dipetakan dari kode rekening + nama:
+  konsumsi (kode persis 5.1.02.01.01.0052/0055 atau kata kunci,
+  diperiksa sebelum Persediaan), Perjalanan Dinas 5.1.02.04,
+  Pemeliharaan 5.1.02.03, KIB B 5.2.02, KIB E 5.2.*, Utilitas
+  (5.1.02.02 berkata kunci listrik/koran/telepon/internet/dll,
+  sebelum Jasa Kantor), Jasa Kantor (sisa 5.1.02.02 + 5.1.01),
+  sisanya Persediaan. Kategori dapat dipindah per item di halaman
+  kerja. Bawaan cara bayar: Konsumsi = Tunai, lainnya Non Tunai.
+- Keluaran: cetak Blade meniru tata letak format dinas (rekap
+  1.9–1.16 dan Tunai/Non Tunai dihitung dari pilihan per item,
+  bukan dikunci per kategori seperti Excel aslinya) dan ekspor
+  xlsx satu sheet dengan tata letak sama, total sebagai rumus
+  Excel, dan kolom E/F baris rincian berisian oranye `FFC000`
+  persis penanda input pada format dinas. Kolom tanda tangan
+  dikosongkan; yang tercetak hanya nama + NIP Kepala Sekolah dari
+  profil sekolah.
+- Rute di bawah `/laporan-periode/rpd-pencairan` (nama
+  `spj.periodic-reports.rpd.*`), tautan dari hub Laporan Periode.
+  Konteks dokumen selalu tahun anggaran + sumber dana aktif;
+  dokumen di luar konteks aktif menjawab 404. Mutasi mencatat
+  `OperationalAuditService`.
+- Bukti: `RpdDisbursementTest` 9 tes / 90 assertions (kandidat &
+  sisa, klaim lintas dokumen, snapshot kebutuhan, tolak jumlah
+  berlebih, ingatan penerima, cetak, ekspor Excel, isolasi
+  konteks) + QA render lokal halaman daftar/kerja/cetak dari dump
+  HTML (screenshot Chromium, angka rekap cocok). Pemeriksaan
+  visual di PC pengguna (browser nyata + data ARKAS asli) tetap
+  RVR.
+
 ## Format dengan presenter generik
 
 Beberapa report key belum mempunyai formulir resmi khusus dan memakai
