@@ -31,7 +31,6 @@
             str_contains($context, 'backup') => 'archive',
             str_contains($context, 'sekolah') => 'home',
             str_contains($context, 'tahun') => 'calendar',
-            str_contains($context, 'asisten') => 'info',
             default => 'document',
         };
     $canonicalIcons = [

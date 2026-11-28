@@ -72,9 +72,6 @@
                 <a class="app-nav {{ request()->routeIs('dashboard') ? 'app-nav-active' : '' }}"
                     href="{{ route('dashboard') }}" title="Dashboard"><x-ui.icon name="dashboard" /><span
                         x-show="!collapsed || open" x-transition.opacity class="nav-label">Dashboard</span></a>
-                <a class="app-nav {{ request()->routeIs('asisten.*') ? 'app-nav-active' : '' }}"
-                    href="{{ route('asisten.index') }}" title="Asisten"><x-ui.icon name="info" /><span
-                        x-show="!collapsed || open" x-transition.opacity class="nav-label">Asisten</span></a>
 
                 <div class="pt-3">
                     <button type="button" @click="toggleGroup('documents')"
@@ -433,7 +430,6 @@
             });
         })();
     </script>
-    <x-assistant-widget />
 </body>
 
 </html>

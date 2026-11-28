@@ -4,7 +4,6 @@ use App\Http\Controllers\ArkasMirrorAuditController;
 use App\Http\Controllers\ArkasMirrorController;
 use App\Http\Controllers\ArkasSourceController;
 use App\Http\Controllers\ArkasSyncController;
-use App\Http\Controllers\AsistenController;
 use App\Http\Controllers\AuditReportController;
 use App\Http\Controllers\DapodikIntegrationController;
 use App\Http\Controllers\DatabaseManagerController;
@@ -58,9 +57,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/pengaturan/impersonate/selesai', [ImpersonationController::class, 'stop'])->name('impersonation.stop');
     Route::get('/pilih-sekolah', [SchoolSelectionController::class, 'create'])->name('schools.select');
     Route::post('/pilih-sekolah', [SchoolSelectionController::class, 'store'])->name('schools.activate');
-    Route::get('/asisten', [AsistenController::class, 'index'])->name('asisten.index');
-    Route::post('/asisten/tanya', [AsistenController::class, 'ask'])->middleware('throttle:5,1')->name('asisten.ask');
-    Route::get('/asisten/status/{token}', [AsistenController::class, 'status'])->name('asisten.status');
     Route::middleware('active-school')->group(function () {
         Route::get('/pilih-tahun', [YearSelectionController::class, 'create'])->name('years.select');
         Route::post('/pilih-tahun', [YearSelectionController::class, 'store'])->name('years.activate');

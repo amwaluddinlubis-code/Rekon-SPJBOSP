@@ -7,8 +7,6 @@
 
     if (request()->routeIs('dashboard')) {
         $page = 'Beranda';
-    } elseif (request()->routeIs('asisten.*')) {
-        $page = 'Asisten Operator';
     } elseif (request()->routeIs('rkas-budget.*')) {
         $group = 'Keuangan';
         $page = 'Penganggaran RKAS';

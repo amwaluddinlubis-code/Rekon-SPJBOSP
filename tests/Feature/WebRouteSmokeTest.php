@@ -144,7 +144,6 @@ class WebRouteSmokeTest extends TestCase
             '/spj/penomoran/koreksi',
             "/spj/paket/{$this->packageId}/checklist",
             "/spj/paket/{$this->packageId}/pratinjau",
-            '/asisten',
         ]);
     }
 

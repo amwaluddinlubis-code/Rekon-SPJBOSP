@@ -76,7 +76,6 @@ class SidebarNavigationPlacementTest extends TestCase
         }
 
         foreach ([
-            'asisten.*',
             'rkas-planning.*',
             'references.*',
             'spj.quarter-recap',
