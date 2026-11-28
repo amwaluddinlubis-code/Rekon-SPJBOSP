@@ -342,13 +342,15 @@ class RpdDisbursementTest extends TestCase
 
         // Halaman ubah menstage ulang alokasi miliknya sendiri tanpa
         // terhalang klaimnya sendiri. Jumlah item dapat diubah dan
-        // ada bagian Tambah Item Lagi berisi item di luar rencana.
+        // ada tombol + Tambah Item di atas tabel beserta modal
+        // pemilihnya berisi item di luar rencana.
         $this->get('/laporan-periode/rpd-pencairan/'.$document->id.'/rencana/'.$plan->id.'/ubah')
             ->assertOk()
             ->assertSee('Ubah Rencana Belanja')
             ->assertSee('ATK Sebagian')
             ->assertSee('500.000')
-            ->assertSee('Tambah Item Lagi')
+            ->assertSee('id="tombol-tambah-item"', false)
+            ->assertSee('id="modal-tambah-item"', false)
             ->assertSee('name="volume[R-ATK]"', false)
             ->assertSee('Pengadaan Buku Teks Utama')
             ->assertSee('id="cari-item-tambah"', false);
