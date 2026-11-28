@@ -251,7 +251,7 @@ html[data-ui-appearance='dark'] .spj-semantic-workspace :is(.text-rose-700,.text
    a full extra line on normal desktop workflow. */
 @media (min-width: 768px) {
     .spj-semantic-workspace section:has(form[action*="/template/"]) > section > header p {
-        display: none !important;
+        display: none;
     }
 }
 

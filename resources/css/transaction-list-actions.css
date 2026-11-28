@@ -109,7 +109,7 @@ main:has(a[href*="/data-sinkron/bku"]) .transaction-action-button {
 
 /* Make the action column tighter without shrinking the action buttons themselves. */
 main:has(a[href*="/data-sinkron/bku"]) table[data-pagination="server"] {
-    table-layout: fixed !important;
+    table-layout: fixed;
     width: 100% !important;
     min-width: 0 !important;
 }
@@ -138,7 +138,7 @@ main:has(a[href*="/data-sinkron/bku"]) table[data-pagination="server"] > tbody >
 main:has(a[href*="/data-sinkron/bku"]) table[data-pagination="server"] > thead > tr > th:nth-child(3),
 main:has(a[href*="/data-sinkron/bku"]) table[data-pagination="server"] > tbody > tr > td:nth-child(3) {
     white-space: normal !important;
-    overflow-wrap: anywhere !important;
+    overflow-wrap: anywhere;
 }
 
 /* Status badge on the transaction list renders at text-xs (12px, the
@@ -212,7 +212,7 @@ main:has(a[href*="/data-sinkron/bku"]) .transaction-action-button:disabled {
 /* Match the SPJ footer pattern: page information at the start, one compact
    pagination group at the end. Existing Livewire actions remain unchanged. */
 main:has(a[href*="/data-sinkron/bku"]) section:has(table[data-pagination="server"]) > div:last-child > nav {
-    display: inline-flex !important;
+    display: inline-flex;
     align-items: stretch !important;
     gap: 0 !important;
     overflow: hidden;

@@ -12,7 +12,7 @@ main[data-page="database"] {
 /* Treat the legacy wrapper as a layout-only container. The hero and the
    operational summary become independent generalized primitives. */
 main[data-page="database"]>div>section:first-of-type {
-    display: grid !important;
+    display: grid;
     gap: var(--profile-section-gap, 1.5rem) !important;
     overflow: visible !important;
     border: 0 !important;

@@ -4,7 +4,7 @@ main.context-selector-page {
 }
 
 main.context-selector-page header > p:first-child {
-    display: block !important;
+    display: block;
     width: fit-content;
     margin: 0 !important;
     padding: 0 !important;

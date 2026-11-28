@@ -130,29 +130,29 @@ main :is(
 }
 
 main :is(.ring-indigo-500,.ring-violet-500,.ring-blue-500,.ring-sky-500,.ring-cyan-500) {
-    --tw-ring-color: color-mix(in srgb, var(--theme-accent) 28%, transparent) !important;
+    --tw-ring-color: color-mix(in srgb, var(--theme-accent) 28%, transparent);
 }
 
 main :is(
     .from-indigo-950,.from-indigo-900,.from-violet-950,.from-violet-900,
     .from-blue-950,.from-blue-900,.from-sky-950,.from-sky-900,.from-cyan-950,.from-cyan-900
 ) {
-    --tw-gradient-from: var(--theme-sidebar-deep) var(--tw-gradient-from-position) !important;
-    --tw-gradient-to: color-mix(in srgb, var(--theme-sidebar-deep) 0%, transparent) var(--tw-gradient-to-position) !important;
+    --tw-gradient-from: var(--theme-sidebar-deep) var(--tw-gradient-from-position);
+    --tw-gradient-to: color-mix(in srgb, var(--theme-sidebar-deep) 0%, transparent) var(--tw-gradient-to-position);
 }
 
 main :is(
     .via-indigo-950,.via-indigo-900,.via-violet-950,.via-violet-900,
     .via-blue-950,.via-blue-900,.via-sky-950,.via-sky-900,.via-cyan-950,.via-cyan-900
 ) {
-    --tw-gradient-via: var(--theme-sidebar) var(--tw-gradient-via-position) !important;
+    --tw-gradient-via: var(--theme-sidebar) var(--tw-gradient-via-position);
 }
 
 main :is(
     .to-indigo-900,.to-indigo-800,.to-violet-900,.to-violet-800,
     .to-blue-900,.to-blue-800,.to-sky-900,.to-sky-800,.to-cyan-900,.to-cyan-800
 ) {
-    --tw-gradient-to: var(--theme-accent) var(--tw-gradient-to-position) !important;
+    --tw-gradient-to: var(--theme-accent) var(--tw-gradient-to-position);
 }
 
 /* Neutral hard-coded utilities become token-native surfaces/text. */
