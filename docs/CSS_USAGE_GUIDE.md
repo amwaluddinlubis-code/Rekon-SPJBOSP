@@ -1,6 +1,6 @@
 # Kamus Penggunaan CSS Aplikasi SPJ
 
-Terakhir diverifikasi: **2026-10-05**
+Terakhir diverifikasi: **2026-11-28** (perapian CSS Tahap 6 — seluruh klaim faktual dicocokkan ulang ke berkas sumber)
 
 Dokumen ini adalah contract praktis CSS branch aktif `main` di repository mirror `raw-rkas`. Gunakan bersama `GUI_STANDARDIZATION.md`.
 
@@ -178,12 +178,20 @@ var(--profile-section-gap)
 > dihapus. Nama lama `--ui-control-height`, `--ui-control-radius`,
 > `--ui-radius`, `--ui-shadow`, `--ui-shadow-hover`, dan
 > `--profile-sidebar-item-radius` kini **alias** ke token kanonik di atas;
-> jangan beri nilai literal baru pada nama-nama itu. Seluruh token
-> `--profile-*` (termasuk `--profile-surface-*`, `--profile-header-padding-*`,
-> `--profile-content-padding`, `--profile-sidebar-*`,
-> `--profile-table-head-*`, `--profile-table-hover-mix`,
-> `--profile-toolbar-*`) didefinisikan hanya di `theme-profiles.css`;
-> `theme-profile-components.css` hanya mengonsumsi.
+> jangan beri nilai literal baru pada nama-nama itu. Definisi kanonik
+> seluruh token `--profile-*` (termasuk `--profile-surface-*`,
+> `--profile-header-padding-*`, `--profile-content-padding`,
+> `--profile-sidebar-*`, `--profile-table-head-*`,
+> `--profile-table-hover-mix`, `--profile-toolbar-*`) hanya ada di
+> `theme-profiles.css`; `theme-profile-components.css` hanya mengonsumsi.
+> Dua pengecualian ter-scope yang disengaja (terverifikasi 2026-11-28):
+> geometri workspace di `spj-workspace-standardization.css`
+> (`main[data-page="spj"] .spj-semantic-workspace`:
+> `--profile-card-radius: .75rem`, `--profile-content-padding: 1.25rem`,
+> `--profile-header-padding-x/y: 1.25rem` — bukan token density) dan
+> override kontras di `theme-accessibility.css`
+> (`@media (prefers-contrast: more)`: `--profile-card-shadow: none`).
+> Definisi `--profile-*` baru di luar ketiga tempat itu tidak diperbolehkan.
 >
 > **Pengecualian panel + item option dropdown (koreksi pengguna 2026-11-28).**
 > Select dan trigger dropdown-nya **tetap pil 999px**, tetapi **panel daftar**
@@ -494,7 +502,7 @@ Get-Content resources/css/app.css
 | File | Tanggung jawab |
 |---|---|
 | `theme-system.css` | Urutan canonical cascade |
-| `theme-profiles.css` | Density/radius/shadow profile — **pemilik sah** seluruh token `--profile-*` (`--profile-section-gap`, `--profile-control-height`, `--profile-table-row-y`, `--profile-form-*`, `--profile-surface-*`, `--profile-header-padding-*`, `--profile-content-padding`, `--profile-sidebar-*`, `--profile-table-head-*`, `--profile-table-hover-mix`, `--profile-toolbar-*`) |
+| `theme-profiles.css` | Density/radius/shadow profile — **pemilik sah** definisi kanonik seluruh token `--profile-*` (`--profile-section-gap`, `--profile-control-height`, `--profile-table-row-y`, `--profile-form-*`, `--profile-surface-*`, `--profile-header-padding-*`, `--profile-content-padding`, `--profile-sidebar-*`, `--profile-table-head-*`, `--profile-table-hover-mix`, `--profile-toolbar-*`); dua pengecualian ter-scope: geometri workspace di `spj-workspace-standardization.css` dan override kontras di `theme-accessibility.css` (lihat §3) |
 | `theme-profile-components.css` | Mapping profile → components (hanya mengonsumsi token `--profile-*`; tidak mendefinisikan token sejak 2026-11-28) |
 | `theme-soft-surfaces.css` | Permukaan soft |
 | `theme-accessibility.css` | Focus/contrast/accessibility |
@@ -519,7 +527,7 @@ Get-Content resources/css/app.css
 | `transaction-detail-normalization.css` | **Dikosongkan 2026-11-28** (penghapusan CSS mati): seluruh aturannya ter-scope `main.transaction-detail-page` yang tidak pernah cocok dengan markup mana pun; `@import`-nya sudah dicabut dari `theme-system.css`, berkas menunggu `git rm` dari PC pengguna |
 | `audit-report-standardization.css` | Laporan audit |
 | `dashboard-standardization.css` | Dashboard |
-| `spj-workspace-standardization.css` | SPJ workspace base |
+| `spj-workspace-standardization.css` | SPJ workspace base — termasuk override geometri ter-scope `.spj-semantic-workspace` (radius kartu `.75rem`, padding konten/header `1.25rem`; token density tetap milik `theme-profiles.css`) |
 | `rkas-hierarchy-tree.css` | Tree hierarki RKAS: sticky header, affordance level, penanda kelebihan belanja |
 | `settings-database-standardization.css` | Pengaturan + Database Manager |
 | `database-header-generalization.css` | Header Database Manager |

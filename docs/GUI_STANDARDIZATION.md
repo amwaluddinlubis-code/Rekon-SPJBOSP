@@ -1,6 +1,6 @@
 # SPJ BOSP Web — Panduan Standardisasi GUI
 
-Terakhir diverifikasi: **2026-10-05** (source review; browser runtime remains RVR)
+Terakhir diverifikasi: **2026-11-28** (perapian CSS Tahap 6, source review; browser runtime remains RVR)
 
 Dokumen ini adalah acuan visual dan UX untuk branch aktif `main` di repository mirror `raw-rkas`.
 
@@ -418,12 +418,14 @@ section gap            : mengikuti density tema aktif
                         (--profile-section-gap)
 table row vertical     : mengikuti density tema aktif
                         (--profile-table-row-y; default .875rem)
-touch floor <=1023px   : dicabut 2026-11-28; [data-package-tab] kini
-                        mengikuti token 35px seperti kontrol lain
+touch floor <=1023px   : dicabut 2026-11-28 (min-height kini
+                        var(--profile-control-height)); tinggi
+                        [data-package-tab] tetap 3.25rem
+                        (keputusan desain, bukan 35px)
 page title             : 24px
 field label            : 13px
 helper minimum         : 12px
-package tab text       : 14px
+package tab text       : .95rem (±15px pada root 16px)
 ```
 
 > **Koreksi terhadap versi dokumen sebelumnya (2026-10-05).** Versi lama
