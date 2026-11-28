@@ -180,7 +180,7 @@
                             <tbody class="divide-y divide-[var(--ui-line)]">
                                 @foreach($candidates as $candidate)
                                     @php $habis = $candidate['available'] <= 0; @endphp
-                                    <tr class="{{ $habis ? 'opacity-50' : '' }}" data-harga="{{ (int) $candidate['unit_price'] }}" data-sisa="{{ (int) max(0, $candidate['available']) }}">
+                                    <tr class="{{ $habis ? 'opacity-50' : '' }}" data-harga="{{ (int) $candidate['unit_price'] }}" data-sisa="{{ (int) max(0, $candidate['available']) }}" data-sisa-item="{{ $candidate['available_qty'] !== null ? rtrim(rtrim(number_format(max(0, $candidate['available_qty']), 2, '.', ''), '0'), '.') : '' }}">
                                         <td class="px-4 py-3">
                                             <label class="flex items-start gap-2">
                                                 @unless($habis)
@@ -200,6 +200,7 @@
                                                 @if($candidate['unit_price'] > 0)
                                                     <input type="number" name="volume[{{ $candidate['source_rapbs_id'] }}]" value="0" min="0" step="any" class="isian-volume-item w-24 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-2 py-1.5 text-right">
                                                     <span class="block text-xs text-[var(--ui-fg-muted)]">{{ $candidate['unit'] }}</span>
+                                                    <span class="peringatan-sisa-item block text-xs font-semibold text-red-600 hidden"></span>
                                                 @else
                                                     <span class="text-xs text-[var(--ui-fg-muted)]">Isi total di kanan</span>
                                                 @endif
@@ -251,6 +252,15 @@
             if (harga > 0 && volumeInput) {
                 total = Number(volumeInput.value || 0) * harga;
                 if (totalEl) { totalEl.textContent = Math.round(total).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+                var peringatan = row.querySelector('.peringatan-sisa-item');
+                if (peringatan) {
+                    var sisaItem = row.dataset.sisaItem === '' || row.dataset.sisaItem === undefined ? null : Number(row.dataset.sisaItem);
+                    var melebihiItem = sisaItem !== null && Number(volumeInput.value || 0) > sisaItem + 0.000001;
+                    peringatan.classList.toggle('hidden', !melebihiItem);
+                    if (melebihiItem) {
+                        peringatan.textContent = 'Melebihi sisa item (' + sisaItem.toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ')';
+                    }
+                }
             } else if (jumlahInput) {
                 total = Number(jumlahInput.value || 0);
             }

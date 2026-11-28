@@ -232,6 +232,14 @@ class RpdDisbursementTest extends TestCase
         $this->assertNull($byId['R-LISTRIK']['available_qty']);
         // R-HABIS juga tanpa harga satuan di RKAS -> sisa jumlah null.
         $this->assertNull($byId['R-HABIS']['available_qty']);
+
+        // Urutan pemilih: yang masih bersisa dulu (urut kode),
+        // yang sisanya sudah 0 paling belakang.
+        $ordered = app(RpdDisbursementService::class)->candidates(1, 1, [1, 2, 3]);
+        $this->assertSame(
+            ['R-ATK', 'R-KONSUMSI', 'R-LISTRIK', 'R-BUKU', 'R-HABIS'],
+            array_column($ordered, 'source_rapbs_id'),
+        );
     }
 
     public function test_create_document_snapshots_month_needs(): void
@@ -289,6 +297,10 @@ class RpdDisbursementTest extends TestCase
             'pilih' => ['R-ATK'], 'volume' => ['R-ATK' => 101],
             'description' => 'Paksa', 'payment_type' => 'non_tunai',
         ])->assertSessionHas('galat');
+
+        // Penolakan 101 paket menyebut batas SISA ITEM (tersisa 100),
+        // bukan hanya sisa rupiah.
+        $this->assertStringContainsString('sisa item', (string) session('galat'));
 
         // Item habis tidak dapat direncanakan.
         $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/rencana', [

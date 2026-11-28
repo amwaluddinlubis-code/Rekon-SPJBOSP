@@ -140,6 +140,15 @@ class RpdDisbursementService
 
                 continue;
             }
+            // Validasi utama dalam JUMLAH item: jlh rencana tidak
+            // boleh melebihi sisa item (bukan hanya sisa rupiah).
+            if ((float) $candidate['unit_price'] > 0 && $candidate['available_qty'] !== null
+                && $volume > (float) $candidate['available_qty'] + 0.000001) {
+                $sisaItem = rtrim(rtrim(number_format(max(0, (float) $candidate['available_qty']), 2, ',', '.'), '0'), ',');
+                $errors[] = "Jlh rencana item \"{$candidate['description']}\" melebihi sisa item (tersisa {$sisaItem} {$candidate['unit']}).";
+
+                continue;
+            }
             if ($amount > (float) $candidate['available'] + 0.005) {
                 $errors[] = "Total item \"{$candidate['description']}\" (Rp ".number_format($amount, 0, ',', '.').') melebihi sisa tersedia (Rp '.number_format((float) $candidate['available'], 0, ',', '.').').';
 
@@ -352,7 +361,13 @@ class RpdDisbursementService
             ];
         }
 
-        usort($candidates, fn (array $a, array $b): int => [$a['account_code'], $a['description']] <=> [$b['account_code'], $b['description']]);
+        // Item yang sisanya sudah 0 (habis) selalu paling belakang;
+        // selebihnya urut kode rekening lalu uraian.
+        usort($candidates, fn (array $a, array $b): int => [
+            $a['available'] <= 0 ? 1 : 0, $a['account_code'], $a['description'],
+        ] <=> [
+            $b['available'] <= 0 ? 1 : 0, $b['account_code'], $b['description'],
+        ]);
 
         return $candidates;
     }
