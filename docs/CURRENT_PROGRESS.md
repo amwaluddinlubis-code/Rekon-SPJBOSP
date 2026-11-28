@@ -1,5 +1,9 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+Koreksi radius item option dropdown (2026-11-28, belum commit): atas pengamatan pengguna di pemilih tema halaman Pilih Sekolah (daftar option terlihat terlalu membulat dan nama tema terlipat dua baris), select dan trigger-nya **tetap pil 999px** — yang diubah hanya item option pada daftar dropdown yang terbuka: `.ui-searchable-select-option` (searchable-select + dropdown custom enhancer `daisy-select-dropdown.js`, termasuk pemilih tema publik `#public-theme-select` dan terautentikasi `#theme-select`), `.context-dropdown-option` (pemilih tahun halaman konteks), dan override Apple `.ui-action-menu-item` kini memakai radius sedang `var(--ui-radius-sm, .75rem)` dan satu baris (`white-space: nowrap` + elipsis); menu portal enhancer ber-`min-width` selebar option terpanjang (dibatasi viewport) agar nama tema terpanjang tampil utuh. Radius select/input/tombol dan warna tema tidak diubah; tiga lapisan yang dilindungi tidak disentuh. Status RVR: menunggu uji browser pengguna.
+
+Perapian CSS lanjutan (2026-11-28, belum commit): radius kontrol diseragamkan pil 999px untuk semua tema (keputusan Wilda) — `--profile-control-radius: 999px` di `theme-profiles.css`, varian `data-ui-radius` dinetralkan, override radius kontrol di workspace SPJ dihapus, literal radius kontrol (tombol/input/select/tab/lencana/nav/breadcrumb/pagination) diarahkan ke token; radius kartu/header tetap 1rem, warna tema tidak diubah. JS `theme-profiles.js` tidak diubah (atribut `data-ui-radius` tetap dipasang, tidak lagi berpengaruh). Status RVR: menunggu uji browser pengguna.
+
 Perapian CSS Tahap 0–2 (2026-11-28, belum commit): token hover
 `--theme-action-hover-bg/fg` kini punya definisi global di
 `theme-accessibility.css` (profil ARKAS/Apple tetap menimpa; consumer fallback
@@ -15,21 +19,6 @@ tidak diubah. Evidence lokal: `npm run build` sukses (CSS 480,41 kB dari
 480,91 kB), `npm run theme:qa` + `density:qa` lulus, diff token CSS keluaran
 hanya perubahan yang disengaja. Verifikasi visual browser di PC pengguna
 **RVR** (belum dijalankan); PHPUnit tidak relevan (tanpa perubahan PHP).
-
-Penghapusan fitur 2026-11-28: **Asisten Operator DIHAPUS** atas permintaan
-pengguna — halaman `/asisten` (tanya-jawab Ollama), widget asisten global
-di layout, menu sidebar "Asisten", dan entri breadcrumb-nya dicabut;
-`OperatorAssistantTest` kini menjadi penjaga agar rutenya tetap 404, dan
-`SidebarRoleVisibilityTest` memakai hub Laporan Periode sebagai halaman
-contoh sidebar (dengan konteks sekolah terikat peran). Berkas yatim yang
-tidak dapat dihapus konektor GitHub dan menunggu `git rm` dari PC:
-`app/Http/Controllers/AsistenController.php`,
-`app/Jobs/AnswerOperatorQuestion.php`, `app/Services/OllamaClient.php`,
-`app/Services/OperatorAssistantGuide.php`, `config/ollama.php`,
-`resources/views/asisten/index.blade.php`,
-`resources/views/components/assistant-widget.blade.php`. Sesudah
-`git rm` + push dari PC tidak ada langkah lain (tidak ada migrasi/config
-yang berubah di sisi aplikasi).
 
 Fitur baru 2026-11-28: **RPD Pengajuan Pencairan** (permintaan pengguna dari
 contoh format Excel dinas SDN 318 Bangun Saroha TW III 2026) — dokumen

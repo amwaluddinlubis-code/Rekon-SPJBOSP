@@ -401,7 +401,9 @@ html[data-theme='apple_dark'] .ui-action-menu-panel {
 
 html[data-theme='apple_light'] .ui-action-menu-item,
 html[data-theme='apple_dark'] .ui-action-menu-item {
-    border-radius: var(--profile-control-radius) !important;
+    /* Item daftar dropdown memakai radius sedang, bukan pil (2026-11-28);
+       selaras nilai dasar .ui-action-menu-item di ui-generalization.css. */
+    border-radius: var(--ui-radius-sm, .75rem) !important;
     margin: 1px 4px !important;
 }
 

@@ -287,6 +287,10 @@ select:not([multiple]) {
     overflow-y: auto;
 }
 
+/* Item option pada daftar dropdown yang terbuka memakai radius sedang
+   (--ui-radius-sm) dan satu baris — bukan pil. Select dan trigger-nya tetap
+   pil 999px (--profile-control-radius); yang dikecualikan hanya item
+   pilihannya (koreksi pengguna 2026-11-28 atas pemilih tema). */
 .ui-searchable-select-option {
     display: flex;
     width: 100%;
@@ -294,11 +298,19 @@ select:not([multiple]) {
     align-items: center;
     justify-content: space-between;
     gap: .75rem;
-    border-radius: var(--profile-control-radius);
+    border-radius: var(--ui-radius-sm, .75rem);
     color: var(--ui-fg);
     padding: .45rem .65rem;
     font-size: var(--ui-font-caption);
     text-align: left;
+    white-space: nowrap;
+}
+
+.ui-searchable-select-option > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .ui-searchable-select-option:hover,
@@ -337,7 +349,11 @@ select:not([multiple]) {
     position: fixed !important;
     z-index: 1000 !important;
     right: auto !important;
-    min-width: 0 !important;
+    /* Lebar daftar minimal selebar option terpanjang agar label (mis. nama
+       tema "Fuchsia Expressive") tampil satu baris; dibatasi lebar viewport
+       dan label dipotong elipsis bila viewport lebih sempit. Lebar inline
+       dari JS (= lebar trigger) tetap menjadi lebar dasar. */
+    min-width: min(max-content, calc(100vw - 2rem)) !important;
     max-width: calc(100vw - 2rem);
 }
 

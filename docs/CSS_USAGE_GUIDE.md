@@ -153,6 +153,17 @@ var(--profile-section-gap)
 > `--profile-table-head-*`, `--profile-table-hover-mix`,
 > `--profile-toolbar-*`) didefinisikan hanya di `theme-profiles.css`;
 > `theme-profile-components.css` hanya mengonsumsi.
+>
+> **Pengecualian item option dropdown (koreksi pengguna 2026-11-28).**
+> Select dan trigger dropdown-nya **tetap pil 999px**, tetapi item option
+> pada daftar dropdown yang terbuka **bukan pil**: `.ui-searchable-select-option`
+> (dipakai komponen searchable-select dan dropdown custom hasil enhancer
+> `daisy-select-dropdown.js`, termasuk pemilih tema), `.context-dropdown-option`,
+> dan item menu aksi memakai radius sedang `var(--ui-radius-sm, .75rem)` dan
+> tampil satu baris (`white-space: nowrap`, elipsis bila viewport sempit).
+> Menu portal enhancer (`ui-daisy-select-menu-portal`) ber-`min-width`
+> selebar option terpanjang (dibatasi `calc(100vw - 2rem)`) agar nama tema
+> terpanjang tampil utuh satu baris.
 
 ---
 
