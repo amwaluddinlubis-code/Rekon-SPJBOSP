@@ -50,6 +50,10 @@ class ArkasFixedMirrorTest extends TestCase
         $nav = file_get_contents(base_path('resources/views/components/layouts/tailwind-app.blade.php'));
         $this->assertStringContainsString("route('arkas.mirror')", $nav);
         $this->assertStringNotContainsString("route('arkas.importer')", $nav);
+        // Form "Sinkron Semua ARKAS" wajib action URL yang utuh; kutip
+        // penutup yang hilang pernah membuat action menjadi
+        // "/sinkronisasi/arkas class=..." dan sinkron utama selalu 404.
+        $this->assertStringContainsString('action="{{ route(\'arkas.sync\') }}"', $nav);
     }
 
     public function test_mirror_status_endpoint_exposes_refs_and_school_progress(): void

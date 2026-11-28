@@ -141,7 +141,7 @@ class ArkasFixedMirrorService
                 'arkas_fixed_mirror',
                 (string) $source->school_id,
                 'ARKAS_MIRROR_SYNC',
-                'Mirror sekolah ARKAS selesai: '.$summary['read'].' dibaca, '.$summary['written'].' ditulis ('.$summary['new'].' baru, '.$summary['changed'].' berubah).'
+                'Mirror sekolah ARKAS selesai: '.$summary['read'].' dibaca, '.$summary['written'].' ditulis ('.$summary['new'].' baru, '.$summary['changed'].' berubah).'.($summary['pruned'] > 0 ? ' '.$summary['pruned'].' baris basi dihapus.' : '')
             );
 
             return $summary;
@@ -153,7 +153,7 @@ class ArkasFixedMirrorService
     /** @return array{read: int, written: int, new: int, changed: int, unchanged: int, tables: array<string, array{read: int, written: int, new: int, changed: int, unchanged: int}>} */
     private function emptySummary(): array
     {
-        return ['read' => 0, 'written' => 0, 'new' => 0, 'changed' => 0, 'unchanged' => 0, 'tables' => []];
+        return ['read' => 0, 'written' => 0, 'new' => 0, 'changed' => 0, 'unchanged' => 0, 'pruned' => 0, 'tables' => []];
     }
 
     /**
@@ -168,6 +168,7 @@ class ArkasFixedMirrorService
         $summary['new'] += $stats['new'];
         $summary['changed'] += $stats['changed'];
         $summary['unchanged'] += $stats['unchanged'];
+        $summary['pruned'] += $stats['pruned'] ?? 0;
         $summary['tables'][$entry['source']] = $stats;
     }
 
@@ -180,6 +181,7 @@ class ArkasFixedMirrorService
             'new' => $a['new'] + $b['new'],
             'changed' => $a['changed'] + $b['changed'],
             'unchanged' => $a['unchanged'] + $b['unchanged'],
+            'pruned' => ($a['pruned'] ?? 0) + ($b['pruned'] ?? 0),
             'tables' => $a['tables'] + $b['tables'],
         ];
     }
@@ -256,7 +258,10 @@ class ArkasFixedMirrorService
         $output = $this->bridge->execute($source, 'rows', null, $entry['source'], null, 100000);
         $records = ArkasPipePayload::decode($output, 'rows:'.$entry['source']);
 
-        return $this->upsertRecords($entry, $records);
+        // Lajur sekolah adalah cermin persis database ARKAS sekolah itu:
+        // baris yang tidak ada lagi di sumber (mis. sisa sinkron dari path
+        // sekolah lain) harus ikut terhapus, bukan menumpuk selamanya.
+        return $this->upsertRecords($entry, $records, ($entry['connection'] ?? null) === 'school');
     }
 
     /**
@@ -269,21 +274,37 @@ class ArkasFixedMirrorService
      */
     private function syncKasUmumEnriched(ArkasSource $source, array $entry): array
     {
-        $stats = ['read' => 0, 'written' => 0, 'new' => 0, 'changed' => 0, 'unchanged' => 0];
+        $stats = ['read' => 0, 'written' => 0, 'new' => 0, 'changed' => 0, 'unchanged' => 0, 'pruned' => 0];
+        $fetchedKeys = [];
+        $failedYears = 0;
 
         foreach ($this->sourceYears($source) as $year) {
             try {
                 $output = $this->bridge->execute($source, 'bku', $year, null, null, 100000);
             } catch (\Throwable) {
+                $failedYears++;
+
                 continue;
             }
 
             $records = ArkasPipePayload::decode($output, 'bku:'.$year);
+            foreach ($records as $record) {
+                $key = $this->sourceKey($record, $entry['keys']);
+                if ($key !== '') {
+                    $fetchedKeys[$key] = true;
+                }
+            }
             $partial = $this->upsertRecords($entry, $records);
 
             foreach (['read', 'written', 'new', 'changed', 'unchanged'] as $key) {
                 $stats[$key] += $partial[$key];
             }
+        }
+
+        // Prune hanya bila SEMUA tahun berhasil dibaca; tahun yang gagal
+        // dapat membuat kunci tahun itu tampak basi padahal sumbernya utuh.
+        if ($failedYears === 0 && $fetchedKeys !== []) {
+            $stats['pruned'] = $this->pruneStaleRows($entry, array_keys($fetchedKeys));
         }
 
         Log::info('ARKAS fixed mirror table synced.', [
@@ -328,21 +349,23 @@ class ArkasFixedMirrorService
      * @param  array<int, array<string, mixed>>  $records
      * @return array{read: int, written: int, new: int, changed: int, unchanged: int}
      */
-    private function upsertRecords(array $entry, array $records): array
+    private function upsertRecords(array $entry, array $records, bool $pruneStale = false): array
     {
         $connection = $entry['connection'] === 'central' ? null : 'school';
         $db = DB::connection($connection);
 
-        $stats = ['read' => count($records), 'written' => 0, 'new' => 0, 'changed' => 0, 'unchanged' => 0];
+        $stats = ['read' => count($records), 'written' => 0, 'new' => 0, 'changed' => 0, 'unchanged' => 0, 'pruned' => 0];
         $now = now();
+        $fetchedKeys = [];
 
-        $db->transaction(function () use ($db, $entry, $records, $now, &$stats): void {
+        $db->transaction(function () use ($db, $entry, $records, $now, $pruneStale, &$stats, &$fetchedKeys): void {
             foreach ($records as $record) {
                 $key = $this->sourceKey($record, $entry['keys']);
 
                 if ($key === '') {
                     continue;
                 }
+                $fetchedKeys[$key] = true;
 
                 $payload = json_encode($record, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
                 $hash = hash('sha256', (string) $payload);
@@ -378,9 +401,13 @@ class ArkasFixedMirrorService
 
                 $stats['unchanged']++;
             }
+
+            if ($pruneStale && $fetchedKeys !== []) {
+                $stats['pruned'] = $this->pruneStaleRows($entry, array_keys($fetchedKeys), $db);
+            }
         });
 
-        if ($stats['written'] > 0) {
+        if ($stats['written'] > 0 || $stats['pruned'] > 0) {
             $this->forgetMirrorCache($entry['mirror']);
         }
 
@@ -394,6 +421,46 @@ class ArkasFixedMirrorService
         }
 
         return $stats;
+    }
+
+    /**
+     * Hapus baris mirror yang kuncinya tidak ada pada hasil baca sumber
+     * terbaru. Inilah yang membersihkan sisa sinkron dari path sekolah
+     * lain: mirror lajur sekolah harus cermin persis sumbernya saat ini.
+     * Daftar kunci kosong tidak pernah memicu penghapusan.
+     *
+     * @param  array<int, string>  $keepKeys
+     */
+    private function pruneStaleRows(array $entry, array $keepKeys, $db = null): int
+    {
+        if ($keepKeys === []) {
+            return 0;
+        }
+
+        $db ??= DB::connection($entry['connection'] === 'central' ? null : 'school');
+        $keep = array_fill_keys($keepKeys, true);
+        $existing = $db->table($entry['mirror'])->pluck('source_key')->all();
+        $stale = [];
+        foreach ($existing as $key) {
+            if (! isset($keep[(string) $key])) {
+                $stale[] = (string) $key;
+            }
+        }
+
+        foreach (array_chunk($stale, 500) as $chunk) {
+            $db->table($entry['mirror'])->whereIn('source_key', $chunk)->delete();
+        }
+
+        if ($stale !== []) {
+            $this->forgetMirrorCache($entry['mirror']);
+            Log::info('ARKAS fixed mirror stale rows pruned.', [
+                'source' => $entry['source'],
+                'mirror' => $entry['mirror'],
+                'pruned' => count($stale),
+            ]);
+        }
+
+        return count($stale);
     }
 
     /** @param  array<int, string>  $keyColumns */

@@ -41,7 +41,7 @@ class SynchronizeArkasMirror implements ShouldQueue
                 'status' => 'COMPLETED',
                 'progress' => 100,
                 'result' => $summary,
-                'message' => $label.' selesai: '.$summary['read'].' dibaca, '.$summary['written'].' ditulis.',
+                'message' => $label.' selesai: '.$summary['read'].' dibaca, '.$summary['written'].' ditulis.'.(($summary['pruned'] ?? 0) > 0 ? ' '.(int) $summary['pruned'].' baris basi dihapus.' : ''),
                 'finished_at' => now(),
             ]);
         } catch (\Throwable $exception) {

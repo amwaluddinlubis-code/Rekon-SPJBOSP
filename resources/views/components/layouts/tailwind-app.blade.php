@@ -193,7 +193,7 @@
                                     class="nav-label">Sinkronisasi ARKAS</span></a>
                         @endif
                         @if (auth()->user()->isOperatorOrAdministrator())
-                            <form method="post" action="{{ route('arkas.sync') }} class="mt-2 border-t border-[var(--app-sidebar-line)] pt-2"
+                            <form method="post" action="{{ route('arkas.sync') }}" class="mt-2 border-t border-[var(--app-sidebar-line)] pt-2"
                                 data-confirm="Sinkronisasi akan memperbarui data RKAS dan BKU dari ARKAS. Paket SPJ manual dipertahankan, tetapi data transaksi sumber akan disegarkan. Lanjutkan?">
                                 @csrf<input type="hidden" name="confirm_sync" value="1"><button
                                     class="app-nav w-full text-left"><x-ui.icon name="sync" /><span
