@@ -22,7 +22,7 @@
                 <form method="POST" action="{{ route('logout') }}" class="context-logout absolute right-4 top-4 z-10">
                     @csrf
                     <x-ui.button type="submit" variant="secondary" icon="logout" aria-label="Keluar"
-                        title="Keluar" class="!min-h-9 !w-9 !justify-center !p-0" />
+                        title="Keluar" class="!min-h-[var(--profile-control-height)] !w-[var(--profile-control-height)] !justify-center !p-0" />
                 </form>
             @endif
             @if ($errors->any())

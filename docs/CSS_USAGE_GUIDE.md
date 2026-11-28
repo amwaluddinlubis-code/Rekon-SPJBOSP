@@ -144,7 +144,13 @@ var(--profile-section-gap)
 > pengukuran browser: kontrol Rekon 40–45px terasa lebih tinggi dari
 > PBJ-REVIT ±33–38px; density tidak lagi mengubah tinggi kontrol, hanya
 > gap/padding header/konten/tabel; `--profile-form-control-height` juga
-> 35px; padding vertikal kontrol disetel agar render = 35px); skala huruf
+> 35px; kontrol satu baris memakai `height` tetap setara token +
+> `line-height: 1.25rem` eksplisit agar tinggi render deterministik tepat
+> 35px — `min-height` saja membiarkan konten (line-height warisan 1.5 +
+> padding rem) melampaui lantai bila ukuran font root browser membesar,
+> temuan ukur ulang 2026-11-28; pengecualian: `.ui-btn` memakai
+> `max-height` setara token, bukan `height`, agar tombol kompak dalam
+> tabel data (`!min-h-0`) tetap lebih pendek dari 35px); skala huruf
 > `--ui-font-*` di `minimum-font-size.css` (body .875rem, label .8125rem,
 > caption .75rem, heading 1rem, page-title 1.5rem, minimum .75rem); jenis
 > huruf tunggal `--font-sans` = Instrument Sans (`app-base.css` `@theme`) —

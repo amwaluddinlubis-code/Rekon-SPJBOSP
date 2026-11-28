@@ -17,6 +17,12 @@
 .ui-btn {
     display: inline-flex;
     min-height: var(--profile-control-height);
+    /* Batas atas setara token agar tinggi render tombol satu baris tepat
+       35px walau line-height/padding (rem) membesar mengikuti ukuran font
+       root browser. Sengaja max-height, bukan height: tombol kompak dalam
+       tabel data memakai !min-h-0 + padding kecil dan harus tetap lebih
+       pendek dari 35px. */
+    max-height: var(--profile-control-height);
     align-items: center;
     justify-content: center;
     gap: .5rem;
@@ -135,11 +141,16 @@ select:not([multiple]) {
 .ui-input,
 .select,
 .ui-select {
+    /* height tetap (bukan hanya min-height) + line-height eksplisit agar
+       tinggi render deterministik tepat 35px: min-height saja membiarkan
+       konten (line-height warisan 1.5 + padding rem) melampaui lantai bila
+       ukuran font root browser membesar. box-sizing: border-box global
+       dari preflight, jadi 35px sudah termasuk padding + border. */
+    height: var(--profile-control-height);
     min-height: var(--profile-control-height);
-    /* Padding vertikal .35rem agar konten (line-height ±1.35rem + padding +
-       border) tidak melebihi token tinggi kontrol 35px. */
     padding: .35rem .75rem;
     font-size: var(--ui-font-body);
+    line-height: 1.25rem;
 }
 
 .ui-textarea {
@@ -208,17 +219,22 @@ select:not([multiple]) {
     border-color: color-mix(in srgb, #f43f5e 62%, var(--ui-component-border-strong));
 }
 
-.select-xs { min-height: 1.5rem; padding-block: .2rem; font-size: .6875rem; }
-.select-sm { min-height: 2rem; padding-block: .35rem; font-size: .75rem; }
-.select-md { min-height: var(--profile-control-height); }
-.select-lg { min-height: 3rem; padding-block: .7rem; font-size: 1rem; }
-.select-xl { min-height: 3.5rem; padding-block: .85rem; font-size: 1.125rem; }
+/* Modifier ukuran mempertahankan tinggi masing-masing lewat height agar
+   height tetap pada .select di atas tidak menimpanya. */
+.select-xs { height: 1.5rem; min-height: 1.5rem; padding-block: .2rem; font-size: .6875rem; }
+.select-sm { height: 2rem; min-height: 2rem; padding-block: .35rem; font-size: .75rem; }
+.select-md { height: var(--profile-control-height); min-height: var(--profile-control-height); }
+.select-lg { height: 3rem; min-height: 3rem; padding-block: .7rem; font-size: 1rem; }
+.select-xl { height: 3.5rem; min-height: 3.5rem; padding-block: .85rem; font-size: 1.125rem; }
 
 /* Searchable single-select dropdowns share the canonical control geometry and
    theme tokens while adding a filterable option panel. */
 .ui-searchable-select-trigger {
     display: flex;
     width: 100%;
+    /* height tetap + line-height eksplisit: render tepat 35px (lihat
+       catatan pada .ui-input). */
+    height: var(--profile-control-height);
     min-height: var(--profile-control-height);
     align-items: center;
     justify-content: space-between;
@@ -229,6 +245,7 @@ select:not([multiple]) {
     color: var(--ui-component-text-strong);
     padding: .35rem .75rem;
     font-size: var(--ui-font-body);
+    line-height: 1.25rem;
     text-align: left;
     box-shadow: 0 1px 2px rgb(15 23 42 / .035);
     outline: none;
@@ -279,6 +296,9 @@ select:not([multiple]) {
 
 .ui-searchable-select-search {
     width: 100%;
+    /* height tetap + line-height eksplisit: render tepat 35px (lihat
+       catatan pada .ui-input). */
+    height: var(--profile-control-height);
     min-height: var(--profile-control-height);
     border: 1px solid var(--ui-line);
     border-radius: var(--profile-control-radius);
@@ -286,6 +306,7 @@ select:not([multiple]) {
     color: var(--ui-fg-strong);
     padding: .25rem .65rem .25rem 2.1rem;
     font-size: var(--ui-font-caption);
+    line-height: 1.25rem;
     outline: none;
 }
 
@@ -307,6 +328,9 @@ select:not([multiple]) {
 .ui-searchable-select-option {
     display: flex;
     width: 100%;
+    /* height tetap + line-height eksplisit: render tepat 35px (lihat
+       catatan pada .ui-input). */
+    height: var(--profile-control-height);
     min-height: var(--profile-control-height);
     align-items: center;
     justify-content: space-between;
@@ -315,6 +339,7 @@ select:not([multiple]) {
     color: var(--ui-fg);
     padding: .45rem .65rem;
     font-size: var(--ui-font-caption);
+    line-height: 1.25rem;
     text-align: left;
     white-space: nowrap;
 }

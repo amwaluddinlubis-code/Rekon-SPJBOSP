@@ -248,6 +248,9 @@ main.context-selector-page .context-search {
 
 main.context-selector-page .context-dropdown-trigger {
     display: flex;
+    /* height tetap + line-height eksplisit: render tepat 35px (lihat
+       catatan pada .ui-input di token-native-components.css). */
+    height: var(--profile-control-height, 35px);
     min-height: var(--profile-control-height, 35px);
     width: 100%;
     align-items: center;
@@ -257,6 +260,7 @@ main.context-selector-page .context-dropdown-trigger {
     border-radius: var(--profile-control-radius, 999px);
     background: var(--ui-component-surface, var(--ui-surface-base));
     padding: .25rem .75rem;
+    line-height: 1.25rem;
     color: var(--ui-component-text-strong, var(--ui-fg-strong));
     text-align: left;
     transition: border-color .15s ease, box-shadow .15s ease;
@@ -294,13 +298,19 @@ main.context-selector-page .context-dropdown-menu {
 
 /* Item option dropdown konteks: radius sedang satu baris, bukan pil —
    pola yang sama dengan .ui-searchable-select-option (2026-11-28).
-   Trigger dropdown tetap pil 999px. */
+   Trigger dropdown tetap pil 999px. Tinggi render tepat 35px lewat
+   height tetap + line-height eksplisit; padding vertikal diselaraskan
+   dengan .ui-searchable-select-option (.45rem) — sebelumnya .65rem tanpa
+   min-height membuat item ini ±42px. */
 main.context-selector-page .context-dropdown-option {
     display: block;
     width: 100%;
+    height: var(--profile-control-height, 35px);
+    min-height: var(--profile-control-height, 35px);
     overflow: hidden;
     border-radius: var(--ui-radius-sm, .75rem);
-    padding: .65rem .75rem;
+    padding: .45rem .75rem;
+    line-height: 1.25rem;
     color: var(--ui-fg-strong);
     text-align: left;
     text-overflow: ellipsis;
