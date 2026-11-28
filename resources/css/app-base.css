@@ -95,11 +95,12 @@
     /* Legacy buttons/forms delegate palette and accessibility to semantic tokens. */
     .btn {
         display: inline-flex;
-        min-height: var(--profile-control-height, 2.75rem);
+        min-height: var(--profile-control-height, 35px);
         align-items: center;
         justify-content: center;
         border-radius: var(--profile-control-radius, 999px);
-        padding: .5rem 1rem;
+        /* Padding vertikal .25rem agar render tombol = token 35px. */
+        padding: .25rem 1rem;
         font-size: 1rem;
         font-weight: 600;
         transition: background-color .15s ease, border-color .15s ease, color .15s ease, opacity .15s ease;
@@ -131,12 +132,13 @@
     .form-control,
     .form-select {
         width: 100%;
-        min-height: var(--profile-control-height, 2.75rem);
+        min-height: var(--profile-control-height, 35px);
         margin-top: .25rem;
         border: 1px solid var(--ui-component-border-strong, #cbd5e1);
         border-radius: var(--profile-control-radius, 999px);
         background: var(--ui-component-surface, #fff);
-        padding: .625rem .75rem;
+        /* Padding vertikal .25rem agar render kontrol = token 35px. */
+        padding: .25rem .75rem;
         color: var(--ui-component-text-strong, #1f2937);
         font-size: 1rem;
         outline: none;

@@ -411,14 +411,15 @@ geometri workspace:
 ```text
 content padding        : 20px   (--profile-content-padding)
 panel radius           : 12px   (--profile-card-radius)
-control height         : mengikuti density tema aktif
-                        (--profile-control-height; default 2.75rem)
+control height         : 35px seragam semua density/tema
+                        (--profile-control-height; keputusan pengguna
+                        2026-11-28 — density tidak lagi mengubahnya)
 section gap            : mengikuti density tema aktif
                         (--profile-section-gap)
 table row vertical     : mengikuti density tema aktif
                         (--profile-table-row-y; default .875rem)
-touch floor <=1023px   : max(--profile-control-height, 2.75rem)
-                        hanya pada [data-package-tab]
+touch floor <=1023px   : dicabut 2026-11-28; [data-package-tab] kini
+                        mengikuti token 35px seperti kontrol lain
 page title             : 24px
 field label            : 13px
 helper minimum         : 12px
@@ -428,9 +429,10 @@ package tab text       : 14px
 > **Koreksi terhadap versi dokumen sebelumnya (2026-10-05).** Versi lama
 > mencantumkan `control height desktop: 40px`, `touch 44px` workspace-wide, dan
 > `table row vertical: 10px`. Ketiganya **tidak sesuai source**: tidak ada nilai
-> 40px untuk `--profile-control-height` di mana pun (nilai global `2.5rem` di
-> `human-ui.css` hanya berlaku pada `main button`/`.ui-btn`, bukan kontrol
-> form), lantai 44px hanya di-scope ke `[data-package-tab]`, dan 10px hanyalah
+> 40px untuk `--profile-control-height` di mana pun (sejak 2026-11-28 nilai
+> token seragam 35px dan `human-ui.css` mengonsumsi token itu untuk
+> `main button`/`.ui-btn`), lantai 44px yang dulu hanya di-scope ke
+> `[data-package-tab]` sudah dicabut 2026-11-28, dan 10px hanyalah
 > nilai profil `compact` — bukan nilai pilot. Percobaan sebelumnya untuk
 > mengunci 40px justru mengunci bug density yang kemudian dihapus; regression
 > yang mengunci nilai salah itu sudah diganti menjadi
@@ -438,8 +440,7 @@ package tab text       : 14px
 
 Nilai di atas bertujuan membuat workspace operator nyaman pada zoom browser 100% tanpa mengecilkan teks tabel di bawah baseline aksesibilitas. Primary table text tetap 14px, sedangkan header/secondary table text tetap minimal 13px sesuai `minimum-font-size.css`.
 
-Pilot juga menormalkan variasi profile agar theme tidak membatalkan density yang sedang diuji: profile header `bold` tidak boleh memaksa `min-height` besar di `/spj`, padding tambahan summary dari personality/profile dinetralkan di scope pilot, dan summary workspace memakai marker `.spj-work-summary` agar padding compact benar-benar diterapkan. Pada viewport di bawah desktop, package tab mempertahankan minimum 44px untuk touch target. Lantai sentuh ini sengaja hanya dipasang pada `[data-package-tab]`, bukan mengunci `--profile-control-height` — mengunci token density di file ini akan membuat tema aktif tidak pernah bisa
-memilih density-nya sendiri.
+Pilot juga menormalkan variasi profile agar theme tidak membatalkan density yang sedang diuji: profile header `bold` tidak boleh memaksa `min-height` besar di `/spj`, padding tambahan summary dari personality/profile dinetralkan di scope pilot, dan summary workspace memakai marker `.spj-work-summary` agar padding compact benar-benar diterapkan. Sejak keputusan pengguna 2026-11-28 tinggi kontrol seragam 35px (`--profile-control-height` di `theme-profiles.css`) untuk semua density dan viewport; lantai sentuh 44px pada `[data-package-tab]` dicabut dan token itu tidak lagi dikunci/dinaikkan di file ini — density tetap memilih gap/padding-nya sendiri lewat token pemilik sah.
 
 Pada desktop menengah, topbar `/spj` menggunakan mode satu baris dengan kontrol sekolah/tahun/tema/profil yang dipadatkan. Evidence browser terakhir pada viewport `1101x889` menunjukkan tinggi topbar `72px`, tidak ada horizontal overflow, dan tabel tetap berada dalam container scroll horizontal. Ini adalah evidence scoped untuk pilot; viewport resmi lainnya tetap mengikuti checklist runtime.
 

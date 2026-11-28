@@ -139,7 +139,12 @@ var(--profile-section-gap)
 > tetapi tidak berpengaruh pada radius), radius kartu
 > `--profile-card-radius: 1rem`, radius header `--profile-header-radius: 1rem`
 > (semua di `theme-profiles.css`); tinggi kontrol
-> `--profile-control-height: 2.75rem` (`theme-profiles.css`); skala huruf
+> `--profile-control-height: 35px` (`theme-profiles.css` — seragam 35px
+> untuk semua tema dan density sejak keputusan pengguna 2026-11-28 sesudah
+> pengukuran browser: kontrol Rekon 40–45px terasa lebih tinggi dari
+> PBJ-REVIT ±33–38px; density tidak lagi mengubah tinggi kontrol, hanya
+> gap/padding header/konten/tabel; `--profile-form-control-height` juga
+> 35px; padding vertikal kontrol disetel agar render = 35px); skala huruf
 > `--ui-font-*` di `minimum-font-size.css` (body .875rem, label .8125rem,
 > caption .75rem, heading 1rem, page-title 1.5rem, minimum .75rem); jenis
 > huruf tunggal `--font-sans` = Instrument Sans (`app-base.css` `@theme`) —

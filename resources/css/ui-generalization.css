@@ -538,7 +538,7 @@
     position: relative;
     display: inline-flex;
     min-width: 0;
-    height: 3.25rem;
+    min-height: var(--profile-control-height);
     flex: 1 1 0;
     align-items: center;
     justify-content: center;
@@ -546,7 +546,7 @@
     border: 0;
     border-radius: 0;
     overflow: hidden;
-    padding: .45rem .6rem;
+    padding: .2rem .6rem;
     color: var(--ui-fg-muted);
     font-size: .82rem;
     font-weight: 800;
@@ -750,7 +750,7 @@
 .ui-action-menu-item {
     display: flex;
     width: 100%;
-    min-height: 2.2rem;
+    min-height: var(--profile-control-height);
     align-items: center;
     gap: .5rem;
     border-radius: .55rem;
@@ -890,7 +890,7 @@
 .ui-pagination a,
 .app-table-pagination button {
     display: inline-flex;
-    min-height: 2.25rem;
+    min-height: var(--profile-control-height);
     align-items: center;
     justify-content: center;
     border: 1px solid var(--ui-line-strong);
@@ -943,8 +943,8 @@
 
 .ui-pagination-control {
     display: inline-flex;
-    min-height: 2.25rem;
-    min-width: 2.25rem;
+    min-height: var(--profile-control-height);
+    min-width: var(--profile-control-height);
     align-items: center;
     justify-content: center;
     padding: .35rem .65rem;

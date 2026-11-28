@@ -503,8 +503,8 @@ main[data-page="spj"] .spj-semantic-workspace div[x-show="tab === 'persiapan'"]>
     align-items: center;
     justify-content: space-between;
     gap: .75rem;
-    min-height: 2.75rem;
-    padding: .5rem .75rem;
+    min-height: var(--profile-control-height);
+    padding: .25rem .75rem;
     border: 1px solid var(--spj-border);
     border-radius: var(--profile-control-radius, 999px);
     background: var(--spj-surface-soft);
@@ -542,12 +542,11 @@ main[data-page="spj"] .spj-semantic-workspace div[x-show="tab === 'persiapan'"]>
     box-shadow: var(--profile-card-shadow);
 }
 
-/* Touch-target floor on small screens. Uses max() so the active theme density
-   stays the baseline and is only raised when it would fall below the
-   accessible touch minimum, instead of pinning one fixed height. */
+/* Package tab mengikuti token tinggi kontrol seragam 35px di semua viewport
+   (keputusan Wilda 2026-11-28; lantai sentuh 44px sebelumnya dicabut). */
 @media (max-width: 1023px) {
     main[data-page="spj"] .spj-semantic-workspace [data-package-tab] {
-        min-height: max(var(--profile-control-height), 2.75rem);
+        min-height: var(--profile-control-height);
     }
 }
 

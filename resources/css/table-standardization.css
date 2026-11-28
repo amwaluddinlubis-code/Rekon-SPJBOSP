@@ -143,7 +143,7 @@ main .app-table-pagination {
 
 main .app-table-pagination button,
 main .app-table-pagination select {
-    min-height: 2.25rem !important;
+    min-height: var(--profile-control-height) !important;
     font-size: .8rem !important;
     font-weight: 700;
 }

@@ -6,7 +6,7 @@
        (--profile-control-height / --profile-control-radius). These legacy
        names are aliases only, so one value governs every control
        (perapian CSS Tahap 2, 2026-11-28). */
-    --ui-control-height: var(--profile-control-height, 2.75rem);
+    --ui-control-height: var(--profile-control-height, 35px);
     --ui-control-radius: var(--profile-control-radius, 999px);
     --ui-form-header-bg: linear-gradient(135deg, #f8fafc 0%, #eef2ff 55%, #f5f3ff 100%);
     --ui-form-header-border: #cbd5e1;
@@ -31,7 +31,9 @@ form textarea:not(.ui-textarea) {
     border: 1px solid var(--ui-component-border-strong, #cbd5e1);
     border-radius: var(--profile-control-radius, var(--ui-control-radius));
     background: var(--ui-component-surface, #fff);
-    padding: .5625rem .75rem;
+    /* Padding vertikal .35rem: line-height 1.35rem + padding + border tetap
+       di bawah token tinggi kontrol 35px. */
+    padding: .35rem .75rem;
     color: var(--ui-component-text-strong, #0f172a);
     font-size: .875rem !important;
     line-height: 1.35rem;

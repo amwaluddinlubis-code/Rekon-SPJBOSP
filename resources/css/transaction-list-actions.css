@@ -94,7 +94,7 @@ main:has(a[href*="/data-sinkron/bku"]) thead .transaction-action-column {
 main:has(a[href*="/data-sinkron/bku"]) .transaction-action-button {
     display: inline-flex;
     width: 5.25rem; /* keep the requested 3x button width */
-    min-height: 2.25rem;
+    min-height: var(--profile-control-height);
     align-items: center;
     justify-content: center;
     gap: .375rem;
@@ -223,8 +223,8 @@ main:has(a[href*="/data-sinkron/bku"]) section:has(table[data-pagination="server
 
 main:has(a[href*="/data-sinkron/bku"]) section:has(table[data-pagination="server"]) > div:last-child > nav > button {
     margin: 0 !important;
-    min-width: 2.25rem !important;
-    height: 2.25rem !important;
+    min-width: var(--profile-control-height) !important;
+    height: var(--profile-control-height) !important;
     border: 0 !important;
     border-right: 1px solid var(--ui-line) !important;
     border-radius: 0 !important;
@@ -289,7 +289,7 @@ main[data-page="spj"] thead .transaction-action-column {
 main[data-page="spj"] .transaction-action-button {
     display: inline-flex;
     width: 5.25rem;
-    min-height: 2.25rem;
+    min-height: var(--profile-control-height);
     align-items: center;
     justify-content: center;
     gap: .375rem;

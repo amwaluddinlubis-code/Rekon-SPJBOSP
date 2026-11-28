@@ -121,7 +121,7 @@ main a[class*="rounded-lg"][class*="px-"],
 main a[class*="rounded-xl"][class*="px-"],
 main .btn,
 main .ui-btn {
-    min-height: 2.5rem;
+    min-height: var(--profile-control-height);
     border-radius: var(--profile-control-radius);
     transition: transform .14s ease, box-shadow .14s ease, background-color .14s ease, border-color .14s ease, color .14s ease;
 }
@@ -135,7 +135,7 @@ main .ui-btn:hover {
 }
 
 /* Tombol segmen filter periode setinggi kontrol form lain
-   (token --profile-control-height, mis. 44px) dengan label
+   (token --profile-control-height, 35px) dengan label
    terpusat vertikal — sebelumnya 40px sehingga tampak lebih
    pendek dari input/select di sebelahnya.
    Selektor html+main menaikkan spesifisitas di atas aturan
@@ -253,7 +253,7 @@ main .ui-form-actions {
     main .ui-form-section { box-shadow: 0 3px 14px rgb(15 23 42 / .055) !important; }
     main button:not(.app-nav),
     main .btn,
-    main .ui-btn { min-height: 2.75rem; }
+    main .ui-btn { min-height: var(--profile-control-height); }
 }
 
 /* Dark mode */

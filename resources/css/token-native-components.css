@@ -22,7 +22,9 @@
     gap: .5rem;
     border: 1px solid transparent;
     border-radius: var(--profile-control-radius);
-    padding: .55rem 1rem;
+    /* Padding vertikal .4rem: line-height 1.25rem + padding + border tetap
+       di bawah token tinggi kontrol 35px agar render tombol = 35px. */
+    padding: .4rem 1rem;
     font-size: var(--ui-font-body);
     font-weight: 700;
     line-height: 1.25rem;
@@ -134,7 +136,9 @@ select:not([multiple]) {
 .select,
 .ui-select {
     min-height: var(--profile-control-height);
-    padding: .5rem .75rem;
+    /* Padding vertikal .35rem agar konten (line-height ±1.35rem + padding +
+       border) tidak melebihi token tinggi kontrol 35px. */
+    padding: .35rem .75rem;
     font-size: var(--ui-font-body);
 }
 
@@ -223,7 +227,7 @@ select:not([multiple]) {
     border-radius: var(--profile-control-radius);
     background: var(--ui-component-surface);
     color: var(--ui-component-text-strong);
-    padding: .5rem .75rem;
+    padding: .35rem .75rem;
     font-size: var(--ui-font-body);
     text-align: left;
     box-shadow: 0 1px 2px rgb(15 23 42 / .035);
@@ -275,12 +279,12 @@ select:not([multiple]) {
 
 .ui-searchable-select-search {
     width: 100%;
-    min-height: 2.25rem;
+    min-height: var(--profile-control-height);
     border: 1px solid var(--ui-line);
     border-radius: var(--profile-control-radius);
     background: var(--ui-surface-soft);
     color: var(--ui-fg-strong);
-    padding: .4rem .65rem .4rem 2.1rem;
+    padding: .25rem .65rem .25rem 2.1rem;
     font-size: var(--ui-font-caption);
     outline: none;
 }
@@ -303,7 +307,7 @@ select:not([multiple]) {
 .ui-searchable-select-option {
     display: flex;
     width: 100%;
-    min-height: 2.35rem;
+    min-height: var(--profile-control-height);
     align-items: center;
     justify-content: space-between;
     gap: .75rem;

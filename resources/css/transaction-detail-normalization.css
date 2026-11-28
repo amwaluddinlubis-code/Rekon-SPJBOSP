@@ -295,7 +295,7 @@ main.transaction-detail-page .spj-builder-form :is(
     select,
     textarea
 ) {
-    min-height: 2.5rem;
+    min-height: var(--profile-control-height);
     font-size: .875rem !important;
     line-height: 1.35rem;
 }

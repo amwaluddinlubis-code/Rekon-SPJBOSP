@@ -400,7 +400,7 @@ main:has(#modul-buat-spj) #rincian-transaksi form>fieldset>div:last-child {
 }
 
 main:has(#modul-buat-spj) #rincian-transaksi form>fieldset>div:last-child .ui-btn {
-    min-height: 2.2rem !important;
+    min-height: var(--profile-control-height) !important;
     padding: .4rem .8rem !important;
     font-size: .8125rem !important;
 }
