@@ -144,6 +144,7 @@ class RpdDisbursementController extends Controller
             'document' => $document,
             'plan' => null,
             'stagedItems' => $staged['items'],
+            'moreCandidates' => $this->moreCandidates($document, $staged['items']),
             'categoryKey' => $this->service->deriveCategory($staged['items']),
             'defaultPayment' => $this->service->defaultPaymentFor($staged['items']),
             'categories' => RpdDisbursementService::CATEGORIES,
@@ -185,11 +186,31 @@ class RpdDisbursementController extends Controller
             'document' => $document,
             'plan' => $plan,
             'stagedItems' => $staged['items'],
+            'moreCandidates' => $this->moreCandidates($document, $staged['items'], (int) $plan->id),
             'categoryKey' => $plan->category_key,
             'defaultPayment' => $plan->payment_type,
             'categories' => RpdDisbursementService::CATEGORIES,
             'recipients' => RpdRecipient::query()->orderBy('name')->get(),
         ]);
+    }
+
+    /**
+     * Kandidat item yang belum masuk daftar terpilih, untuk
+     * bagian "Tambah Item Lagi" pada form rencana.
+     *
+     * @param  list<array<string, mixed>>  $stagedItems
+     * @return list<array<string, mixed>>
+     */
+    private function moreCandidates(RpdDocument $document, array $stagedItems, ?int $excludePlanId = null): array
+    {
+        $stagedIds = collect($stagedItems)->pluck('source_rapbs_id')->all();
+
+        return collect($this->service->candidates(
+            (int) $document->fiscal_year_id,
+            $document->fund_source_id === null ? null : (int) $document->fund_source_id,
+            $document->months(),
+            $excludePlanId,
+        ))->reject(fn (array $candidate): bool => in_array($candidate['source_rapbs_id'], $stagedIds, true))->values()->all();
     }
 
     public function updatePlan(Request $request, int $id, int $planId): RedirectResponse

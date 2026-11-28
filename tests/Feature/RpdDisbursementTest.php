@@ -341,12 +341,16 @@ class RpdDisbursementTest extends TestCase
         $this->assertSame(500000.0, $plan->amount);
 
         // Halaman ubah menstage ulang alokasi miliknya sendiri tanpa
-        // terhalang klaimnya sendiri.
+        // terhalang klaimnya sendiri. Jumlah item dapat diubah dan
+        // ada bagian Tambah Item Lagi berisi item di luar rencana.
         $this->get('/laporan-periode/rpd-pencairan/'.$document->id.'/rencana/'.$plan->id.'/ubah')
             ->assertOk()
             ->assertSee('Ubah Rencana Belanja')
             ->assertSee('ATK Sebagian')
-            ->assertSee('500.000');
+            ->assertSee('500.000')
+            ->assertSee('Tambah Item Lagi')
+            ->assertSee('name="volume[R-ATK]"', false)
+            ->assertSee('Pengadaan Buku Teks Utama');
 
         $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/rencana/'.$plan->id, [
             'pilih' => ['R-ATK', 'R-BUKU'],
@@ -360,6 +364,46 @@ class RpdDisbursementTest extends TestCase
         $plan->refresh();
         $this->assertSame(3000000.0, $plan->amount);
         $this->assertSame('ATK Penuh dan Buku', $plan->description);
+        $this->assertCount(2, $plan->items);
+    }
+
+    public function test_edit_page_changes_quantities_adds_and_removes_items(): void
+    {
+        $document = $this->createDocument();
+        $plan = $this->storePlanViaFlow($document, ['R-ATK' => 50, 'R-KONSUMSI' => 80], [
+            'description' => 'ATK dan Konsumsi', 'payment_type' => 'tunai',
+        ]);
+        $this->assertSame(1300000.0, $plan->amount);
+
+        // Ubah jumlah ATK 50 -> 25 dan tambahkan Listrik (mode jumlah)
+        // lewat halaman ubah yang sama.
+        $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/rencana/'.$plan->id, [
+            'pilih' => ['R-ATK', 'R-KONSUMSI', 'R-LISTRIK'],
+            'volume' => ['R-ATK' => 25, 'R-KONSUMSI' => 80],
+            'jumlah' => ['R-LISTRIK' => 100000],
+            'description' => 'ATK dan Konsumsi',
+            'payment_type' => 'tunai',
+        ])->assertSessionHas('sukses');
+
+        $plan->refresh();
+        $this->assertSame(1150000.0, $plan->amount);
+        $this->assertCount(3, $plan->items);
+        $atk = $plan->items->firstWhere('source_rapbs_id', 'R-ATK');
+        $this->assertSame(25.0, (float) $atk->volume);
+        $this->assertSame(250000.0, (float) $atk->requested_amount);
+
+        // Keluarkan Konsumsi dari rencana (tidak ikut pilih) ->
+        // alokasinya terlepas dan itemnya hilang dari rencana.
+        $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/rencana/'.$plan->id, [
+            'pilih' => ['R-ATK', 'R-LISTRIK'],
+            'volume' => ['R-ATK' => 25],
+            'jumlah' => ['R-LISTRIK' => 100000],
+            'description' => 'ATK dan Konsumsi',
+            'payment_type' => 'tunai',
+        ])->assertSessionHas('sukses');
+
+        $plan->refresh();
+        $this->assertSame(350000.0, $plan->amount);
         $this->assertCount(2, $plan->items);
     }
 
