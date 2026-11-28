@@ -40,8 +40,8 @@ html[data-theme='apple_light'][data-ui-header='soft'] .page-header-main :is(.pag
 }
 
 html[data-theme='apple_light'][data-ui-header='soft'] .page-header-kicker {
-    border-color: #f59e0b !important;
-    background: rgb(245 158 11 / .14) !important;
+    border-color: #f59e0b;
+    background: rgb(245 158 11 / .14);
     color: #92400e !important;
 }
 
@@ -82,7 +82,7 @@ html[data-theme='apple_light'] .app-sidebar {
     background: linear-gradient(180deg, rgb(255 255 255 / .68), color-mix(in srgb, var(--theme-accent-soft) 26%, rgb(255 255 255 / .55))) !important;
     -webkit-backdrop-filter: saturate(180%) blur(24px);
     backdrop-filter: saturate(180%) blur(24px);
-    border-right: 1px solid rgb(255 255 255 / .55) !important;
+    border-right: 1px solid rgb(255 255 255 / .55);
     box-shadow: inset -1px 0 0 rgb(255 255 255 / .45), 8px 0 24px rgb(0 0 0 / .05) !important;
 }
 
@@ -131,7 +131,7 @@ html[data-theme='apple_dark'] .app-sidebar {
     background: linear-gradient(180deg, rgb(21 43 99 / .62), rgb(5 13 26 / .66)) !important;
     -webkit-backdrop-filter: saturate(180%) blur(24px);
     backdrop-filter: saturate(180%) blur(24px);
-    border-right: 1px solid rgb(255 255 255 / .1) !important;
+    border-right: 1px solid rgb(255 255 255 / .1);
     box-shadow: inset -1px 0 0 rgb(255 255 255 / .08), 8px 0 24px rgb(0 0 0 / .35) !important;
 }
 
@@ -147,7 +147,7 @@ html[data-theme='apple_light'] .page-header-main {
         radial-gradient(120% 140% at 8% 0%, rgb(31 99 233 / .18), transparent 55%),
         radial-gradient(120% 160% at 95% 8%, rgb(139 92 246 / .15), transparent 55%),
         radial-gradient(140% 150% at 50% 115%, rgb(6 182 212 / .13), transparent 60%),
-        linear-gradient(135deg, rgb(255 255 255 / .88), rgb(234 242 255 / .78)) !important;
+        linear-gradient(135deg, rgb(255 255 255 / .88), rgb(234 242 255 / .78));
     -webkit-backdrop-filter: saturate(180%) blur(24px);
     backdrop-filter: saturate(180%) blur(24px);
     border: 1px solid rgb(255 255 255 / .6) !important;
@@ -155,7 +155,7 @@ html[data-theme='apple_light'] .page-header-main {
 }
 
 html[data-theme='apple_dark'] .page-header-main {
-    background: linear-gradient(135deg, rgb(28 28 30 / .78), color-mix(in srgb, var(--theme-accent) 22%, rgb(28 28 30 / .6))) !important;
+    background: linear-gradient(135deg, rgb(28 28 30 / .78), color-mix(in srgb, var(--theme-accent) 22%, rgb(28 28 30 / .6)));
     -webkit-backdrop-filter: saturate(180%) blur(24px);
     backdrop-filter: saturate(180%) blur(24px);
     border: 1px solid rgb(255 255 255 / .12) !important;
@@ -245,7 +245,7 @@ html[data-theme='apple_light'] :is(.app-data-table, .ui-table) thead th,
 html[data-theme='apple_dark'] :is(.app-data-table, .ui-table) thead th {
     font-size: .6875rem !important;
     letter-spacing: .06em !important;
-    text-transform: uppercase !important;
+    text-transform: uppercase;
     font-weight: 700 !important;
 }
 
@@ -328,10 +328,10 @@ html[data-theme='apple_dark'] :is(.ui-btn-secondary, .btn-outline-secondary):hov
 /* --- Tab segmented control --- */
 html[data-theme='apple_light'] .ui-tabs-list,
 html[data-theme='apple_dark'] .ui-tabs-list {
-    background: transparent !important;
+    background: transparent;
     border: 0 !important;
     border-radius: 0 !important;
-    padding: 0 !important;
+    padding: 0;
     gap: 0 !important;
 }
 
@@ -340,8 +340,8 @@ html[data-theme='apple_dark'] .ui-tab {
     border-radius: 0 !important;
     font-weight: 600 !important;
     box-shadow: none !important;
-    background: transparent !important;
-    padding: 0 !important;
+    background: transparent;
+    padding: 0;
 }
 
 html[data-theme='apple_light'] .ui-tab {
@@ -354,10 +354,10 @@ html[data-theme='apple_dark'] .ui-tab {
 
 html[data-theme='apple_light'] .ui-tab-active,
 html[data-theme='apple_dark'] .ui-tab-active {
-    background: transparent !important;
+    background: transparent;
     color: var(--theme-content-accent) !important;
     box-shadow: none !important;
-    padding-bottom: .1rem !important;
+    padding-bottom: .1rem;
 }
 
 /* --- Pagination: kontrol membulat, aktif pill biru --- */
@@ -370,7 +370,7 @@ html[data-theme='apple_dark'] .ui-pagination-control {
 html[data-theme='apple_light'] .ui-pagination-control.is-active,
 html[data-theme='apple_dark'] .ui-pagination-control.is-active {
     background: var(--theme-action-bg) !important;
-    border-color: transparent !important;
+    border-color: transparent;
     color: #ffffff !important;
 }
 
@@ -380,17 +380,17 @@ html[data-theme='apple_dark'] .ui-action-menu-panel {
     border-radius: 14px !important;
     -webkit-backdrop-filter: saturate(180%) blur(24px);
     backdrop-filter: saturate(180%) blur(24px);
-    overflow: hidden !important;
+    overflow: hidden;
 }
 
 html[data-theme='apple_light'] .ui-action-menu-panel {
-    background: color-mix(in srgb, #ffffff 88%, transparent) !important;
+    background: color-mix(in srgb, #ffffff 88%, transparent);
     border: 1px solid rgb(0 0 0 / .06) !important;
     box-shadow: 0 12px 32px rgb(0 0 0 / .14) !important;
 }
 
 html[data-theme='apple_dark'] .ui-action-menu-panel {
-    background: color-mix(in srgb, #1c1c1e 88%, transparent) !important;
+    background: color-mix(in srgb, #1c1c1e 88%, transparent);
     border: 1px solid rgb(255 255 255 / .12) !important;
     box-shadow: 0 12px 32px rgb(0 0 0 / .5) !important;
 }
@@ -407,7 +407,7 @@ html[data-theme='apple_dark'] .ui-action-menu-item {
 html[data-theme='apple_light'] .ui-modal,
 html[data-theme='apple_dark'] .ui-modal {
     border-radius: 18px !important;
-    overflow: hidden !important;
+    overflow: hidden;
 }
 
 /* --- Breadcrumb: tenang, tautan aksen --- */
@@ -418,23 +418,23 @@ html[data-theme='apple_dark'] .module-breadcrumb {
 
 /* --- Breadcrumb global ala Apple: pil kaca ringkas --- */
 html[data-theme='apple_light'] .app-global-breadcrumb {
-    background: linear-gradient(180deg, rgb(255 255 255 / .82), rgb(255 255 255 / .62)) !important;
+    background: linear-gradient(180deg, rgb(255 255 255 / .82), rgb(255 255 255 / .62));
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     backdrop-filter: saturate(180%) blur(20px);
     border: 1px solid #e5e5ea !important;
     border-radius: 14px !important;
     box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 6px 18px rgb(0 0 0 / .05) !important;
-    gap: .375rem !important;
+    gap: .375rem;
 }
 
 html[data-theme='apple_dark'] .app-global-breadcrumb {
-    background: linear-gradient(180deg, rgb(28 28 30 / .82), rgb(28 28 30 / .62)) !important;
+    background: linear-gradient(180deg, rgb(28 28 30 / .82), rgb(28 28 30 / .62));
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     backdrop-filter: saturate(180%) blur(20px);
     border: 1px solid rgb(255 255 255 / .1) !important;
     border-radius: 14px !important;
     box-shadow: 0 6px 18px rgb(0 0 0 / .4) !important;
-    gap: .375rem !important;
+    gap: .375rem;
 }
 
 /* Ikon beranda & tautan memakai aksen; pemisah chevron disamarkan. */
@@ -518,13 +518,13 @@ html[data-theme='apple_dark'] main[data-page='dashboard'] .dashboard-summary-car
     background: color-mix(in srgb, currentColor 13%, transparent) !important;
     border-radius: 8px !important;
     padding: 4px !important;
-    box-sizing: content-box !important;
+    box-sizing: content-box;
 }
 
 /* Angka statistik: tabular + tracking rapat khas Apple. */
 html[data-theme='apple_light'] main[data-page='dashboard'] :is(.dashboard-summary-card, .dashboard-focus-panel) :is(p, span),
 html[data-theme='apple_dark'] main[data-page='dashboard'] :is(.dashboard-summary-card, .dashboard-focus-panel) :is(p, span) {
-    font-variant-numeric: tabular-nums !important;
+    font-variant-numeric: tabular-nums;
 }
 
 html[data-theme='apple_light'] main[data-page='dashboard'] :is(.text-3xl, .text-4xl),
