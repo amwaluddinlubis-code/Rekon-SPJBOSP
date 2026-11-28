@@ -133,7 +133,10 @@ main .app-table-pagination {
 
 main .app-table-pagination button,
 main .app-table-pagination select {
+    /* height tetap + line-height eksplisit: render tepat 35px. */
+    height: var(--profile-control-height);
     min-height: var(--profile-control-height) !important;
+    line-height: 1.25rem;
     font-size: .8rem !important;
     font-weight: 700;
 }

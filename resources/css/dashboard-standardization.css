@@ -192,7 +192,11 @@ main[data-page="dashboard"] .dashboard-priority-panel p {
 }
 
 main[data-page="dashboard"] .dashboard-priority-action {
+    /* height tetap + line-height eksplisit: render tepat 35px,
+       menetralkan min-h-11/py-2.5 utilitas pada markup. */
+    height: var(--profile-control-height) !important;
     min-height: var(--profile-control-height) !important;
+    line-height: 1.25rem;
     margin-top: 1rem !important;
     padding-block: .25rem !important;
 }

@@ -148,9 +148,23 @@ var(--profile-section-gap)
 > `line-height: 1.25rem` eksplisit agar tinggi render deterministik tepat
 > 35px — `min-height` saja membiarkan konten (line-height warisan 1.5 +
 > padding rem) melampaui lantai bila ukuran font root browser membesar,
-> temuan ukur ulang 2026-11-28; pengecualian: `.ui-btn` memakai
-> `max-height` setara token, bukan `height`, agar tombol kompak dalam
-> tabel data (`!min-h-0`) tetap lebih pendek dari 35px); skala huruf
+> temuan ukur ulang 2026-11-28; pengecualian: `.ui-btn` dan `.btn`
+> memakai `max-height` setara token, bukan `height`, agar tombol kompak
+> dalam tabel data (`!min-h-0`) tetap lebih pendek dari 35px). Pola
+> deterministik yang sama berlaku untuk seluruh keluarga kontrol satu
+> baris: `.ui-input`/`.select`/`.ui-select`, trigger/pencarian/item
+> option searchable-select, `.context-dropdown-*`, tombol segmen
+> `.ui-segment-group > button/a`, `.ui-tab`, `.ui-action-menu-item`,
+> tombol paginasi (`.ui-pagination`, `.ui-pagination-control`,
+> `.app-table-pagination`), chrome header (`.app-topbar-menu`,
+> `.app-topbar-select`, `#theme-select`, `.app-runtime-badge`),
+> `.dashboard-priority-action`, serta fallback legacy
+> (`input.form-control`/`select.form-select` dan input/select generik
+> di `forms-standardization.css` — textarea dikecualikan); tab utama
+> SPJ (`#spj-main-tabs .ui-tab`) dan tab paket
+> (`[data-package-tab]`, 3.25rem) mempertahankan tinggi desainnya
+> sendiri. Keluarga kontrol baru wajib mengikuti pola ini, bukan
+> `min-height` saja; skala huruf
 > `--ui-font-*` di `minimum-font-size.css` (body .875rem, label .8125rem,
 > caption .75rem, heading 1rem, page-title 1.5rem, minimum .75rem); jenis
 > huruf tunggal `--font-sans` = Instrument Sans (`app-base.css` `@theme`) —

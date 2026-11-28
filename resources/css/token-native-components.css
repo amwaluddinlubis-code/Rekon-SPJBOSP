@@ -876,7 +876,11 @@ select:not([multiple]) {
 
 /* Global application chrome */
 #theme-select {
+    /* height tetap + line-height eksplisit: render tepat 35px saat
+       select tampil native (sebelum/di luar enhancer JS). */
+    height: var(--profile-control-height);
     min-height: var(--profile-control-height);
+    line-height: 1.25rem;
     border: 1px solid var(--ui-component-border-strong) !important;
     border-radius: var(--profile-control-radius) !important;
     background: var(--ui-component-surface) !important;

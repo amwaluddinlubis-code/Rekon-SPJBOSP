@@ -135,7 +135,14 @@ main .ui-btn:hover {
    blanket `main button` agar token selalu menang. */
 html main .ui-segment-group > button,
 html main .ui-segment-group > a {
+    /* height tetap + line-height eksplisit agar render tepat 35px:
+       min-height saja membiarkan padding utilitas (py-2) + line-height
+       text-sm membuat tombol segmen 38–43px (ukur browser 2026-11-28).
+       padding-block .25rem agar konten muat di dalam kotak 35px. */
+    height: var(--profile-control-height) !important;
     min-height: var(--profile-control-height) !important;
+    padding-block: .25rem;
+    line-height: 1.25rem;
     display: inline-flex !important;
     align-items: center;
     justify-content: center;

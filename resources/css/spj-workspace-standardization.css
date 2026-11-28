@@ -53,6 +53,10 @@ main[data-page="spj"] #spj-main-tabs .ui-tab {
     white-space: nowrap;
     background: transparent !important;
     padding: 0 !important;
+    /* Tab utama SPJ mengikuti tinggi daftar (min-height 3.1rem) lewat
+       flex stretch seperti sebelumnya; height tetap 35px pada .ui-tab
+       generik tidak berlaku di sini. */
+    height: auto;
 }
 
 main[data-page="spj"] #spj-main-tabs .ui-tab-active {

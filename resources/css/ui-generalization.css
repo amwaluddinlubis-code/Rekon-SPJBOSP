@@ -514,7 +514,13 @@
     position: relative;
     display: inline-flex;
     min-width: 0;
+    /* height tetap + line-height eksplisit: render tepat 35px.
+       Tab utama SPJ (#spj-main-tabs) dikecualikan di
+       spj-workspace-standardization.css (height: auto, mengikuti
+       tinggi daftar 3.1rem seperti sebelumnya). */
+    height: var(--profile-control-height);
     min-height: var(--profile-control-height);
+    line-height: 1.25rem;
     flex: 1 1 0;
     align-items: center;
     justify-content: center;
@@ -726,7 +732,11 @@
 .ui-action-menu-item {
     display: flex;
     width: 100%;
+    /* height tetap + line-height eksplisit: render tepat 35px,
+       pola yang sama dengan .ui-searchable-select-option. */
+    height: var(--profile-control-height);
     min-height: var(--profile-control-height);
+    line-height: 1.25rem;
     align-items: center;
     gap: .5rem;
     border-radius: .55rem;
@@ -834,7 +844,10 @@
 .ui-pagination a,
 .app-table-pagination button {
     display: inline-flex;
+    /* height tetap + line-height eksplisit: render tepat 35px. */
+    height: var(--profile-control-height);
     min-height: var(--profile-control-height);
+    line-height: 1.25rem;
     align-items: center;
     justify-content: center;
     border: 1px solid var(--ui-line-strong);
@@ -887,8 +900,11 @@
 
 .ui-pagination-control {
     display: inline-flex;
+    /* height tetap + line-height eksplisit: render tepat 35px. */
+    height: var(--profile-control-height);
     min-height: var(--profile-control-height);
     min-width: var(--profile-control-height);
+    line-height: 1.25rem;
     align-items: center;
     justify-content: center;
     padding: .35rem .65rem;

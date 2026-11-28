@@ -86,6 +86,11 @@
     .btn {
         display: inline-flex;
         min-height: var(--profile-control-height, 35px);
+        /* Batas atas setara token + line-height eksplisit agar render
+           tepat 35px (pola .ui-btn): max-height, bukan height, agar
+           pemakaian kompak tetap bisa lebih pendek. */
+        max-height: var(--profile-control-height, 35px);
+        line-height: 1.25rem;
         align-items: center;
         justify-content: center;
         border-radius: var(--profile-control-radius, 999px);
@@ -128,6 +133,13 @@
         color: var(--ui-component-text-strong, #1f2937);
         font-size: 1rem;
         outline: none;
+    }
+    /* height tetap + line-height eksplisit hanya untuk input/select:
+       textarea.form-control (markup paket helper) tidak dipaksa 35px. */
+    input.form-control,
+    select.form-select {
+        height: var(--profile-control-height, 35px);
+        line-height: 1.25rem;
     }
     form input:not([type='hidden']):not([type='checkbox']):not([type='radio']),
     form select,

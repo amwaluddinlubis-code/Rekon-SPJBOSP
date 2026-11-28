@@ -37,6 +37,14 @@ form textarea:not(.ui-textarea) {
     transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
 }
 
+/* height tetap agar input/select legacy render tepat 35px (min-height
+   saja membiarkan konten melampaui lantai saat font root membesar).
+   Textarea dikecualikan: tingginya tetap dari min-height/rows. */
+form input:not([type='hidden']):not([type='checkbox']):not([type='radio']):not([type='file']):not([type='submit']):not([type='button']):not(.ui-input),
+form select:not([multiple]) {
+    height: var(--profile-control-height, var(--ui-control-height));
+}
+
 form textarea:not(.ui-textarea) {
     min-height: 5.5rem;
     resize: vertical;
