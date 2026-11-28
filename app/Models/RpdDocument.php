@@ -44,6 +44,11 @@ class RpdDocument extends Model
         return $this->hasMany(RpdItem::class);
     }
 
+    public function plans(): HasMany
+    {
+        return $this->hasMany(RpdPlan::class);
+    }
+
     /** @return list<int> Tiga bulan cakupan dokumen (1–12). */
     public function months(): array
     {
@@ -58,6 +63,6 @@ class RpdDocument extends Model
 
     public function totalRequested(): float
     {
-        return (float) $this->items->sum('requested_amount');
+        return (float) $this->plans->sum('amount');
     }
 }

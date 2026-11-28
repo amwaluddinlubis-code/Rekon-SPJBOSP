@@ -2,7 +2,7 @@
     <div class="space-y-6">
         <x-page-header
             title="RPD Pengajuan {{ $document->quarter_label }}"
-            subtitle="Bulan cakupan: {{ $monthNames[$document->start_month - 1] }}, {{ $monthNames[$document->start_month] }}, {{ $monthNames[$document->start_month + 1] }}. Pilih item yang masih bersisa dari RPD triwulan, sesuaikan jumlah penarikannya, lalu lengkapi nomor rekening penerima (kolom oranye pada format dinas)."
+            subtitle="Bulan cakupan: {{ $monthNames[$document->start_month - 1] }}, {{ $monthNames[$document->start_month] }}, {{ $monthNames[$document->start_month + 1] }}. Susun Rencana Belanja: klik Tambah, pilih item belanja yang masih bersisa, masukkan ke rencana, lalu isi rincian belanjanya."
             kicker="RPD PENGAJUAN PENCAIRAN"
         />
 
@@ -42,90 +42,105 @@
                 <x-ui.field label="Tanggal Tanda Tangan" name="sign_date">
                     <x-ui.input type="date" name="sign_date" value="{{ $document->sign_date?->toDateString() }}" />
                 </x-ui.field>
-                <div class="flex items-end gap-3">
+                <div class="flex items-end">
                     <x-ui.button type="submit">Simpan Kepala Dokumen</x-ui.button>
-                    <p class="pb-2 text-xs text-[var(--ui-fg-muted)]">Total kebutuhan: <strong class="text-[var(--ui-fg-strong)]">Rp {{ number_format(array_sum($document->monthNeeds()), 0, ',', '.') }}</strong></p>
                 </div>
             </form>
         </section>
 
-        {{-- Rekap berjalan. --}}
-        <section class="grid gap-4 sm:grid-cols-3">
+        {{-- Info RKAS vs Rencana Belanja. --}}
+        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <div class="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] p-4">
-                <p class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Total Pengajuan</p>
+                <p class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">RKAS Triwulan</p>
+                <p class="mt-1 text-xl font-bold text-[var(--ui-fg-strong)]">Rp {{ number_format($rkasTotal, 0, ',', '.') }}</p>
+                <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">Total kebutuhan tiga bulan cakupan.</p>
+            </div>
+            <div class="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] p-4">
+                <p class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Rencana Belanja</p>
                 <p class="mt-1 text-xl font-bold text-[var(--ui-fg-strong)]">Rp {{ number_format($recap['grand'], 0, ',', '.') }}</p>
-                <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">{{ $document->items->count() }} item terpilih</p>
+                <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">{{ $document->plans->count() }} baris rencana tersimpan.</p>
             </div>
             <div class="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] p-4">
-                <p class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Tunai</p>
-                <p class="mt-1 text-xl font-bold text-[var(--ui-fg-strong)]">Rp {{ number_format($recap['cash'], 0, ',', '.') }}</p>
+                <p class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Sisa Belum Direncanakan</p>
+                <p class="mt-1 text-xl font-bold {{ $unplanned < 0 ? 'text-red-600' : 'text-[var(--ui-fg-strong)]' }}">Rp {{ number_format($unplanned, 0, ',', '.') }}</p>
+                <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">RKAS − Rencana Belanja.</p>
             </div>
             <div class="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] p-4">
-                <p class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Non Tunai</p>
-                <p class="mt-1 text-xl font-bold text-[var(--ui-fg-strong)]">Rp {{ number_format($recap['non_cash'], 0, ',', '.') }}</p>
-                <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">Baris Non Tunai wajib punya nomor rekening + nama penerima sebelum diserahkan.</p>
+                <p class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Tunai / Non Tunai</p>
+                <p class="mt-1 text-sm font-bold text-[var(--ui-fg-strong)]">Tunai Rp {{ number_format($recap['cash'], 0, ',', '.') }}</p>
+                <p class="text-sm font-bold text-[var(--ui-fg-strong)]">Non Tunai Rp {{ number_format($recap['non_cash'], 0, ',', '.') }}</p>
+                <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">Baris Non Tunai wajib punya nomor rekening + nama penerima.</p>
             </div>
         </section>
 
-        {{-- Item terpilih per kategori dinas. --}}
+        {{-- Tabel rencana belanja. --}}
         <section class="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] p-4 sm:p-5">
-            <h3 class="text-sm font-bold text-[var(--ui-fg-strong)]">Item Terpilih</h3>
-            <datalist id="daftar-penerima">
-                @foreach($recipients as $recipient)
-                    <option value="{{ $recipient->name }}" data-nomor="{{ $recipient->account_number }}"></option>
-                @endforeach
-            </datalist>
-            @if($document->items->isEmpty())
-                <p class="mt-3 text-sm text-[var(--ui-fg-muted)]">Belum ada item. Pilih dari daftar kandidat di bawah — hanya item yang masih bersisa yang dapat ditambahkan.</p>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-sm font-bold text-[var(--ui-fg-strong)]">Tabel Rencana Belanja</h3>
+                    <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">Satu baris rencana dapat menggabungkan beberapa item anggaran. Klik rincian item untuk melihat alokasi di baliknya.</p>
+                </div>
+                <x-ui.button type="button" id="tombol-tambah-rencana">Tambah</x-ui.button>
+            </div>
+
+            @if($document->plans->isEmpty())
+                <p class="mt-4 text-sm text-[var(--ui-fg-muted)]">Belum ada rencana belanja. Klik <strong>Tambah</strong> untuk memilih item belanja pertama.</p>
             @endif
+
             @foreach($recap['categories'] as $key => $group)
-                @if($group['items'] !== [])
+                @if($group['plans'] !== [])
                     <div class="mt-5">
                         <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--ui-line)] pb-2">
                             <h4 class="text-sm font-bold text-[var(--ui-fg-strong)]">{{ $categories[$key]['no'] }} {{ $group['label'] }}</h4>
                             <p class="text-sm font-semibold">Subtotal: Rp {{ number_format($group['total'], 0, ',', '.') }}</p>
                         </div>
                         <div class="divide-y divide-[var(--ui-line)]">
-                            @foreach($group['items'] as $item)
+                            @foreach($group['plans'] as $plan)
                                 <div class="py-3">
                                     <div class="flex flex-wrap items-start justify-between gap-2">
                                         <div>
-                                            <p class="text-sm font-semibold text-[var(--ui-fg-strong)]">{{ $item->description }}</p>
-                                            <p class="text-xs text-[var(--ui-fg-muted)]">{{ $item->account_code }} · {{ $item->account_name }} · Rencana Rp {{ number_format($item->plan_amount, 0, ',', '.') }} · Sudah BKU Rp {{ number_format($item->realized_amount, 0, ',', '.') }}</p>
+                                            <p class="text-sm font-semibold text-[var(--ui-fg-strong)]">{{ $plan->description }}</p>
+                                            <p class="text-xs text-[var(--ui-fg-muted)]">
+                                                {{ $plan->items->count() }} item anggaran ·
+                                                {{ $plan->isCash() ? 'Tunai' : 'Non Tunai' }}@if($plan->recipient_account_name) · {{ $plan->recipient_account_name }}@endif@if($plan->recipient_account_number) · {{ $plan->recipient_account_number }}@endif
+                                            </p>
                                         </div>
-                                        <form method="POST" action="{{ route('spj.periodic-reports.rpd.remove-item', [$document->id, $item->id]) }}" onsubmit="return confirm('Hapus item ini dari dokumen?')">
-                                            @csrf
-                                            <button type="submit" class="text-sm font-semibold text-red-600 hover:underline">Hapus</button>
-                                        </form>
+                                        <div class="flex items-center gap-3">
+                                            <p class="text-sm font-bold">Rp {{ number_format($plan->amount, 0, ',', '.') }}</p>
+                                            <a href="{{ route('spj.periodic-reports.rpd.plan-edit', [$document->id, $plan->id]) }}" class="text-sm font-semibold text-[var(--ui-accent)] hover:underline">Ubah</a>
+                                            <form method="POST" action="{{ route('spj.periodic-reports.rpd.plan-destroy', [$document->id, $plan->id]) }}" onsubmit="return confirm('Hapus rencana belanja ini? Alokasi itemnya bebas dipakai lagi.')">
+                                                @csrf
+                                                <button type="submit" class="text-sm font-semibold text-red-600 hover:underline">Hapus</button>
+                                            </form>
+                                        </div>
                                     </div>
-                                    <form method="POST" action="{{ route('spj.periodic-reports.rpd.update-item', [$document->id, $item->id]) }}" class="mt-2 grid gap-3 md:grid-cols-2 xl:grid-cols-6">
-                                        @csrf
-                                        <x-ui.field label="Jumlah Penarikan (Rp)" name="requested_amount_{{ $item->id }}">
-                                            <x-ui.input type="number" name="requested_amount" min="0" step="1" value="{{ (int) $item->requested_amount }}" required />
-                                        </x-ui.field>
-                                        <x-ui.field label="Kategori Dinas" name="category_key_{{ $item->id }}">
-                                            <x-ui.select name="category_key">
-                                                @foreach($categories as $categoryKey => $category)
-                                                    <option value="{{ $categoryKey }}" @selected($item->category_key === $categoryKey)>{{ $category['no'] }} {{ $category['name'] }}</option>
-                                                @endforeach
-                                            </x-ui.select>
-                                        </x-ui.field>
-                                        <x-ui.field label="Cara Bayar" name="payment_type_{{ $item->id }}">
-                                            <x-ui.select name="payment_type">
-                                                <option value="non_tunai" @selected($item->payment_type === 'non_tunai')>Non Tunai</option>
-                                                <option value="tunai" @selected($item->payment_type === 'tunai')>Tunai</option>
-                                            </x-ui.select>
-                                        </x-ui.field>
-                                        <x-ui.field label="Nomor VA / Rekening Penerima" name="recipient_account_number_{{ $item->id }}">
-                                            <x-ui.input name="recipient_account_number" class="isian-nomor-rekening" maxlength="80" value="{{ $item->recipient_account_number }}" placeholder="Kolom oranye" />
-                                        </x-ui.field>
-                                        <x-ui.field label="Nama Rekening Penerima" name="recipient_account_name_{{ $item->id }}">
-                                            <x-ui.input name="recipient_account_name" class="isian-nama-penerima" maxlength="255" value="{{ $item->recipient_account_name }}" list="daftar-penerima" placeholder="Kolom oranye" />
-                                        </x-ui.field>
-                                        <div class="flex items-end">
-                                            <x-ui.button type="submit" variant="secondary">Simpan Item</x-ui.button>
+                                    <details class="mt-2">
+                                        <summary class="cursor-pointer text-xs font-semibold text-[var(--ui-accent)]">Rincian item anggaran</summary>
+                                        <div class="mt-2 overflow-x-auto">
+                                            <table class="w-full text-xs">
+                                                <thead>
+                                                    <tr class="text-left text-[var(--ui-fg-muted)]">
+                                                        <th class="py-1 pr-3">Item Anggaran</th>
+                                                        <th class="py-1 pr-3">Kategori</th>
+                                                        <th class="py-1 pr-3 text-right">Harga Satuan</th>
+                                                        <th class="py-1 pr-3 text-right">Jlh Rencana</th>
+                                                        <th class="py-1 text-right">Total</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach($plan->items as $allocation)
+                                                        <tr class="border-t border-[var(--ui-line)]">
+                                                            <td class="py-1.5 pr-3">{{ $allocation->description }}<span class="block text-[var(--ui-fg-muted)]">{{ $allocation->account_code }}</span></td>
+                                                            <td class="py-1.5 pr-3">{{ $categories[$allocation->category_key]['name'] ?? $allocation->category_key }}</td>
+                                                            <td class="py-1.5 pr-3 text-right">{{ $allocation->unit_price > 0 ? number_format($allocation->unit_price, 0, ',', '.') : '—' }}</td>
+                                                            <td class="py-1.5 pr-3 text-right">{{ $allocation->volume > 0 ? rtrim(rtrim(number_format($allocation->volume, 2, ',', '.'), '0'), ',') . ' ' . $allocation->unit : '—' }}</td>
+                                                            <td class="py-1.5 text-right font-semibold">{{ number_format($allocation->requested_amount, 0, ',', '.') }}</td>
+                                                        </tr>
+                                                    @endforeach
+                                                </tbody>
+                                            </table>
                                         </div>
-                                    </form>
+                                    </details>
                                 </div>
                             @endforeach
                         </div>
@@ -133,87 +148,135 @@
                 @endif
             @endforeach
         </section>
+    </div>
 
-        {{-- Kandidat: item RPD triwulan dari cermin ARKAS. --}}
-        <section class="overflow-hidden rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)]">
-            <div class="border-b border-[var(--ui-line)] bg-[var(--ui-surface-soft)] px-4 py-3">
-                <h3 class="text-sm font-bold text-[var(--ui-fg-strong)]">Pilih Item dari RPD Triwulan</h3>
-                <p class="mt-0.5 text-xs text-[var(--ui-fg-muted)]">Tersedia = Rencana triwulan − Sudah terealisasi di BKU − Sudah diajukan pada dokumen RPD lain. Item yang habis tidak dapat dipilih. Jumlah boleh dikecilkan dari sisa tersedia.</p>
+    {{-- Pemilih item belanja (modal Tambah). --}}
+    <div id="modal-pemilih" class="fixed inset-0 z-50 hidden items-start justify-center overflow-y-auto bg-black/50 p-4 sm:p-8">
+        <div class="w-full max-w-6xl rounded-xl bg-[var(--ui-surface-base)] shadow-xl">
+            <div class="flex items-start justify-between gap-3 border-b border-[var(--ui-line)] px-5 py-4">
+                <div>
+                    <h3 class="text-base font-bold text-[var(--ui-fg-strong)]">Pilih Item Belanja</h3>
+                    <p class="mt-0.5 text-xs text-[var(--ui-fg-muted)]">Sisa = Rencana triwulan − Sudah terealisasi di BKU − Sudah dialokasikan rencana lain. Isi Jlh Rencana; Total terhitung dari harga satuan dan tidak boleh melebihi Sisa.</p>
+                </div>
+                <button type="button" id="tutup-pemilih" class="text-xl leading-none text-[var(--ui-fg-muted)] hover:text-[var(--ui-fg-strong)]" aria-label="Tutup">×</button>
             </div>
-            @if($candidates->isEmpty())
-                <p class="px-4 py-6 text-sm text-[var(--ui-fg-muted)]">Tidak ada item anggaran pada bulan cakupan dokumen ini di data ARKAS. Pastikan sinkronisasi ARKAS sudah berjalan untuk tahun dan sumber dana aktif.</p>
+            @if($candidates === [])
+                <p class="px-5 py-6 text-sm text-[var(--ui-fg-muted)]">Tidak ada item anggaran pada bulan cakupan dokumen ini di data ARKAS. Pastikan sinkronisasi ARKAS sudah berjalan untuk tahun dan sumber dana aktif.</p>
             @else
-                <form method="POST" action="{{ route('spj.periodic-reports.rpd.add-items', $document->id) }}">
+                <form method="POST" action="{{ route('spj.periodic-reports.rpd.plan-form', $document->id) }}">
                     @csrf
-                    <div class="overflow-x-auto">
+                    <div class="max-h-[60vh] overflow-y-auto">
                         <table class="w-full text-sm">
-                            <thead>
+                            <thead class="sticky top-0 bg-[var(--ui-surface-soft)]">
                                 <tr class="border-b border-[var(--ui-line)] text-left text-xs uppercase tracking-wide text-[var(--ui-fg-muted)]">
-                                    <th class="px-4 py-2.5">Pilih</th>
                                     <th class="px-4 py-2.5">Item Anggaran</th>
                                     <th class="px-4 py-2.5">Kategori</th>
-                                    <th class="px-4 py-2.5 text-right">Rencana</th>
-                                    <th class="px-4 py-2.5 text-right">Sudah BKU</th>
-                                    <th class="px-4 py-2.5 text-right">Diajukan Lain</th>
-                                    <th class="px-4 py-2.5 text-right">Tersedia</th>
-                                    <th class="px-4 py-2.5 text-right">Jumlah Diajukan</th>
+                                    <th class="px-4 py-2.5 text-right">Sisa</th>
+                                    <th class="px-4 py-2.5 text-right">Harga Satuan</th>
+                                    <th class="px-4 py-2.5 text-right">Jlh Rencana</th>
+                                    <th class="px-4 py-2.5 text-right">Total</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-[var(--ui-line)]">
                                 @foreach($candidates as $candidate)
                                     @php $habis = $candidate['available'] <= 0; @endphp
-                                    <tr class="{{ $habis ? 'opacity-50' : '' }}">
+                                    <tr class="{{ $habis ? 'opacity-50' : '' }}" data-harga="{{ (int) $candidate['unit_price'] }}" data-sisa="{{ (int) max(0, $candidate['available']) }}">
                                         <td class="px-4 py-3">
-                                            @unless($habis)
-                                                <input type="checkbox" name="pilih[]" value="{{ $candidate['source_rapbs_id'] }}" class="h-4 w-4 kotak-pilih-item">
-                                            @endunless
-                                        </td>
-                                        <td class="px-4 py-3">
-                                            <p class="font-semibold text-[var(--ui-fg-strong)]">{{ $candidate['description'] }}</p>
-                                            <p class="text-xs text-[var(--ui-fg-muted)]">{{ $candidate['account_code'] }} · {{ $candidate['account_name'] }}@if($candidate['activity_name']) · {{ $candidate['activity_name'] }}@endif</p>
+                                            <label class="flex items-start gap-2">
+                                                @unless($habis)
+                                                    <input type="checkbox" name="pilih[]" value="{{ $candidate['source_rapbs_id'] }}" class="kotak-pilih-item mt-0.5 h-4 w-4 shrink-0">
+                                                @endunless
+                                                <span>
+                                                    <span class="block font-semibold text-[var(--ui-fg-strong)]">{{ $candidate['description'] }}</span>
+                                                    <span class="block text-xs text-[var(--ui-fg-muted)]">{{ $candidate['account_code'] }} · {{ $candidate['account_name'] }}@if($candidate['activity_name']) · {{ $candidate['activity_name'] }}@endif</span>
+                                                </span>
+                                            </label>
                                         </td>
                                         <td class="px-4 py-3">{{ $categories[$candidate['category_key']]['name'] }}</td>
-                                        <td class="px-4 py-3 text-right">{{ number_format($candidate['plan'], 0, ',', '.') }}</td>
-                                        <td class="px-4 py-3 text-right">{{ number_format($candidate['realized'], 0, ',', '.') }}</td>
-                                        <td class="px-4 py-3 text-right">{{ number_format($candidate['claimed'], 0, ',', '.') }}</td>
-                                        <td class="px-4 py-3 text-right font-semibold">{{ number_format(max(0, $candidate['available']), 0, ',', '.') }}</td>
+                                        <td class="px-4 py-3 text-right font-semibold">{{ number_format(max(0, $candidate['available']), 0, ',', '.') }}@if($habis)<span class="block text-xs font-normal text-[var(--ui-fg-muted)]">Habis / sudah terpakai</span>@endif</td>
+                                        <td class="px-4 py-3 text-right">{{ $candidate['unit_price'] > 0 ? number_format($candidate['unit_price'], 0, ',', '.') : '—' }}</td>
                                         <td class="px-4 py-3 text-right">
-                                            @if($habis)
-                                                <span class="text-xs font-semibold text-[var(--ui-fg-muted)]">Habis / sudah terpakai</span>
-                                            @else
-                                                <input type="number" name="jumlah[{{ $candidate['source_rapbs_id'] }}]" value="{{ (int) $candidate['available'] }}" min="0" max="{{ (int) $candidate['available'] }}" step="1" class="isian-jumlah-item w-36 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-2 py-1.5 text-right">
-                                            @endif
+                                            @unless($habis)
+                                                @if($candidate['unit_price'] > 0)
+                                                    <input type="number" name="volume[{{ $candidate['source_rapbs_id'] }}]" value="0" min="0" step="any" class="isian-volume-item w-24 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-2 py-1.5 text-right">
+                                                    <span class="block text-xs text-[var(--ui-fg-muted)]">{{ $candidate['unit'] }}</span>
+                                                @else
+                                                    <span class="text-xs text-[var(--ui-fg-muted)]">Isi total di kanan</span>
+                                                @endif
+                                            @endunless
+                                        </td>
+                                        <td class="px-4 py-3 text-right">
+                                            @unless($habis)
+                                                @if($candidate['unit_price'] > 0)
+                                                    <span class="total-item font-semibold">0</span>
+                                                @else
+                                                    <input type="number" name="jumlah[{{ $candidate['source_rapbs_id'] }}]" value="0" min="0" step="1" class="isian-jumlah-item w-32 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-2 py-1.5 text-right">
+                                                @endif
+                                            @endunless
                                         </td>
                                     </tr>
                                 @endforeach
                             </tbody>
                         </table>
                     </div>
-                    <div class="border-t border-[var(--ui-line)] px-4 py-3">
-                        <x-ui.button type="submit">Tambahkan Item Terpilih</x-ui.button>
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ui-line)] px-5 py-4">
+                        <p class="text-sm">Total pilihan: <strong id="total-pilihan">Rp 0</strong></p>
+                        <div class="flex gap-2">
+                            <x-ui.button type="button" variant="secondary" id="batal-pemilih">Batal</x-ui.button>
+                            <x-ui.button type="submit">Masukkan ke Rencana</x-ui.button>
+                        </div>
                     </div>
                 </form>
             @endif
-        </section>
+        </div>
     </div>
 
     <script>
-        // Mengisi jumlah pada baris kandidat ikut mencentang itemnya.
-        document.querySelectorAll('.isian-jumlah-item').forEach(function (input) {
-            input.addEventListener('input', function () {
-                var row = input.closest('tr');
-                var box = row ? row.querySelector('.kotak-pilih-item') : null;
-                if (box) { box.checked = Number(input.value) > 0; }
-            });
+        var modal = document.getElementById('modal-pemilih');
+        function bukaPemilih() { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+        function tutupPemilih() { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        document.getElementById('tombol-tambah-rencana').addEventListener('click', bukaPemilih);
+        document.getElementById('tutup-pemilih').addEventListener('click', tutupPemilih);
+        var batal = document.getElementById('batal-pemilih');
+        if (batal) { batal.addEventListener('click', tutupPemilih); }
+        modal.addEventListener('click', function (e) { if (e.target === modal) { tutupPemilih(); } });
+
+        function formatRupiah(n) { return 'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+        function segarkanBaris(row) {
+            var harga = Number(row.dataset.harga || 0);
+            var volumeInput = row.querySelector('.isian-volume-item');
+            var jumlahInput = row.querySelector('.isian-jumlah-item');
+            var totalEl = row.querySelector('.total-item');
+            var total = 0;
+            if (harga > 0 && volumeInput) {
+                total = Number(volumeInput.value || 0) * harga;
+                if (totalEl) { totalEl.textContent = Math.round(total).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+            } else if (jumlahInput) {
+                total = Number(jumlahInput.value || 0);
+            }
+            var box = row.querySelector('.kotak-pilih-item');
+            if (box) { box.checked = total > 0; }
+            return total;
+        }
+        function segarkanTotal() {
+            var grand = 0;
+            document.querySelectorAll('#modal-pemilih tbody tr').forEach(function (row) { grand += segarkanBaris(row); });
+            var el = document.getElementById('total-pilihan');
+            if (el) { el.textContent = formatRupiah(grand); }
+        }
+        document.querySelectorAll('.isian-volume-item, .isian-jumlah-item').forEach(function (input) {
+            input.addEventListener('input', segarkanTotal);
         });
-        // Memilih nama penerima yang sudah dikenal mengisi nomor rekeningnya.
-        document.querySelectorAll('.isian-nama-penerima').forEach(function (input) {
-            input.addEventListener('change', function () {
-                var option = document.querySelector('#daftar-penerima option[value="' + CSS.escape(input.value) + '"]');
-                if (!option) { return; }
-                var form = input.closest('form');
-                var nomor = form ? form.querySelector('.isian-nomor-rekening') : null;
-                if (nomor && !nomor.value) { nomor.value = option.dataset.nomor || ''; }
+        document.querySelectorAll('.kotak-pilih-item').forEach(function (box) {
+            box.addEventListener('change', function () {
+                if (!box.checked) {
+                    var row = box.closest('tr');
+                    var v = row.querySelector('.isian-volume-item');
+                    var j = row.querySelector('.isian-jumlah-item');
+                    if (v) { v.value = 0; }
+                    if (j) { j.value = 0; }
+                    segarkanTotal();
+                }
             });
         });
     </script>

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\FiscalYear;
 use App\Models\RpdDocument;
 use App\Models\RpdItem;
+use App\Models\RpdPlan;
 use App\Models\RpdRecipient;
 use App\Support\ActiveSpjContext;
 use Carbon\Carbon;
@@ -102,100 +103,156 @@ class RpdDisbursementService
     }
 
     /**
-     * Tambahkan item terpilih ke dokumen. Setiap pilihan
-     * divalidasi terhadap kandidat segar: item harus masih
-     * tersedia dan jumlah custom tidak melebihi sisa tersedia.
+     * Susun pilihan dari pemilih menjadi daftar alokasi siap
+     * simpan, divalidasi terhadap kandidat segar: item harus
+     * masih ada di cermin, totalnya (volume × harga satuan, atau
+     * jumlah langsung bila harga satuan RKAS kosong) harus > 0
+     * dan tidak melebihi sisa tersedia.
      *
-     * @param  list<array{rapbs_id:string,amount:float}>  $selections
-     * @return array{added:int,errors:list<string>}
+     * @param  list<array{rapbs_id:string,volume:float,amount:float}>  $selections
+     * @return array{items:list<array<string,mixed>>,errors:list<string>}
      */
-    public function addItems(RpdDocument $document, array $selections): array
+    public function stageSelection(RpdDocument $document, array $selections, ?int $excludePlanId = null): array
     {
         $candidates = collect($this->candidates(
             (int) $document->fiscal_year_id,
             $document->fund_source_id === null ? null : (int) $document->fund_source_id,
             $document->months(),
-            (int) $document->id,
+            $excludePlanId,
         ))->keyBy('source_rapbs_id');
-        $existing = $document->items()->pluck('source_rapbs_id')->all();
-        $sort = (int) ($document->items()->max('sort_order') ?? 0);
 
-        $added = 0;
+        $items = [];
         $errors = [];
         foreach ($selections as $selection) {
             $rapbsId = (string) ($selection['rapbs_id'] ?? '');
-            $amount = (float) ($selection['amount'] ?? 0);
             $candidate = $candidates->get($rapbsId);
             if ($candidate === null) {
                 $errors[] = 'Satu item tidak lagi tersedia pada cermin ARKAS dan dilewati.';
 
                 continue;
             }
-            if (in_array($rapbsId, $existing, true)) {
-                $errors[] = "Item \"{$candidate['description']}\" sudah ada di dokumen ini.";
-
-                continue;
-            }
+            $volume = (float) ($selection['volume'] ?? 0);
+            $amount = (float) $candidate['unit_price'] > 0
+                ? $volume * (float) $candidate['unit_price']
+                : (float) ($selection['amount'] ?? 0);
             if ($amount <= 0) {
-                $errors[] = "Jumlah item \"{$candidate['description']}\" harus lebih dari nol.";
+                $errors[] = "Jumlah rencana item \"{$candidate['description']}\" harus lebih dari nol.";
 
                 continue;
             }
             if ($amount > (float) $candidate['available'] + 0.005) {
-                $errors[] = "Jumlah item \"{$candidate['description']}\" melebihi sisa tersedia.";
+                $errors[] = "Total item \"{$candidate['description']}\" (Rp ".number_format($amount, 0, ',', '.').') melebihi sisa tersedia (Rp '.number_format((float) $candidate['available'], 0, ',', '.').').';
 
                 continue;
             }
-            $sort++;
-            RpdItem::query()->create([
-                'rpd_document_id' => $document->id,
-                'source_rapbs_id' => $rapbsId,
-                'account_code' => $candidate['account_code'],
-                'account_name' => $candidate['account_name'],
-                'description' => $candidate['description'],
-                'category_key' => $candidate['category_key'],
-                'plan_amount' => $candidate['plan'],
-                'realized_amount' => $candidate['realized'],
-                'requested_amount' => $amount,
-                'payment_type' => $candidate['payment_type'],
-                'sort_order' => $sort,
-            ]);
-            $existing[] = $rapbsId;
-            $added++;
+            $items[] = array_merge($candidate, ['volume' => $volume, 'amount' => $amount]);
         }
 
-        return ['added' => $added, 'errors' => $errors];
+        return ['items' => $items, 'errors' => $errors];
     }
 
     /**
-     * Perbarui satu item (jumlah custom, kategori, cara bayar,
-     * kolom oranye penerima). Mengembalikan pesan galat atau null
-     * bila berhasil. Jumlah divalidasi terhadap sisa tersedia
-     * segar (rencana snapshot item − realisasi snapshot item −
-     * klaim dokumen lain saat ini).
+     * Kategori baris rencana dari item-itemnya: kategori bersama
+     * bila seragam; bila campuran, kategori item beralokasi
+     * terbesar yang menentukan (satu baris rencana tercetak di
+     * bawah satu kategori dinas).
      *
-     * @param  array{requested_amount:float,category_key:string,payment_type:string,recipient_account_number:?string,recipient_account_name:?string}  $data
+     * @param  list<array<string,mixed>>  $stagedItems
      */
-    public function updateItem(RpdDocument $document, RpdItem $item, array $data): ?string
+    public function deriveCategory(array $stagedItems): string
     {
-        $available = $this->availableFor($document, (string) $item->source_rapbs_id, (float) $item->plan_amount, (float) $item->realized_amount);
-        if ($data['requested_amount'] <= 0) {
-            return 'Jumlah penarikan harus lebih dari nol.';
-        }
-        if ($data['requested_amount'] > $available + 0.005) {
-            return 'Jumlah penarikan melebihi sisa tersedia (Rp '.number_format($available, 0, ',', '.').').';
+        $categories = collect($stagedItems)->pluck('category_key')->unique();
+        if ($categories->count() === 1) {
+            return (string) $categories->first();
         }
 
-        $item->update([
-            'requested_amount' => $data['requested_amount'],
-            'category_key' => $data['category_key'],
-            'payment_type' => $data['payment_type'],
-            'recipient_account_number' => $data['recipient_account_number'] ?? null,
-            'recipient_account_name' => $data['recipient_account_name'] ?? null,
+        return (string) (collect($stagedItems)->sortByDesc('amount')->first()['category_key'] ?? 'persediaan');
+    }
+
+    /**
+     * Cara bayar bawaan baris rencana: Tunai bila kategorinya
+     * Konsumsi (mengikuti contoh format dinas), selain itu
+     * Non Tunai. Tetap dapat diubah pengguna di form.
+     *
+     * @param  list<array<string,mixed>>  $stagedItems
+     */
+    public function defaultPaymentFor(array $stagedItems): string
+    {
+        return self::CATEGORIES[$this->deriveCategory($stagedItems)]['cash_default'] ? 'tunai' : 'non_tunai';
+    }
+
+    /**
+     * Simpan baris Rencana Belanja baru beserta alokasi itemnya.
+     * Jumlah baris adalah kalkulasi item terpilih.
+     *
+     * @param  list<array<string,mixed>>  $stagedItems
+     * @param  array{description:string,payment_type:string,recipient_account_number:?string,recipient_account_name:?string}  $fields
+     */
+    public function createPlan(RpdDocument $document, array $stagedItems, array $fields): RpdPlan
+    {
+        $plan = RpdPlan::query()->create([
+            'rpd_document_id' => $document->id,
+            'description' => $fields['description'],
+            'category_key' => $this->deriveCategory($stagedItems),
+            'payment_type' => $fields['payment_type'],
+            'recipient_account_number' => $fields['recipient_account_number'] ?? null,
+            'recipient_account_name' => $fields['recipient_account_name'] ?? null,
+            'amount' => collect($stagedItems)->sum('amount'),
+            'sort_order' => (int) ($document->plans()->max('sort_order') ?? 0) + 1,
         ]);
-        RpdRecipient::remember($data['recipient_account_name'] ?? null, $data['recipient_account_number'] ?? null);
+        $this->storeAllocations($document, $plan, $stagedItems);
+        RpdRecipient::remember($fields['recipient_account_name'] ?? null, $fields['recipient_account_number'] ?? null);
 
-        return null;
+        return $plan;
+    }
+
+    /**
+     * Perbarui baris rencana: alokasi item diganti seluruhnya
+     * dengan pilihan baru (tervalidasi di luar, dengan rencana
+     * ini dikecualikan dari klaim), jumlah + kategori dihitung
+     * ulang.
+     *
+     * @param  list<array<string,mixed>>  $stagedItems
+     * @param  array{description:string,payment_type:string,recipient_account_number:?string,recipient_account_name:?string}  $fields
+     */
+    public function updatePlan(RpdDocument $document, RpdPlan $plan, array $stagedItems, array $fields): void
+    {
+        $plan->items()->delete();
+        $this->storeAllocations($document, $plan, $stagedItems);
+        $plan->update([
+            'description' => $fields['description'],
+            'category_key' => $this->deriveCategory($stagedItems),
+            'payment_type' => $fields['payment_type'],
+            'recipient_account_number' => $fields['recipient_account_number'] ?? null,
+            'recipient_account_name' => $fields['recipient_account_name'] ?? null,
+            'amount' => collect($stagedItems)->sum('amount'),
+        ]);
+        RpdRecipient::remember($fields['recipient_account_name'] ?? null, $fields['recipient_account_number'] ?? null);
+    }
+
+    /** @param list<array<string,mixed>> $stagedItems */
+    private function storeAllocations(RpdDocument $document, RpdPlan $plan, array $stagedItems): void
+    {
+        $sort = 0;
+        foreach ($stagedItems as $staged) {
+            $sort++;
+            RpdItem::query()->create([
+                'rpd_document_id' => $document->id,
+                'rpd_plan_id' => $plan->id,
+                'source_rapbs_id' => $staged['source_rapbs_id'],
+                'account_code' => $staged['account_code'],
+                'account_name' => $staged['account_name'],
+                'description' => $staged['description'],
+                'category_key' => $staged['category_key'],
+                'plan_amount' => $staged['plan'],
+                'realized_amount' => $staged['realized'],
+                'volume' => $staged['volume'],
+                'unit' => $staged['unit'],
+                'unit_price' => $staged['unit_price'],
+                'requested_amount' => $staged['amount'],
+                'sort_order' => $sort,
+            ]);
+        }
     }
 
     /**
@@ -236,13 +293,16 @@ class RpdDisbursementService
 
     /**
      * Daftar kandidat item untuk tiga bulan cakupan, lengkap
-     * dengan rencana, realisasi, klaim dokumen lain, dan sisa
-     * tersedia. Baris tanpa alokasi pada cakupan tidak disertakan.
+     * dengan rencana, realisasi, klaim rencana lain, sisa
+     * tersedia, dan volume/satuan/harga satuan RKAS (untuk kolom
+     * pemilih Rencana Belanja). Baris tanpa alokasi pada cakupan
+     * tidak disertakan. $excludePlanId mengecualikan alokasi satu
+     * baris rencana (saat baris itu diubah) dari klaim.
      *
      * @param  list<int>  $months
      * @return list<array<string,mixed>>
      */
-    public function candidates(int $fiscalYearId, ?int $fundSourceId, array $months, ?int $excludeDocumentId = null): array
+    public function candidates(int $fiscalYearId, ?int $fundSourceId, array $months, ?int $excludePlanId = null): array
     {
         $year = (int) (FiscalYear::query()->find($fiscalYearId)?->year ?: now()->year);
         $fundSourceId = (int) ($fundSourceId ?? 0);
@@ -252,12 +312,12 @@ class RpdDisbursementService
 
         $quarter = intdiv($months[0] - 1, 3) + 1;
         $realization = $this->realizationByRapbs($months, $year, $fundSourceId);
-        $claimed = $this->claimedByRapbs($fiscalYearId, $fundSourceId, $months, $excludeDocumentId);
+        $claimed = $this->claimedByRapbs($fiscalYearId, $fundSourceId, $months, $excludePlanId);
 
         $candidates = [];
         foreach ($this->budgetRows($fundSourceId, $year) as $row) {
-            $plan = $this->planForMonths($row, $months, $quarter);
-            if ($plan <= 0) {
+            $details = $this->periodDetails($row, $months, $quarter);
+            if ($details['plan'] <= 0) {
                 continue;
             }
             $rapbsId = (string) ($row['source_rapbs_id'] ?? '');
@@ -274,10 +334,13 @@ class RpdDisbursementService
                 'account_name' => $accountName,
                 'description' => $description,
                 'activity_name' => (string) ($row['activity_name'] ?? ''),
-                'plan' => $plan,
+                'plan' => $details['plan'],
+                'volume' => $details['volume'],
+                'unit' => $details['unit'],
+                'unit_price' => $details['unit_price'],
                 'realized' => $realized,
                 'claimed' => $claimedAmount,
-                'available' => $plan - $realized - $claimedAmount,
+                'available' => $details['plan'] - $realized - $claimedAmount,
                 'category_key' => $category,
                 'payment_type' => self::CATEGORIES[$category]['cash_default'] ? 'tunai' : 'non_tunai',
             ];
@@ -286,6 +349,70 @@ class RpdDisbursementService
         usort($candidates, fn (array $a, array $b): int => [$a['account_code'], $a['description']] <=> [$b['account_code'], $b['description']]);
 
         return $candidates;
+    }
+
+    /**
+     * Rencana + volume + satuan + harga satuan satu baris pada
+     * cakupan, mengikuti semantik rpdData(): pecahan periode yang
+     * cocok (bulan dalam cakupan atau pecahan khusus triwulan)
+     * yang dipakai; baris tanpa pecahan terkoordinat memakai
+     * payload tahunan; baris terkoordinat tanpa pecahan cocok
+     * bernilai nol.
+     *
+     * @param  list<int>  $months
+     * @return array{plan:float,volume:float,unit:string,unit_price:float}
+     */
+    private function periodDetails(array $row, array $months, int $quarter): array
+    {
+        $plan = 0.0;
+        $volume = 0.0;
+        $unit = '';
+        $unitPrice = 0.0;
+        $hasCoordinated = false;
+        $hasMatch = false;
+        foreach ((array) ($row['periods'] ?? []) as $periodRow) {
+            if (! is_array($periodRow)) {
+                continue;
+            }
+            $month = (int) ($periodRow['__MONTH_NUMBER'] ?? 0);
+            $periodQuarter = (int) ($periodRow['__QUARTER_NUMBER'] ?? 0);
+            if ($month > 0 || $periodQuarter > 0) {
+                $hasCoordinated = true;
+            }
+            if (! (in_array($month, $months, true) || ($month === 0 && $periodQuarter === $quarter))) {
+                continue;
+            }
+            $hasMatch = true;
+            $plan += (float) (ArkasMirrorResolver::field($periodRow, ['JUMLAH', 'AMOUNT', 'JUMLAH_TOTAL']) ?? 0);
+            $volume += (float) (ArkasMirrorResolver::field($periodRow, ['VOLUME', 'VOLUME_TOTAL']) ?? 0);
+            if ($unit === '') {
+                $unit = (string) (ArkasMirrorResolver::field($periodRow, ['SATUAN', 'UNIT']) ?? '');
+            }
+            if ($unitPrice <= 0.0) {
+                $unitPrice = (float) (ArkasMirrorResolver::field($periodRow, ['HARGA_SATUAN']) ?? 0);
+            }
+        }
+
+        $payload = is_array($row['payload'] ?? null) ? $row['payload'] : [];
+        if (! $hasCoordinated) {
+            return [
+                'plan' => (float) ($row['amount'] ?? 0),
+                'volume' => (float) (ArkasMirrorResolver::field($payload, ['VOLUME_TOTAL', 'VOLUME']) ?? 0),
+                'unit' => (string) (ArkasMirrorResolver::field($payload, ['SATUAN', 'UNIT']) ?? ''),
+                'unit_price' => (float) (ArkasMirrorResolver::field($payload, ['HARGA_SATUAN']) ?? 0),
+            ];
+        }
+        if (! $hasMatch) {
+            return ['plan' => 0.0, 'volume' => 0.0, 'unit' => '', 'unit_price' => 0.0];
+        }
+        if ($unit === '') {
+            $unit = (string) (ArkasMirrorResolver::field($payload, ['SATUAN', 'UNIT']) ?? '');
+        }
+        if ($unitPrice <= 0.0) {
+            $unitPrice = (float) (ArkasMirrorResolver::field($payload, ['HARGA_SATUAN']) ?? 0);
+        }
+
+        return ['plan' => $plan, 'volume' => $volume, 'unit' => $unit, 'unit_price' => $unitPrice];
     }
 
     /**
@@ -340,54 +467,33 @@ class RpdDisbursementService
     }
 
     /**
-     * Sisa tersedia satu item saat ini (untuk validasi simpan):
-     * rencana − realisasi − klaim dokumen LAIN pada konteks dan
-     * cakupan bulan dokumen pemilik item.
-     */
-    public function availableFor(RpdDocument $document, string $rapbsId, float $plan, float $realized): float
-    {
-        $claimed = $this->claimedByRapbs(
-            (int) $document->fiscal_year_id,
-            $document->fund_source_id === null ? null : (int) $document->fund_source_id,
-            $document->months(),
-            (int) $document->id,
-        );
-
-        return $plan - $realized - (float) ($claimed[$rapbsId] ?? 0);
-    }
-
-    /**
-     * Rekap dokumen: total per kategori (urutan dinas), total
-     * Tunai dan Non Tunai dari pilihan per item, grand total.
+     * Rekap dokumen dari baris Rencana Belanja: total per
+     * kategori (urutan dinas), total Tunai dan Non Tunai dari
+     * cara bayar per baris rencana, grand total.
      *
-     * @return array{categories:array<string,array{label:string,total:float,items:list<RpdItem>}>,cash:float,non_cash:float,grand:float}
+     * @return array{categories:array<string,array{label:string,total:float,plans:list<RpdPlan>}>,cash:float,non_cash:float,grand:float}
      */
     public function recap(RpdDocument $document): array
     {
         $grouped = [];
         foreach (self::CATEGORIES as $key => $category) {
-            $grouped[$key] = ['label' => $category['name'], 'total' => 0.0, 'items' => []];
+            $grouped[$key] = ['label' => $category['name'], 'total' => 0.0, 'plans' => []];
         }
         $cash = 0.0;
         $nonCash = 0.0;
-        foreach ($document->items->sortBy([['category_key', 'asc'], ['sort_order', 'asc'], ['id', 'asc']]) as $item) {
-            $key = isset($grouped[$item->category_key]) ? $item->category_key : 'persediaan';
-            $grouped[$key]['items'][] = $item;
-            $grouped[$key]['total'] += (float) $item->requested_amount;
-            if ($item->isCash()) {
-                $cash += (float) $item->requested_amount;
+        foreach ($document->plans->sortBy([['sort_order', 'asc'], ['id', 'asc']]) as $plan) {
+            $key = isset($grouped[$plan->category_key]) ? $plan->category_key : 'persediaan';
+            $grouped[$key]['plans'][] = $plan;
+            $grouped[$key]['total'] += (float) $plan->amount;
+            if ($plan->isCash()) {
+                $cash += (float) $plan->amount;
             } else {
-                $nonCash += (float) $item->requested_amount;
+                $nonCash += (float) $plan->amount;
             }
-        }
-        // Susun ulang mengikuti urutan kategori dinas, bukan abjad.
-        $ordered = [];
-        foreach (self::CATEGORIES as $key => $category) {
-            $ordered[$key] = $grouped[$key];
         }
 
         return [
-            'categories' => $ordered,
+            'categories' => $grouped,
             'cash' => $cash,
             'non_cash' => $nonCash,
             'grand' => $cash + $nonCash,
@@ -407,41 +513,6 @@ class RpdDisbursementService
         $snapshot = $this->budgets->snapshot($fundSourceId, $year, $latestApprovedId === null ? null : [$latestApprovedId]);
 
         return $snapshot['rows'] ?? collect();
-    }
-
-    /**
-     * Rencana satu baris pada cakupan: jumlah pecahan periode
-     * yang cocok (bulan dalam cakupan, atau pecahan khusus
-     * triwulan itu); baris yang sama sekali tidak punya pecahan
-     * terkoordinat memakai jumlah tahunan — semantik yang sama
-     * dengan rpdData() pada SpjPeriodicReportPrintService.
-     *
-     * @param  list<int>  $months
-     */
-    private function planForMonths(array $row, array $months, int $quarter): float
-    {
-        $amount = 0.0;
-        $hasCoordinated = false;
-        $hasMatch = false;
-        foreach ((array) ($row['periods'] ?? []) as $periodRow) {
-            if (! is_array($periodRow)) {
-                continue;
-            }
-            $month = (int) ($periodRow['__MONTH_NUMBER'] ?? 0);
-            $periodQuarter = (int) ($periodRow['__QUARTER_NUMBER'] ?? 0);
-            if ($month > 0 || $periodQuarter > 0) {
-                $hasCoordinated = true;
-            }
-            if (in_array($month, $months, true) || ($month === 0 && $periodQuarter === $quarter)) {
-                $hasMatch = true;
-                $amount += (float) (ArkasMirrorResolver::field($periodRow, ['JUMLAH', 'AMOUNT', 'JUMLAH_TOTAL']) ?? 0);
-            }
-        }
-        if (! $hasCoordinated) {
-            return (float) ($row['amount'] ?? 0);
-        }
-
-        return $hasMatch ? $amount : 0.0;
     }
 
     /**
@@ -502,19 +573,20 @@ class RpdDisbursementService
     }
 
     /**
-     * Jumlah yang sudah diajukan dokumen RPD lain per baris
-     * rapbs: dokumen pada tahun + sumber dana yang sama dengan
-     * rentang bulan beririsan.
+     * Jumlah yang sudah dialokasikan baris Rencana Belanja lain
+     * per baris rapbs: semua rencana pada dokumen tahun + sumber
+     * dana yang sama dengan rentang bulan beririsan — termasuk
+     * rencana lain pada dokumen yang sama — kecuali alokasi
+     * milik rencana yang sedang diubah ($excludePlanId).
      *
      * @param  list<int>  $months
      * @return array<string,float>
      */
-    private function claimedByRapbs(int $fiscalYearId, ?int $fundSourceId, array $months, ?int $excludeDocumentId): array
+    private function claimedByRapbs(int $fiscalYearId, ?int $fundSourceId, array $months, ?int $excludePlanId): array
     {
         $documents = RpdDocument::query()
             ->where('fiscal_year_id', $fiscalYearId)
             ->where('fund_source_id', $fundSourceId)
-            ->when($excludeDocumentId !== null, fn ($query) => $query->where('id', '!=', $excludeDocumentId))
             ->get()
             ->filter(function (RpdDocument $document) use ($months): bool {
                 return array_intersect($document->months(), $months) !== [];
@@ -526,6 +598,8 @@ class RpdDisbursementService
         $claimed = [];
         $items = RpdItem::query()
             ->whereIn('rpd_document_id', $documents->pluck('id'))
+            ->whereNotNull('rpd_plan_id')
+            ->when($excludePlanId !== null, fn ($query) => $query->where('rpd_plan_id', '!=', $excludePlanId))
             ->get(['source_rapbs_id', 'requested_amount']);
         foreach ($items as $item) {
             $claimed[$item->source_rapbs_id] = ($claimed[$item->source_rapbs_id] ?? 0.0) + (float) $item->requested_amount;

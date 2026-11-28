@@ -116,7 +116,7 @@
             @foreach($categories as $key => $category)
                 @php
                     $group = $recap['categories'][$key];
-                    $types = collect($group['items'])->pluck('payment_type')->unique();
+                    $types = collect($group['plans'])->pluck('payment_type')->unique();
                     $headerPayment = $types->count() === 1 ? $paymentLabel($types->first()) : '';
                 @endphp
                 <tr>
@@ -128,15 +128,15 @@
                     <td class="kanan tebal">{{ number_format($group['total'], 0, ',', '.') }}</td>
                     <td>{{ $headerPayment }}</td>
                 </tr>
-                @foreach($group['items'] as $item)
+                @foreach($group['plans'] as $plan)
                     <tr>
                         <td></td>
                         <td></td>
-                        <td>{{ $item->description }}</td>
-                        <td>{{ $item->recipient_account_number }}</td>
-                        <td>{{ $item->recipient_account_name }}</td>
-                        <td class="kanan">{{ number_format($item->requested_amount, 0, ',', '.') }}</td>
-                        <td>{{ $paymentLabel($item->payment_type) }}</td>
+                        <td>{{ $plan->description }}</td>
+                        <td>{{ $plan->recipient_account_number }}</td>
+                        <td>{{ $plan->recipient_account_name }}</td>
+                        <td class="kanan">{{ number_format($plan->amount, 0, ',', '.') }}</td>
+                        <td>{{ $paymentLabel($plan->payment_type) }}</td>
                     </tr>
                 @endforeach
             @endforeach

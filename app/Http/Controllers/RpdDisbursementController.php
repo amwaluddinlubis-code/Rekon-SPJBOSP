@@ -39,8 +39,8 @@ class RpdDisbursementController extends Controller
         $documents = RpdDocument::query()
             ->where('fiscal_year_id', $this->context->fiscalYearId())
             ->where('fund_source_id', $this->context->fundSourceId())
-            ->withCount('items')
-            ->withSum('items', 'requested_amount')
+            ->withCount('plans')
+            ->withSum('plans', 'amount')
             ->orderByDesc('id')
             ->get();
 
@@ -73,23 +73,25 @@ class RpdDisbursementController extends Controller
     public function show(int $id): View
     {
         $document = $this->findDocument($id);
-        $document->load('items');
+        $document->load(['plans.items']);
 
-        $candidates = collect($this->service->candidates(
+        $candidates = $this->service->candidates(
             (int) $document->fiscal_year_id,
             $document->fund_source_id === null ? null : (int) $document->fund_source_id,
             $document->months(),
-            (int) $document->id,
-        ))->reject(fn (array $candidate): bool => $document->items->contains('source_rapbs_id', $candidate['source_rapbs_id']))
-            ->values();
+        );
+        $recap = $this->service->recap($document);
+        $rkasTotal = array_sum($document->monthNeeds());
 
         return view('periodic-reports.rpd.show', [
             'document' => $document,
             'candidates' => $candidates,
-            'recap' => $this->service->recap($document),
+            'recap' => $recap,
             'categories' => RpdDisbursementService::CATEGORIES,
             'monthNames' => RkasReportService::MONTH_NAMES,
             'recipients' => RpdRecipient::query()->orderBy('name')->get(),
+            'rkasTotal' => $rkasTotal,
+            'unplanned' => $rkasTotal - $recap['grand'],
         ]);
     }
 
@@ -121,12 +123,122 @@ class RpdDisbursementController extends Controller
             ->with('sukses', 'Kebutuhan RKAS per bulan disegarkan dari data ARKAS terbaru.');
     }
 
-    public function addItems(Request $request, int $id): RedirectResponse
+    /**
+     * Langkah 2 alur Rencana Belanja: pilihan dari pemilih
+     * disusun ulang di server (total dihitung dari volume ×
+     * harga satuan RKAS) lalu ditampilkan pada form item
+     * terpilih untuk dilengkapi rincian belanja manual,
+     * penerima, dan cara bayar.
+     */
+    public function planForm(Request $request, int $id): View|RedirectResponse
     {
         $document = $this->findDocument($id);
+        $staged = $this->service->stageSelection($document, $this->selectionsFromRequest($request));
+        if ($staged['errors'] !== [] || $staged['items'] === []) {
+            return redirect()
+                ->route('spj.periodic-reports.rpd.show', $document->id)
+                ->with('galat', $staged['errors'] !== [] ? implode(' ', $staged['errors']) : 'Pilih dulu item belanja dan isi jumlah rencananya.');
+        }
+
+        return view('periodic-reports.rpd.plan-form', [
+            'document' => $document,
+            'plan' => null,
+            'stagedItems' => $staged['items'],
+            'categoryKey' => $this->service->deriveCategory($staged['items']),
+            'defaultPayment' => $this->service->defaultPaymentFor($staged['items']),
+            'categories' => RpdDisbursementService::CATEGORIES,
+            'recipients' => RpdRecipient::query()->orderBy('name')->get(),
+        ]);
+    }
+
+    public function storePlan(Request $request, int $id): RedirectResponse
+    {
+        $document = $this->findDocument($id);
+        $fields = $this->planFields($request);
+        $staged = $this->service->stageSelection($document, $this->selectionsFromRequest($request));
+        if ($staged['errors'] !== [] || $staged['items'] === []) {
+            return redirect()
+                ->route('spj.periodic-reports.rpd.show', $document->id)
+                ->with('galat', $staged['errors'] !== [] ? implode(' ', $staged['errors']) : 'Item terpilih tidak valid lagi.');
+        }
+
+        $plan = $this->service->createPlan($document, $staged['items'], $fields);
+        $this->audit->record($this->context->fiscalYearId(), 'rpd_document', $document->id, 'add_plan', 'Menambahkan rencana belanja "'.$plan->description.'" (Rp '.number_format((float) $plan->amount, 0, ',', '.').') ke RPD Pengajuan '.$document->quarter_label.'.');
+
+        return redirect()
+            ->route('spj.periodic-reports.rpd.show', $document->id)
+            ->with('sukses', 'Rencana belanja "'.$plan->description.'" tersimpan. Klik Tambah untuk menyusun rencana berikutnya.');
+    }
+
+    public function editPlan(int $id, int $planId): View
+    {
+        $document = $this->findDocument($id);
+        $plan = $document->plans()->with('items')->findOrFail($planId);
+        $selections = $plan->items->map(fn ($item): array => [
+            'rapbs_id' => (string) $item->source_rapbs_id,
+            'volume' => (float) $item->volume,
+            'amount' => (float) $item->requested_amount,
+        ])->all();
+        $staged = $this->service->stageSelection($document, $selections, (int) $plan->id);
+
+        return view('periodic-reports.rpd.plan-form', [
+            'document' => $document,
+            'plan' => $plan,
+            'stagedItems' => $staged['items'],
+            'categoryKey' => $plan->category_key,
+            'defaultPayment' => $plan->payment_type,
+            'categories' => RpdDisbursementService::CATEGORIES,
+            'recipients' => RpdRecipient::query()->orderBy('name')->get(),
+        ]);
+    }
+
+    public function updatePlan(Request $request, int $id, int $planId): RedirectResponse
+    {
+        $document = $this->findDocument($id);
+        $plan = $document->plans()->findOrFail($planId);
+        $fields = $this->planFields($request);
+        $staged = $this->service->stageSelection($document, $this->selectionsFromRequest($request), (int) $plan->id);
+        if ($staged['errors'] !== [] || $staged['items'] === []) {
+            return redirect()
+                ->route('spj.periodic-reports.rpd.show', $document->id)
+                ->with('galat', $staged['errors'] !== [] ? implode(' ', $staged['errors']) : 'Item terpilih tidak valid lagi.');
+        }
+
+        $this->service->updatePlan($document, $plan, $staged['items'], $fields);
+        $this->audit->record($this->context->fiscalYearId(), 'rpd_document', $document->id, 'update_plan', 'Memperbarui rencana belanja "'.$plan->description.'" pada RPD Pengajuan '.$document->quarter_label.'.');
+
+        return redirect()
+            ->route('spj.periodic-reports.rpd.show', $document->id)
+            ->with('sukses', 'Rencana belanja "'.$plan->description.'" diperbarui.');
+    }
+
+    public function destroyPlan(int $id, int $planId): RedirectResponse
+    {
+        $document = $this->findDocument($id);
+        $plan = $document->plans()->findOrFail($planId);
+        $description = $plan->description;
+        $plan->delete();
+        $this->audit->record($this->context->fiscalYearId(), 'rpd_document', $document->id, 'remove_plan', 'Menghapus rencana belanja "'.$description.'" dari RPD Pengajuan '.$document->quarter_label.'.');
+
+        return redirect()
+            ->route('spj.periodic-reports.rpd.show', $document->id)
+            ->with('sukses', 'Rencana belanja "'.$description.'" dihapus. Alokasi itemnya bebas dipakai rencana lain.');
+    }
+
+    /**
+     * Pilihan pemilih dari request: daftar rapbs tercentang
+     * beserta volume rencana dan jumlah langsung (untuk item
+     * tanpa harga satuan RKAS).
+     *
+     * @return list<array{rapbs_id:string,volume:float,amount:float}>
+     */
+    private function selectionsFromRequest(Request $request): array
+    {
         $validated = $request->validate([
             'pilih' => ['array'],
             'pilih.*' => ['string'],
+            'volume' => ['array'],
+            'volume.*' => ['nullable', 'numeric', 'min:0'],
             'jumlah' => ['array'],
             'jumlah.*' => ['nullable', 'numeric', 'min:0'],
         ]);
@@ -135,66 +247,23 @@ class RpdDisbursementController extends Controller
         foreach ((array) ($validated['pilih'] ?? []) as $rapbsId) {
             $selections[] = [
                 'rapbs_id' => (string) $rapbsId,
+                'volume' => (float) ($validated['volume'][$rapbsId] ?? 0),
                 'amount' => (float) ($validated['jumlah'][$rapbsId] ?? 0),
             ];
         }
-        if ($selections === []) {
-            return redirect()
-                ->route('spj.periodic-reports.rpd.show', $document->id)
-                ->with('galat', 'Centang dulu item yang akan ditambahkan.');
-        }
 
-        $result = $this->service->addItems($document, $selections);
-        if ($result['added'] > 0) {
-            $this->audit->record($this->context->fiscalYearId(), 'rpd_document', $document->id, 'add_items', 'Menambahkan '.$result['added'].' item ke RPD Pengajuan '.$document->quarter_label.'.');
-        }
-
-        $redirect = redirect()->route('spj.periodic-reports.rpd.show', $document->id);
-        if ($result['added'] > 0) {
-            $redirect->with('sukses', $result['added'].' item ditambahkan ke dokumen.');
-        }
-        if ($result['errors'] !== []) {
-            $redirect->with('galat', implode(' ', $result['errors']));
-        }
-
-        return $redirect;
+        return $selections;
     }
 
-    public function updateItem(Request $request, int $id, int $itemId): RedirectResponse
+    /** @return array{description:string,payment_type:string,recipient_account_number:?string,recipient_account_name:?string} */
+    private function planFields(Request $request): array
     {
-        $document = $this->findDocument($id);
-        $item = $document->items()->findOrFail($itemId);
-        $data = $request->validate([
-            'requested_amount' => ['required', 'numeric', 'min:0'],
-            'category_key' => ['required', 'string', 'in:'.implode(',', array_keys(RpdDisbursementService::CATEGORIES))],
+        return $request->validate([
+            'description' => ['required', 'string', 'max:255'],
             'payment_type' => ['required', 'string', 'in:tunai,non_tunai'],
             'recipient_account_number' => ['nullable', 'string', 'max:80'],
             'recipient_account_name' => ['nullable', 'string', 'max:255'],
         ]);
-
-        $error = $this->service->updateItem($document, $item, $data);
-        if ($error !== null) {
-            return redirect()
-                ->route('spj.periodic-reports.rpd.show', $document->id)
-                ->with('galat', $error);
-        }
-
-        return redirect()
-            ->route('spj.periodic-reports.rpd.show', $document->id)
-            ->with('sukses', 'Item "'.$item->description.'" diperbarui.');
-    }
-
-    public function removeItem(int $id, int $itemId): RedirectResponse
-    {
-        $document = $this->findDocument($id);
-        $item = $document->items()->findOrFail($itemId);
-        $description = $item->description;
-        $item->delete();
-        $this->audit->record($this->context->fiscalYearId(), 'rpd_document', $document->id, 'remove_item', 'Menghapus item "'.$description.'" dari RPD Pengajuan '.$document->quarter_label.'.');
-
-        return redirect()
-            ->route('spj.periodic-reports.rpd.show', $document->id)
-            ->with('sukses', 'Item "'.$description.'" dihapus dari dokumen.');
     }
 
     public function destroy(int $id): RedirectResponse
@@ -212,7 +281,7 @@ class RpdDisbursementController extends Controller
     public function print(int $id): View
     {
         $document = $this->findDocument($id);
-        $document->load('items');
+        $document->load(['plans.items']);
 
         return view('periodic-reports.rpd.print', $this->documentPayload($document));
     }
@@ -220,7 +289,7 @@ class RpdDisbursementController extends Controller
     public function excel(int $id, RpdDisbursementExcelService $excel): Response
     {
         $document = $this->findDocument($id);
-        $document->load('items');
+        $document->load(['plans.items']);
         $payload = $this->documentPayload($document);
         $path = $excel->export($payload);
 

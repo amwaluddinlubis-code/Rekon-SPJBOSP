@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\FiscalYear;
 use App\Models\FundSource;
 use App\Models\RpdDocument;
+use App\Models\RpdPlan;
 use App\Models\RpdRecipient;
 use App\Models\School;
 use App\Models\User;
@@ -93,16 +94,18 @@ class RpdDisbursementTest extends TestCase
             'IS_AKTIF' => 1, 'IS_APPROVE' => 1,
             'LAST_UPDATE' => '2026-01-10 08:00:00', 'CREATE_DATE' => '2026-01-05 05:00:00',
         ]);
-        // ATK: pecahan per bulan 500rb x3; BKU Februari 500rb.
+        // ATK: pecahan per bulan 50 paket x 10rb = 500rb; BKU Februari 500rb.
         $this->seedMirrorRow('arkas_mirror_rapbs', 'R-ATK', [
             'ID_RAPBS' => 'R-ATK', 'ID_ANGGARAN' => 'ANG-1', 'KODE_KEGIATAN' => '03.03.14.',
             'NAMA_KEGIATAN' => 'Pengelolaan Kantor', 'KODE_REKENING' => '5.1.02.01.01.0024',
             'URAIAN' => 'Pembelian ATK Kantor', 'JUMLAH' => 1500000,
+            'VOLUME' => 150, 'SATUAN' => 'paket', 'HARGA_SATUAN' => 10000,
         ]);
-        foreach ([81 => 500000, 82 => 500000, 83 => 500000] as $periodId => $amount) {
+        foreach ([81, 82, 83] as $periodId) {
             $this->seedMirrorRow('arkas_mirror_rapbs_periode', 'PP-ATK-'.$periodId, [
                 'ID_RAPBS_PERIODE' => 'PP-ATK-'.$periodId, 'ID_RAPBS' => 'R-ATK',
-                'ID_PERIODE' => (string) $periodId, 'JUMLAH' => $amount,
+                'ID_PERIODE' => (string) $periodId, 'JUMLAH' => 500000,
+                'VOLUME' => 50, 'SATUAN' => 'paket', 'HARGA_SATUAN' => 10000,
             ]);
         }
         // Konsumsi: kode persis 0052, tanpa pecahan periode.
@@ -110,14 +113,17 @@ class RpdDisbursementTest extends TestCase
             'ID_RAPBS' => 'R-KONSUMSI', 'ID_ANGGARAN' => 'ANG-1', 'KODE_KEGIATAN' => '03.03.21.',
             'NAMA_KEGIATAN' => 'Rapat ARKAS', 'KODE_REKENING' => '5.1.02.01.01.0052',
             'URAIAN' => 'Belanja Makanan dan Minuman Rapat', 'JUMLAH' => 800000,
+            'VOLUME' => 80, 'SATUAN' => 'paket', 'HARGA_SATUAN' => 10000,
         ]);
         // Buku: belanja modal aset tetap lainnya -> KIB E.
         $this->seedMirrorRow('arkas_mirror_rapbs', 'R-BUKU', [
             'ID_RAPBS' => 'R-BUKU', 'ID_ANGGARAN' => 'ANG-1', 'KODE_KEGIATAN' => '05.02.05.',
             'NAMA_KEGIATAN' => 'Pengadaan Buku', 'KODE_REKENING' => '5.2.05.01.01.0004',
             'URAIAN' => 'Pengadaan Buku Teks Utama', 'JUMLAH' => 2000000,
+            'VOLUME' => 40, 'SATUAN' => 'eksemplar', 'HARGA_SATUAN' => 50000,
         ]);
-        // Listrik: jasa kantor berkata kunci utilitas.
+        // Listrik: jasa kantor berkata kunci utilitas, TANPA harga satuan
+        // (baris jumlah langsung pada pemilih).
         $this->seedMirrorRow('arkas_mirror_rapbs', 'R-LISTRIK', [
             'ID_RAPBS' => 'R-LISTRIK', 'ID_ANGGARAN' => 'ANG-1', 'KODE_KEGIATAN' => '03.03.14.',
             'NAMA_KEGIATAN' => 'Pengelolaan Kantor', 'KODE_REKENING' => '5.1.02.02.01.0005',
@@ -146,9 +152,9 @@ class RpdDisbursementTest extends TestCase
     }
 
     /** @return array<string,array<string,mixed>> */
-    private function candidatesByRapbs(): array
+    private function candidatesByRapbs(?int $excludePlanId = null): array
     {
-        $candidates = app(RpdDisbursementService::class)->candidates(1, 1, [1, 2, 3]);
+        $candidates = app(RpdDisbursementService::class)->candidates(1, 1, [1, 2, 3], $excludePlanId);
         $byId = [];
         foreach ($candidates as $candidate) {
             $byId[$candidate['source_rapbs_id']] = $candidate;
@@ -171,6 +177,26 @@ class RpdDisbursementTest extends TestCase
         return $document;
     }
 
+    /**
+     * Jalankan alur penuh: pemilih -> form item terpilih -> simpan.
+     *
+     * @param  array<string,float>  $volumes  rapbs => volume rencana
+     * @param  array<string,mixed>  $fields
+     */
+    private function storePlanViaFlow(RpdDocument $document, array $volumes, array $fields, array $amounts = []): RpdPlan
+    {
+        $pilih = array_keys($volumes);
+        $payload = ['pilih' => $pilih, 'volume' => $volumes, 'jumlah' => $amounts];
+
+        $form = $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/rencana/form', $payload);
+        $form->assertOk()->assertSee('Susun Rencana Belanja');
+
+        $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/rencana', array_merge($payload, $fields))
+            ->assertSessionHas('sukses');
+
+        return RpdPlan::query()->latest('id')->firstOrFail();
+    }
+
     public function test_candidates_compute_plan_realization_availability_and_categories(): void
     {
         $byId = $this->candidatesByRapbs();
@@ -179,20 +205,24 @@ class RpdDisbursementTest extends TestCase
         $this->assertSame(500000.0, $byId['R-ATK']['realized']);
         $this->assertSame(1000000.0, $byId['R-ATK']['available']);
         $this->assertSame('persediaan', $byId['R-ATK']['category_key']);
-        $this->assertSame('non_tunai', $byId['R-ATK']['payment_type']);
+        // Volume/harga mengikuti pecahan periode: 3 x 50 paket @10rb.
+        $this->assertSame(150.0, $byId['R-ATK']['volume']);
+        $this->assertSame('paket', $byId['R-ATK']['unit']);
+        $this->assertSame(10000.0, $byId['R-ATK']['unit_price']);
 
         $this->assertSame(800000.0, $byId['R-KONSUMSI']['available']);
         $this->assertSame('konsumsi', $byId['R-KONSUMSI']['category_key']);
-        $this->assertSame('tunai', $byId['R-KONSUMSI']['payment_type']);
+        $this->assertSame(80.0, $byId['R-KONSUMSI']['volume']);
+        $this->assertSame(10000.0, $byId['R-KONSUMSI']['unit_price']);
 
         $this->assertSame(2000000.0, $byId['R-BUKU']['available']);
         $this->assertSame('kib_e', $byId['R-BUKU']['category_key']);
+        $this->assertSame(50000.0, $byId['R-BUKU']['unit_price']);
 
         $this->assertSame('utilitas', $byId['R-LISTRIK']['category_key']);
         $this->assertSame(300000.0, $byId['R-LISTRIK']['available']);
+        $this->assertSame(0.0, $byId['R-LISTRIK']['unit_price']);
 
-        // Sudah terealisasi penuh di BKU: tetap tampil sebagai kandidat
-        // tetapi sisa nol sehingga tidak dapat dipilih.
         $this->assertSame(0.0, $byId['R-HABIS']['available']);
     }
 
@@ -200,106 +230,134 @@ class RpdDisbursementTest extends TestCase
     {
         $document = $this->createDocument();
 
-        // Bulan 1: pecahan Jan ATK 500rb + baris tanpa pecahan (tahunan
-        // masuk bulan pertama) 800rb + 2jt + 300rb + 600rb.
         $this->assertSame(4200000.0, $document->need_month_1);
         $this->assertSame(500000.0, $document->need_month_2);
         $this->assertSame(500000.0, $document->need_month_3);
         $this->assertSame([1, 2, 3], $document->months());
     }
 
-    public function test_add_items_with_custom_amount_and_rejections(): void
+    public function test_plan_flow_combines_items_into_one_manual_line(): void
     {
         $document = $this->createDocument();
 
-        $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/tambah-item', [
-            'pilih' => ['R-ATK'],
-            'jumlah' => ['R-ATK' => 750000],
-        ])->assertSessionHas('sukses');
-
-        $item = $document->items()->sole();
-        $this->assertSame(750000.0, $item->requested_amount);
-        $this->assertSame(1500000.0, $item->plan_amount);
-        $this->assertSame(500000.0, $item->realized_amount);
-        $this->assertSame('persediaan', $item->category_key);
-
-        // Item habis tidak dapat ditambahkan.
-        $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/tambah-item', [
-            'pilih' => ['R-HABIS'],
-            'jumlah' => ['R-HABIS' => 100000],
-        ])->assertSessionHas('galat');
-        $this->assertSame(1, $document->items()->count());
-
-        // Jumlah melebihi sisa tersedia ditolak.
-        $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/tambah-item', [
-            'pilih' => ['R-KONSUMSI'],
-            'jumlah' => ['R-KONSUMSI' => 900000],
-        ])->assertSessionHas('galat');
-        $this->assertSame(1, $document->items()->count());
-    }
-
-    public function test_claims_from_other_document_reduce_availability(): void
-    {
-        $first = $this->createDocument();
-        $this->post('/laporan-periode/rpd-pencairan/'.$first->id.'/tambah-item', [
-            'pilih' => ['R-ATK'],
-            'jumlah' => ['R-ATK' => 750000],
-        ]);
-
-        $second = $this->createDocument();
-        $candidates = app(RpdDisbursementService::class)->candidates(1, 1, [1, 2, 3], $second->id);
-        $atk = collect($candidates)->firstWhere('source_rapbs_id', 'R-ATK');
-        $this->assertSame(750000.0, $atk['claimed']);
-        $this->assertSame(250000.0, $atk['available']);
-
-        $this->post('/laporan-periode/rpd-pencairan/'.$second->id.'/tambah-item', [
-            'pilih' => ['R-ATK'],
-            'jumlah' => ['R-ATK' => 300000],
-        ])->assertSessionHas('galat');
-
-        $this->post('/laporan-periode/rpd-pencairan/'.$second->id.'/tambah-item', [
-            'pilih' => ['R-ATK'],
-            'jumlah' => ['R-ATK' => 250000],
-        ])->assertSessionHas('sukses');
-        $this->assertSame(1, $second->items()->count());
-    }
-
-    public function test_update_item_validates_amount_and_remembers_recipient(): void
-    {
-        $document = $this->createDocument();
-        $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/tambah-item', [
-            'pilih' => ['R-BUKU'],
-            'jumlah' => ['R-BUKU' => 1500000],
-        ]);
-        $item = $document->items()->sole();
-
-        $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/item/'.$item->id, [
-            'requested_amount' => 1800000,
-            'category_key' => 'kib_e',
+        $plan = $this->storePlanViaFlow($document, ['R-ATK' => 100, 'R-KONSUMSI' => 80], [
+            'description' => 'Pembelian ATK dan Konsumsi Rapat',
             'payment_type' => 'non_tunai',
             'recipient_account_number' => '900123456789',
             'recipient_account_name' => 'CV Sumber Ilmu',
-        ])->assertSessionHas('sukses');
+        ]);
 
-        $item->refresh();
-        $this->assertSame(1800000.0, $item->requested_amount);
-        $this->assertSame('900123456789', $item->recipient_account_number);
+        // Jumlah = kalkulasi item terpilih: 100x10rb + 80x10rb.
+        $this->assertSame(1800000.0, $plan->amount);
+        // Kategori campuran mengikuti alokasi terbesar (ATK 1jt > Konsumsi 800rb).
+        $this->assertSame('persediaan', $plan->category_key);
+        $this->assertSame('Pembelian ATK dan Konsumsi Rapat', $plan->description);
+        $this->assertCount(2, $plan->items);
+        $atk = $plan->items->firstWhere('source_rapbs_id', 'R-ATK');
+        $this->assertSame(100.0, $atk->volume);
+        $this->assertSame(10000.0, $atk->unit_price);
+        $this->assertSame(1000000.0, $atk->requested_amount);
+        $this->assertSame(1500000.0, $atk->plan_amount);
+        $this->assertSame(500000.0, $atk->realized_amount);
+
         $this->assertDatabaseHas('rpd_recipients', [
             'name' => 'CV Sumber Ilmu',
             'account_number' => '900123456789',
         ], 'school');
         $this->assertNotNull(RpdRecipient::query()->first());
-
-        // Melebihi rencana - realisasi (2jt) ditolak.
-        $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/item/'.$item->id, [
-            'requested_amount' => 2100000,
-            'category_key' => 'kib_e',
-            'payment_type' => 'non_tunai',
-        ])->assertSessionHas('galat');
-        $this->assertSame(1800000.0, $item->refresh()->requested_amount);
     }
 
-    public function test_index_and_work_pages_render(): void
+    public function test_plan_total_above_available_is_rejected(): void
+    {
+        $document = $this->createDocument();
+
+        // ATK tersedia 1.000.000; 101 paket x 10rb = 1.010.000 -> ditolak
+        // sudah pada tahap form maupun simpan langsung.
+        $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/rencana/form', [
+            'pilih' => ['R-ATK'], 'volume' => ['R-ATK' => 101],
+        ])->assertSessionHas('galat');
+
+        $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/rencana', [
+            'pilih' => ['R-ATK'], 'volume' => ['R-ATK' => 101],
+            'description' => 'Paksa', 'payment_type' => 'non_tunai',
+        ])->assertSessionHas('galat');
+
+        // Item habis tidak dapat direncanakan.
+        $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/rencana', [
+            'pilih' => ['R-HABIS'], 'jumlah' => ['R-HABIS' => 100000],
+            'description' => 'Paksa', 'payment_type' => 'non_tunai',
+        ])->assertSessionHas('galat');
+
+        $this->assertSame(0, RpdPlan::query()->count());
+    }
+
+    public function test_claims_across_plans_and_documents_block_double_use(): void
+    {
+        $first = $this->createDocument();
+        $plan = $this->storePlanViaFlow($first, ['R-ATK' => 100], [
+            'description' => 'ATK Habis Terencana', 'payment_type' => 'non_tunai',
+        ]);
+
+        // Dokumen yang sama maupun dokumen lain: ATK sudah habis teralokasi.
+        $this->assertSame(0.0, $this->candidatesByRapbs()['R-ATK']['available']);
+        $second = $this->createDocument();
+        $this->post('/laporan-periode/rpd-pencairan/'.$second->id.'/rencana', [
+            'pilih' => ['R-ATK'], 'volume' => ['R-ATK' => 1],
+            'description' => 'Rebutan', 'payment_type' => 'non_tunai',
+        ])->assertSessionHas('galat');
+
+        // Menghapus rencana membebaskan alokasinya.
+        $this->post('/laporan-periode/rpd-pencairan/'.$first->id.'/rencana/'.$plan->id.'/hapus')
+            ->assertSessionHas('sukses');
+        $this->assertSame(1000000.0, $this->candidatesByRapbs()['R-ATK']['available']);
+    }
+
+    public function test_update_plan_replaces_allocations_excluding_itself(): void
+    {
+        $document = $this->createDocument();
+        $plan = $this->storePlanViaFlow($document, ['R-ATK' => 50], [
+            'description' => 'ATK Sebagian', 'payment_type' => 'non_tunai',
+        ]);
+        $this->assertSame(500000.0, $plan->amount);
+
+        // Halaman ubah menstage ulang alokasi miliknya sendiri tanpa
+        // terhalang klaimnya sendiri.
+        $this->get('/laporan-periode/rpd-pencairan/'.$document->id.'/rencana/'.$plan->id.'/ubah')
+            ->assertOk()
+            ->assertSee('Ubah Rencana Belanja')
+            ->assertSee('ATK Sebagian')
+            ->assertSee('500.000');
+
+        $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/rencana/'.$plan->id, [
+            'pilih' => ['R-ATK', 'R-BUKU'],
+            'volume' => ['R-ATK' => 100, 'R-BUKU' => 40],
+            'description' => 'ATK Penuh dan Buku',
+            'payment_type' => 'non_tunai',
+            'recipient_account_number' => '555',
+            'recipient_account_name' => 'Toko Buku',
+        ])->assertSessionHas('sukses');
+
+        $plan->refresh();
+        $this->assertSame(3000000.0, $plan->amount);
+        $this->assertSame('ATK Penuh dan Buku', $plan->description);
+        $this->assertCount(2, $plan->items);
+    }
+
+    public function test_amount_mode_item_without_unit_price(): void
+    {
+        $document = $this->createDocument();
+
+        $plan = $this->storePlanViaFlow($document, ['R-LISTRIK' => 0], [
+            'description' => 'Token Listrik Triwulan I',
+            'payment_type' => 'non_tunai',
+        ], ['R-LISTRIK' => 250000]);
+
+        $this->assertSame(250000.0, $plan->amount);
+        $this->assertSame('utilitas', $plan->category_key);
+        $this->assertSame(250000.0, $plan->items->sole()->requested_amount);
+    }
+
+    public function test_index_and_work_pages_render_with_rkas_minus_plan_info(): void
     {
         $this->get('/laporan-periode/rpd-pencairan')
             ->assertOk()
@@ -307,19 +365,38 @@ class RpdDisbursementTest extends TestCase
             ->assertSee('Buat Dokumen Baru');
 
         $document = $this->createDocument();
-        $this->get('/laporan-periode/rpd-pencairan/'.$document->id)
-            ->assertOk()
-            ->assertSee('Pilih Item dari RPD Triwulan')
-            ->assertSee('Pembelian ATK Kantor')
-            ->assertSee('Habis / sudah terpakai');
+        $this->storePlanViaFlow($document, ['R-ATK' => 100, 'R-KONSUMSI' => 80], [
+            'description' => 'Pembelian ATK dan Konsumsi Rapat',
+            'payment_type' => 'tunai',
+        ]);
+
+        $response = $this->get('/laporan-periode/rpd-pencairan/'.$document->id);
+        $response->assertOk();
+        $html = (string) $response->getContent();
+        $this->assertStringContainsString('Tabel Rencana Belanja', $html);
+        $this->assertStringContainsString('Pembelian ATK dan Konsumsi Rapat', $html);
+        $this->assertStringContainsString('Pilih Item Belanja', $html);
+        $this->assertStringContainsString('Jlh Rencana', $html);
+        // RKAS 5.200.000 - Rencana 1.800.000 = Sisa 3.400.000.
+        $this->assertStringContainsString('Sisa Belum Direncanakan', $html);
+        $this->assertStringContainsString('5.200.000', $html);
+        $this->assertStringContainsString('1.800.000', $html);
+        $this->assertStringContainsString('3.400.000', $html);
+        $this->assertStringContainsString('Habis / sudah terpakai', $html);
     }
 
-    public function test_print_renders_dinas_format_and_recap(): void
+    public function test_print_renders_plan_lines_and_recap(): void
     {
         $document = $this->createDocument();
-        $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/tambah-item', [
-            'pilih' => ['R-ATK', 'R-KONSUMSI'],
-            'jumlah' => ['R-ATK' => 1000000, 'R-KONSUMSI' => 800000],
+        $this->storePlanViaFlow($document, ['R-ATK' => 100, 'R-KONSUMSI' => 80], [
+            'description' => 'Pembelian ATK dan Konsumsi Rapat',
+            'payment_type' => 'non_tunai',
+            'recipient_account_number' => '900123456789',
+            'recipient_account_name' => 'CV Sumber Ilmu',
+        ]);
+        $this->storePlanViaFlow($document, ['R-BUKU' => 40], [
+            'description' => 'Pengadaan Buku Perpustakaan',
+            'payment_type' => 'non_tunai',
         ]);
 
         $response = $this->get('/laporan-periode/rpd-pencairan/'.$document->id.'/cetak');
@@ -329,10 +406,12 @@ class RpdDisbursementTest extends TestCase
         $this->assertStringContainsString('TRIWULAN I ( SATU )', $html);
         $this->assertStringContainsString('SD Negeri 318 Bangun Saroha', $html);
         $this->assertStringContainsString('RKAS Bulan Januari 2026', $html);
-        $this->assertStringContainsString('Pembelian ATK Kantor', $html);
-        $this->assertStringContainsString('Belanja Makanan dan Minuman Rapat', $html);
+        // Baris yang tercetak adalah rincian manual rencana, bukan uraian RKAS.
+        $this->assertStringContainsString('Pembelian ATK dan Konsumsi Rapat', $html);
+        $this->assertStringContainsString('Pengadaan Buku Perpustakaan', $html);
+        $this->assertStringContainsString('CV Sumber Ilmu', $html);
         $this->assertStringContainsString('GRAND TOTAL', $html);
-        $this->assertStringContainsString('1.800.000', $html);
+        $this->assertStringContainsString('3.800.000', $html);
         $this->assertStringContainsString('Wilda, S.Pd.', $html);
         $this->assertStringContainsString('NIP. 198111072005022004', $html);
     }
@@ -340,14 +419,8 @@ class RpdDisbursementTest extends TestCase
     public function test_excel_export_matches_dinas_layout_with_formulas_and_orange_inputs(): void
     {
         $document = $this->createDocument();
-        $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/tambah-item', [
-            'pilih' => ['R-ATK', 'R-KONSUMSI'],
-            'jumlah' => ['R-ATK' => 1000000, 'R-KONSUMSI' => 800000],
-        ]);
-        $item = $document->items()->where('source_rapbs_id', 'R-ATK')->sole();
-        $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/item/'.$item->id, [
-            'requested_amount' => 1000000,
-            'category_key' => 'persediaan',
+        $this->storePlanViaFlow($document, ['R-ATK' => 100], [
+            'description' => 'Pembelian ATK Kantor Gabungan',
             'payment_type' => 'non_tunai',
             'recipient_account_number' => '111222333',
             'recipient_account_name' => 'UD Berkah ATK',
@@ -367,10 +440,9 @@ class RpdDisbursementTest extends TestCase
         $this->assertSame('TRIWULAN I ( SATU )', $sheet->getCell('A2')->getValue());
         $this->assertSame('SD Negeri 318 Bangun Saroha', $sheet->getCell('C5')->getValue());
 
-        // Cari baris rincian ATK: kolom E/F oranye dan berisi penerima.
         $foundRow = null;
         foreach ($sheet->getRowIterator() as $row) {
-            if ($sheet->getCell('D'.$row->getRowIndex())->getValue() === 'Pembelian ATK Kantor') {
+            if ($sheet->getCell('D'.$row->getRowIndex())->getValue() === 'Pembelian ATK Kantor Gabungan') {
                 $foundRow = $row->getRowIndex();
                 break;
             }
@@ -381,8 +453,6 @@ class RpdDisbursementTest extends TestCase
         $this->assertSame('FFC000', $sheet->getStyle('E'.$foundRow)->getFill()->getStartColor()->getRGB());
         $this->assertSame(1000000.0, (float) $sheet->getCell('G'.$foundRow)->getValue());
 
-        // Total kebutuhan adalah rumus SUM; grand total rumus penjumlahan
-        // baris Tunai + Non Tunai.
         $this->assertSame('=SUM(G11:G13)', $sheet->getCell('G14')->getValue());
         $grandFormula = null;
         foreach ($sheet->getRowIterator() as $row) {

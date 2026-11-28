@@ -112,27 +112,27 @@ class RpdDisbursementExcelService
             $sheet->setCellValue('B'.$row, $category['name']);
             $sheet->setCellValue('D'.$row, $category['sub']);
             $sheet->getStyle('A'.$row.':H'.$row)->getFont()->setBold(true);
-            $types = collect($group['items'])->pluck('payment_type')->unique();
+            $types = collect($group['plans'])->pluck('payment_type')->unique();
             if ($types->count() === 1) {
                 $sheet->setCellValue('H'.$row, $paymentLabel($types->first()));
             }
             $firstDetailRow = $row + 1;
-            foreach ($group['items'] as $item) {
+            foreach ($group['plans'] as $plan) {
                 $row++;
-                $sheet->setCellValue('D'.$row, $item->description);
-                $sheet->setCellValue('E'.$row, $item->recipient_account_number);
-                $sheet->setCellValue('F'.$row, $item->recipient_account_name);
+                $sheet->setCellValue('D'.$row, $plan->description);
+                $sheet->setCellValue('E'.$row, $plan->recipient_account_number);
+                $sheet->setCellValue('F'.$row, $plan->recipient_account_name);
                 $sheet->getStyle('E'.$row)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('FFC000');
                 $sheet->getStyle('F'.$row)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('FFC000');
-                $sheet->setCellValue('G'.$row, (float) $item->requested_amount);
-                $sheet->setCellValue('H'.$row, $paymentLabel($item->payment_type));
-                if ($item->isCash()) {
+                $sheet->setCellValue('G'.$row, (float) $plan->amount);
+                $sheet->setCellValue('H'.$row, $paymentLabel($plan->payment_type));
+                if ($plan->isCash()) {
                     $cashCells[] = 'G'.$row;
                 } else {
                     $nonCashCells[] = 'G'.$row;
                 }
             }
-            if ($group['items'] === []) {
+            if ($group['plans'] === []) {
                 $sheet->setCellValue('G'.$categoryRows[$key], 0);
             } else {
                 $sheet->setCellValue('G'.$categoryRows[$key], '=SUM(G'.$firstDetailRow.':G'.$row.')');

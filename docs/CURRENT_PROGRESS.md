@@ -3,25 +3,33 @@
 Fitur baru 2026-11-28: **RPD Pengajuan Pencairan** (permintaan pengguna dari
 contoh format Excel dinas SDN 318 Bangun Saroha TW III 2026) — dokumen
 tersimpan di hub Laporan Periode untuk menyusun pengajuan pencairan ke
-dinas dengan pola Rencana Belanja: operator memilih item dari RPD per
-triwulan (rencana RKAS per bulan di cermin ARKAS) yang **masih bersisa**
-(tersedia = rencana − realisasi BKU − klaim dokumen RPD lain pada tahun +
-sumber dana yang sama dan bulan beririsan), jumlah penarikan dapat
-disesuaikan tetapi tidak melebihi sisa, kategori dinas 1.1–1.8 dipetakan
-otomatis dari kode rekening (dapat dipindah per item), kolom oranye format
-dinas (nomor VA/rekening + nama rekening penerima) diisi per item dan
-diingat untuk pengajuan berikutnya, rekap Tunai/Non Tunai dihitung dari
-pilihan per item. Keluaran cetak Blade + ekspor xlsx meniru tata letak
-format dinas (total sebagai rumus Excel; kolom E/F rincian berisian oranye
-FFC000). Migrasi sekolah baru `2026_11_28_000002` (berjalan otomatis saat
-halaman dibuka dengan sekolah aktif). Detail di
+dinas. Dirombak di hari yang sama mengikuti alur persis pengguna:
+(1) tombol **Tambah** membuka pemilih item belanja (kolom Item Anggaran,
+Kategori, Sisa, Harga Satuan, Jlh Rencana, Total) dari RPD per triwulan
+yang **masih bersisa** (tersedia = rencana − realisasi BKU − alokasi
+rencana lain pada tahun + sumber dana yang sama dan bulan beririsan);
+(2) **Masukkan ke Rencana** membuka form item terpilih: rincian belanja
+diisi manual (satu pembelian dapat menggabungkan beberapa item
+anggaran), nomor VA/rekening + nama penerima manual, cara bayar
+Tunai/Non Tunai, jumlah otomatis = kalkulasi item terpilih (volume ×
+harga satuan; item tanpa harga satuan RKAS diisi jumlah langsung);
+(3) tersimpan sebagai baris **Rencana Belanja** (`rpd_plans`; alokasi
+itemnya di `rpd_items`) pada tabel rencana, dapat diubah/dihapus, lalu
+alur diulang. Kategori baris rencana ditentukan dari itemnya (seragam,
+atau item beralokasi terbesar bila campuran); rekap Tunai/Non Tunai dari
+cara bayar per baris. Halaman kerja dan daftar dokumen menampilkan
+**RKAS − Rencana Belanja = Sisa Belum Direncanakan**. Keluaran cetak
+Blade + ekspor xlsx meniru tata letak format dinas (yang tercetak baris
+rencana; total sebagai rumus Excel; kolom E/F rincian berisian oranye
+FFC000). Migrasi sekolah `2026_11_28_000002` + `2026_11_28_000003`
+(berjalan otomatis saat halaman dibuka dengan sekolah aktif). Detail di
 `docs/PERIODIC_REPORT_MODULE.md` bagian "RPD Pengajuan Pencairan".
-`RpdDisbursementTest` 9/90 lulus; regresi terdekat (RpdBosReportTest,
+`RpdDisbursementTest` 11/140 lulus; regresi terdekat (RpdBosReportTest,
 KertasKerjaGroupPageTest, SpjPeriodicReportModuleUiTest,
 PeriodicReportFundSelectionTest) 29/235 lulus; QA render lokal dari dump
-HTML: halaman daftar/kerja/cetak tampil benar dan angka rekap cocok
-(kebutuhan 5.200.000; pengajuan 4.100.000 = Tunai 800.000 + Non Tunai
-3.300.000). Pemeriksaan di PC pengguna dengan data ARKAS asli tetap RVR.
+HTML: pemilih + form + tabel rencana tampil benar, total hidup pemilih
+terverifikasi (100 × Rp 50.000 = Rp 5.000.000), angka rekap cocok.
+Pemeriksaan di PC pengguna dengan data ARKAS asli tetap RVR.
 Di PC: `git pull` saja (tanpa composer/migrate manual).
 
 QA browser lanjutan 2026-11-28 (halaman Kelola Sub Kertas Kerja di PC pengguna,

@@ -59,19 +59,22 @@
                             <tr class="border-b border-[var(--ui-line)] text-left text-xs uppercase tracking-wide text-[var(--ui-fg-muted)]">
                                 <th class="px-4 py-2.5">Triwulan</th>
                                 <th class="px-4 py-2.5">Bulan Cakupan</th>
-                                <th class="px-4 py-2.5 text-right">Item</th>
-                                <th class="px-4 py-2.5 text-right">Total Pengajuan</th>
+                                <th class="px-4 py-2.5 text-right">RKAS</th>
+                                <th class="px-4 py-2.5 text-right">Rencana Belanja</th>
+                                <th class="px-4 py-2.5 text-right">Sisa</th>
                                 <th class="px-4 py-2.5">Dibuat</th>
                                 <th class="px-4 py-2.5">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-[var(--ui-line)]">
                             @foreach($documents as $document)
+                                @php $rkasDokumen = array_sum($document->monthNeeds()); $rencanaDokumen = (float) $document->plans_sum_amount; @endphp
                                 <tr>
                                     <td class="px-4 py-3 font-semibold text-[var(--ui-fg-strong)]">{{ $document->quarter_label }}</td>
                                     <td class="px-4 py-3">{{ $monthNames[$document->start_month - 1] }} – {{ $monthNames[$document->start_month + 1] }}</td>
-                                    <td class="px-4 py-3 text-right">{{ $document->items_count }}</td>
-                                    <td class="px-4 py-3 text-right font-semibold">Rp {{ number_format((float) $document->items_sum_requested_amount, 0, ',', '.') }}</td>
+                                    <td class="px-4 py-3 text-right">{{ number_format($rkasDokumen, 0, ',', '.') }}</td>
+                                    <td class="px-4 py-3 text-right font-semibold">{{ number_format($rencanaDokumen, 0, ',', '.') }}<span class="block text-xs font-normal text-[var(--ui-fg-muted)]">{{ $document->plans_count }} baris rencana</span></td>
+                                    <td class="px-4 py-3 text-right">{{ number_format($rkasDokumen - $rencanaDokumen, 0, ',', '.') }}</td>
                                     <td class="px-4 py-3 text-[var(--ui-fg-muted)]">{{ $document->created_at?->format('d-m-Y H:i') }}</td>
                                     <td class="px-4 py-3">
                                         <div class="flex flex-wrap items-center gap-2">
