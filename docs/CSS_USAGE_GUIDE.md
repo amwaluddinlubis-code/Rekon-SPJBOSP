@@ -487,7 +487,7 @@ Get-Content resources/css/app.css
 | `human-ui.css` | Shared/legacy UI |
 | `forms-standardization.css` | Fallback form legacy |
 | `table-standardization.css` | Permukaan tabel canonical (material/square), termasuk token `--ui-table-row-hover` |
-| `ui-generalization.css` | Generalisasi `ui-*` (termasuk komponen paginasi) |
+| `ui-generalization.css` | Generalisasi `ui-*` (termasuk komponen paginasi) — **pemilik struktur** komponen `ui-*` bersama (display/gap/padding layout/tipografi); kulitnya (border/background/color/shadow) dimiliki `token-native-components.css` (Tahap 4, 2026-11-28) |
 
 ### Theme system
 
@@ -511,7 +511,7 @@ Get-Content resources/css/app.css
 
 | File | Tanggung jawab |
 |---|---|
-| `token-native-components.css` | Contract `ui-*`/component tokens |
+| `token-native-components.css` | Contract `ui-*`/component tokens — **pemilik kulit** komponen `ui-*` bersama (border/background/color/box-shadow lewat token `--ui-component-*` + `--profile-*`, menang cascade atas `ui-generalization.css`); struktur dimiliki `ui-generalization.css` (Tahap 4, 2026-11-28) |
 | `layout-token-native.css` | Layout token-native |
 | `page-header-unified.css` | Page Header |
 | `transactions-standardization.css` | Daftar/detail transaksi |
