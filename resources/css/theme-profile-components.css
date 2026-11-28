@@ -338,7 +338,9 @@ html[data-ui-personality='minimal'] .app-nav-active {
 }
 
 html[data-ui-personality='premium'] .app-nav-active {
-    box-shadow: 0 8px 18px color-mix(in srgb, var(--theme-accent) 22%, transparent);
+    /* Sejalan human-ui.css: bayangan kecil agar jejak visual pil aktif
+       ≈ kotak item 35px (sebelumnya 0 8px 18px untuk item ±42px). */
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--theme-accent) 22%, transparent);
 }
 
 /* Tables */

@@ -224,7 +224,12 @@ main [class*="border-dashed"] {
     background: rgb(255 255 255 / .075) !important;
 }
 .app-nav-active {
-    box-shadow: 0 8px 18px color-mix(in srgb, var(--theme-accent, #14b8a6) 28%, transparent);
+    /* Bayangan diperkecil dari 0 8px 18px (ukuran untuk item lama ±42px):
+       kotak item kini tepat 35px (height token di atas), tetapi bayangan
+       besar membuat pil aktif tampak ±40px pada pengukuran piksel browser
+       pengguna (2026-11-28). Offset/blur kecil menjaga jejak visual pil
+       aktif ≈ kotak 35px; warna bayangan tidak berubah. */
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--theme-accent, #14b8a6) 28%, transparent);
 }
 
 /* Strong module hero headers remain expressive, but calmer. */

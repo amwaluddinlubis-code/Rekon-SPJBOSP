@@ -160,7 +160,9 @@ var(--profile-section-gap)
 > `.app-topbar-select`, `#theme-select`, `.app-runtime-badge`),
 > `.dashboard-priority-action`, item menu sidebar `.app-nav`
 > (`human-ui.css`; keputusan pengguna 2026-11-28 menggantikan
-> `min-height: 2.65rem` ±42px), serta fallback legacy
+> `min-height: 2.65rem` ±42px; bayangan `.app-nav-active` dijaga
+> `0 2px 6px` agar jejak visual pil aktif ≈ kotak 35px — bayangan lama
+> `0 8px 18px` membuatnya tampak ±40px pada ukur piksel browser), serta fallback legacy
 > (`input.form-control`/`select.form-select` dan input/select generik
 > di `forms-standardization.css` — textarea dikecualikan); tab utama
 > SPJ (`#spj-main-tabs .ui-tab`) dan tab paket
