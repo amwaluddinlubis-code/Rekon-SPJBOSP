@@ -471,7 +471,7 @@ Khusus Paket SPJ:
 Master Siswa index/form/show (/siswa)
 Master Pegawai index/form/show (/pegawai)
 Tinjau Identitas Pegawai (/pegawai/tinjau-identitas) — read-only
-Data Hasil Sinkron (/data-sinkron)
+Data Sinkronisasi (/data-sinkron)
 Integrasi Dapodik (/pengaturan/dapodik)
 Sinkronisasi ARKAS (`Pengaturan → Sinkronisasi Data ARKAS`) / Audit Mirror RKAS
 ```
@@ -481,7 +481,7 @@ Verifikasi khusus:
 - table/card responsive fallback Siswa dan Pegawai;
 - masking identitas tetap benar;
 - filter/per-page tidak pecah pada width kecil;
-- tabel Data Hasil Sinkron tidak mendorong seluruh viewport secara horizontal;
+- tabel Data Sinkronisasi tidak mendorong seluruh viewport secara horizontal;
 - `/pegawai/tinjau-identitas` menampilkan grup nama ternormalisasi sama tanpa
   menulis ke `employees`, dan tetap read-only di viewport sempit.
 

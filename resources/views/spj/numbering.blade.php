@@ -27,6 +27,9 @@
             </div>
         </x-page-header>
 
+        <p class="text-xs text-[var(--ui-fg-muted)]">Halaman ini untuk penomoran massal per triwulan. Untuk memberi nomor satu paket saja, gunakan tab Penomoran pada
+            <a href="{{ route('spj.index', ['tab' => 'paket']) }}" class="font-semibold text-[var(--theme-content-accent)] hover:underline">Paket SPJ →</a></p>
+
         @include('spj.partials.numbering-nav')
 
         <x-section-card title="Pilih triwulan" description="Pilih triwulan yang ingin diperiksa atau diberi nomor.">

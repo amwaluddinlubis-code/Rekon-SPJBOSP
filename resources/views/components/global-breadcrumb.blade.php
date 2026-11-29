@@ -56,6 +56,11 @@
     } elseif (request()->routeIs('reconciliation.*')) {
         $group = 'SPJ & Laporan';
         $page = 'Rekonsiliasi Data';
+    } elseif (request()->routeIs('spj.periodic-reports.rpd.*')) {
+        $group = 'SPJ & Laporan';
+        $page = 'RPD Pencairan';
+        $pageUrl = route('spj.periodic-reports.rpd.index');
+        $detail = request()->routeIs('spj.periodic-reports.rpd.show') ? 'Rincian RPD' : null;
     } elseif (request()->routeIs('spj.periodic-reports.*')) {
         $group = 'SPJ & Laporan';
         $page = 'Laporan Periode';
@@ -94,14 +99,14 @@
         $group = 'SPJ & Laporan';
         $page = 'Laporan Audit';
     } elseif (request()->routeIs('document-templates.*')) {
-        $group = 'SPJ & Laporan';
+        $group = 'Administrasi';
         $page = 'Template Dokumen';
     } elseif (request()->routeIs('document-number-formats.*')) {
-        $group = 'SPJ & Laporan';
+        $group = 'Administrasi';
         $page = 'Format Penomoran';
     } elseif (request()->routeIs('synced-data.*')) {
         $group = 'Data & Integrasi';
-        $page = 'Data Hasil Sinkron';
+        $page = 'Data Sinkronisasi';
         $pageUrl = route('synced-data.index');
         if (request()->routeIs('synced-data.show')) {
             $type = strtolower((string) request()->route('type'));

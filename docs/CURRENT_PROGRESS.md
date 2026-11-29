@@ -1,5 +1,67 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Penyederhanaan menu Tahap 1: RPD bermenu sendiri, konfigurasi ke Administrasi, Reset Database keluar dari sidebar (2026-11-29)
+
+- **Permintaan Wilda (2026-11-29):** kerjakan Tahap 1
+  usulan analisis workflow & menu
+  (`analisis-workflow-menu-rekon-2026-11-29.md`, U1/U8/
+  U11/U12/U7). Basis `origin/main@3848876` (fetch sebelum
+  mulai; tanpa commit rekan baru). Hanya menu/label/
+  tautan — nama route tidak berubah.
+- **U1 RPD bermenu sendiri:** item "RPD Pencairan" di
+  grup SPJ & Laporan (sub-judul Laporan, sesudah Laporan
+  Periode), route sama `spj.periodic-reports.rpd.index`;
+  breadcrumb halaman RPD kini "RPD Pencairan" (+
+  "Rincian RPD" pada detail), bukan lagi "Laporan
+  Periode".
+- **U8 konfigurasi satu grup:** Template Dokumen +
+  Format Penomoran pindah dari grup SPJ & Laporan ke
+  grup Administrasi (sub-judul "Dokumen & Penomoran");
+  guard peran sama (Template admin, Format
+  operator+admin); grup yang terbuka otomatis +
+  breadcrumb mengikuti grup baru.
+- **U12 Reset Database keluar dari menu harian:** item
+  sidebar dihapus; fungsi tetap terjangkau dari tombol
+  "Reset database" di halaman Database Aktif (sudah
+  ada); menu Database Aktif tetap menyala pada halaman
+  reset.
+- **U11 istilah:** label menu + breadcrumb "Data Hasil
+  Sinkron" → "Data Sinkronisasi" (kanonis, selaras
+  lapisan `ui-language`); ejaan tab "Attribut SPJ" →
+  "Atribut SPJ" (label saja, id tab `atribut` tetap).
+  Istilah sinkron ARKAS (U2) dan Audit Mirror (U5)
+  adalah Tahap 2 — tidak disentuh.
+- **U7 tautan silang penomoran:** tab Penomoran Paket
+  menautkan "Penomoran massal per triwulan →" dan
+  halaman Penomoran SPJ menautkan balik ke tab
+  Penomoran pada Paket SPJ; logika kedua rumah tidak
+  digabung.
+- **Verifikasi:** QA visual lokal mesin P.A (Chrome
+  headless, data cadangan SD 316): sidebar sebelum/
+  sesudah, klik RPD mendarat di daftar RPD, tombol
+  reset ada di Database Aktif, tautan silang tampil di
+  halaman massal. Tes: SidebarNavigationPlacement +
+  SidebarRoleVisibility + SpjReportSidebarNavigation
+  11 lulus; RpdDisbursement + navigasi paket 22 lulus;
+  SpjPackagePeriodFilter 6 lulus. Dua kegagalan lama
+  yang tidak terkait (GuiAudit09To13 meng-assert
+  `max(var(--profile-control-height), 2.75rem)` dan
+  TopProgressTest meng-assert `--ui-table-radius: 0` —
+  keduanya tidak ada di CSS basis 3848876) dicatat,
+  bukan regresi perubahan ini. `npm run build` +
+  `theme:qa` + `density:qa` lulus; `git diff --check`
+  bersih. Pint tidak dijalankan (perubahan murni
+  Blade, tanpa berkas PHP).
+- **Dokumentasi:** `GUI_RUNTIME_QA.md` istilah "Data
+  Hasil Sinkron" → "Data Sinkronisasi" (2 tempat).
+  `USER_SCENARIOS.md` tidak menyebut struktur menu yang
+  berubah; ketertinggalannya (±7 minggu, belum memuat
+  RPD) dicatat di laporan analisis, bukan bagian
+  Tahap 1.
+- **Belum commit/push** — menunggu persetujuan push.
+  Sesudah push: di mesin pengguna cukup `git pull` +
+  `npm run build` (tanpa migrasi).
+
 ## RPD: isian kebutuhan berpola ribuan + tombol Cetak Tabel Rencana Belanja (2026-11-29)
 
 - **Permintaan Wilda (2026-11-29):** (1) "Nilai RKAS

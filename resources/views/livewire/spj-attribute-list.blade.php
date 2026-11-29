@@ -3,7 +3,7 @@
 @endphp
 <div>
     <div class="border-b border-[var(--ui-line)] px-5 py-4 sm:px-6">
-        <h2 class="font-bold" style="color: var(--ui-fg)">Attribut SPJ</h2>
+        <h2 class="font-bold" style="color: var(--ui-fg)">Atribut SPJ</h2>
         <p class="mt-1 text-sm" style="color: var(--ui-fg-muted)">Pemeriksaan atribut Data Umum Dokumen dan Data Pengadaan per kategori SPJ.</p>
     </div>
     @include('spj.partials.list-filter-bar', ['idPrefix' => 'spj-attribute'])

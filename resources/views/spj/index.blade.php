@@ -157,7 +157,7 @@
             </div>
             @endif
 
-            {{-- Tab: Attribut SPJ --}}
+            {{-- Tab: Atribut SPJ --}}
             @if(($tab ?? 'persiapan') === 'atribut')
             <div x-show="tab === 'atribut'" x-transition>
                 <livewire:spj-attribute-list />

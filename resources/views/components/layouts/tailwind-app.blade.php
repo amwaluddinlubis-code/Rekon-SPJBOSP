@@ -20,9 +20,9 @@
         groups: {
             finance: {{ request()->routeIs('rkas-budget.*', 'rkas-reports.*', 'rkas-planning.*', 'transactions.*', 'taxes.*') ? 'true' : 'false' }},
             reference: {{ request()->routeIs('employees.*', 'students.*', 'references.*') ? 'true' : 'false' }},
-            documents: {{ request()->routeIs('spj.*', 'reconciliation.*', 'audit-reports.*', 'document-templates.*', 'document-number-formats.*') ? 'true' : 'false' }},
+            documents: {{ request()->routeIs('spj.*', 'reconciliation.*', 'audit-reports.*') ? 'true' : 'false' }},
             data: {{ request()->routeIs('synced-data.*', 'arkas.settings*', 'arkas.mirror*', 'dapodik.*') ? 'true' : 'false' }},
-            administration: {{ request()->routeIs('years.*', 'schools.*', 'users.*', 'school-backups.*', 'database-manager.*', 'impersonation.*') ? 'true' : 'false' }}
+            administration: {{ request()->routeIs('years.*', 'schools.*', 'users.*', 'school-backups.*', 'database-manager.*', 'impersonation.*', 'document-templates.*', 'document-number-formats.*') ? 'true' : 'false' }}
         },
         init() {
             const savedState = localStorage.getItem('spj-sidebar-collapsed');
@@ -76,7 +76,7 @@
                 <div class="pt-3">
                     <button type="button" @click="toggleGroup('documents')"
                         :aria-expanded="groups.documents.toString()" aria-controls="nav-documents"
-                        class="app-nav w-full text-left {{ request()->routeIs('spj.*', 'reconciliation.*', 'audit-reports.*', 'document-templates.*', 'document-number-formats.*') ? 'app-nav-section-active' : '' }}"
+                        class="app-nav w-full text-left {{ request()->routeIs('spj.*', 'reconciliation.*', 'audit-reports.*') ? 'app-nav-section-active' : '' }}"
                         title="SPJ & Laporan"><x-ui.icon name="document" /><span x-show="!collapsed || open"
                             class="nav-label flex-1">SPJ & Laporan</span><x-ui.icon x-show="!collapsed || open"
                             name="chevron-down" size="xs" class="transition-transform"
@@ -94,22 +94,12 @@
                                 class="nav-label">Penomoran SPJ</span></a>
                         <p class="px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wider text-[var(--app-sidebar-text-muted)]">Laporan</p>
                         @include('components.layouts.partials.spj-report-navigation')
+                        <a class="app-nav {{ request()->routeIs('spj.periodic-reports.rpd.*') ? 'app-nav-active' : '' }}"
+                            href="{{ route('spj.periodic-reports.rpd.index') }}"><x-ui.icon name="report" /><span
+                                class="nav-label">RPD Pencairan</span></a>
                         <a class="app-nav {{ request()->routeIs('audit-reports.*') ? 'app-nav-active' : '' }}"
                             href="{{ route('audit-reports.index') }}"><x-ui.icon name="audit" /><span
                                 class="nav-label">Laporan Audit</span></a>
-                        @if (auth()->user()->isOperatorOrAdministrator())
-                            <p class="px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wider text-[var(--app-sidebar-text-muted)]">Konfigurasi</p>
-                        @endif
-                        @if (auth()->user()->isAdministrator())
-                            <a class="app-nav {{ request()->routeIs('document-templates.*') ? 'app-nav-active' : '' }}"
-                                href="{{ route('document-templates.index') }}"><x-ui.icon name="document" /><span
-                                    class="nav-label">Template Dokumen</span></a>
-                        @endif
-                        @if (auth()->user()->isOperatorOrAdministrator())
-                            <a class="app-nav {{ request()->routeIs('document-number-formats.*') ? 'app-nav-active' : '' }}"
-                                href="{{ route('document-number-formats.index') }}"><x-ui.icon name="number" /><span
-                                    class="nav-label">Format Penomoran</span></a>
-                        @endif
                     </div>
                 </div>
 
@@ -180,7 +170,7 @@
                         class="app-nav-submenu ml-5 space-y-1 border-l pl-2">
                         <a class="app-nav {{ request()->routeIs('synced-data.*') ? 'app-nav-active' : '' }}"
                             href="{{ route('synced-data.index') }}"><x-ui.icon name="database" /><span
-                                class="nav-label">Data Hasil Sinkron</span></a>
+                                class="nav-label">Data Sinkronisasi</span></a>
                         @if (auth()->user()->isAdministrator())
                             <a class="app-nav {{ request()->routeIs('dapodik.*') ? 'app-nav-active' : '' }}"
                                 href="{{ route('dapodik.index') }}"><x-ui.icon name="sync" /><span
@@ -205,7 +195,7 @@
                 <div>
                     <button type="button" @click="toggleGroup('administration')"
                         :aria-expanded="groups.administration.toString()" aria-controls="nav-administration"
-                        class="app-nav w-full text-left {{ request()->routeIs('years.*', 'schools.*', 'users.*', 'school-backups.*', 'database-manager.*', 'impersonation.*') ? 'app-nav-section-active' : '' }}"
+                        class="app-nav w-full text-left {{ request()->routeIs('years.*', 'schools.*', 'users.*', 'school-backups.*', 'database-manager.*', 'impersonation.*', 'document-templates.*', 'document-number-formats.*') ? 'app-nav-section-active' : '' }}"
                         title="Administrasi"><x-ui.icon name="settings" /><span x-show="!collapsed || open"
                             class="nav-label flex-1">Administrasi</span><x-ui.icon x-show="!collapsed || open"
                             name="chevron-down" size="xs" class="transition-transform"
@@ -223,6 +213,19 @@
                                 href="{{ route('schools.settings') }}"><x-ui.icon name="settings" /><span
                                     class="nav-label">Profil Sekolah</span></a>
                         @endif
+                        @if (auth()->user()->isOperatorOrAdministrator())
+                            <p class="px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wider text-[var(--app-sidebar-text-muted)]">Dokumen &amp; Penomoran</p>
+                        @endif
+                        @if (auth()->user()->isAdministrator())
+                            <a class="app-nav {{ request()->routeIs('document-templates.*') ? 'app-nav-active' : '' }}"
+                                href="{{ route('document-templates.index') }}"><x-ui.icon name="document" /><span
+                                    class="nav-label">Template Dokumen</span></a>
+                        @endif
+                        @if (auth()->user()->isOperatorOrAdministrator())
+                            <a class="app-nav {{ request()->routeIs('document-number-formats.*') ? 'app-nav-active' : '' }}"
+                                href="{{ route('document-number-formats.index') }}"><x-ui.icon name="number" /><span
+                                    class="nav-label">Format Penomoran</span></a>
+                        @endif
                         @if (auth()->user()->isAdministrator())
                             <a class="app-nav {{ request()->routeIs('users.*') ? 'app-nav-active' : '' }}"
                                 href="{{ route('users.index') }}"><x-ui.icon name="employee" /><span
@@ -230,12 +233,9 @@
                             <a class="app-nav {{ request()->routeIs('school-backups.*') ? 'app-nav-active' : '' }}"
                                 href="{{ route('school-backups.index') }}"><x-ui.icon name="archive" /><span
                                     class="nav-label">Backup & Pemulihan</span></a>
-                            <a class="app-nav {{ request()->routeIs('database-manager.index', 'database-manager.table-summary') ? 'app-nav-active' : '' }}"
+                            <a class="app-nav {{ request()->routeIs('database-manager.index', 'database-manager.table-summary', 'database-manager.reset-form') ? 'app-nav-active' : '' }}"
                                 href="{{ route('database-manager.index') }}"><x-ui.icon name="server" /><span
                                     class="nav-label">Database Aktif</span></a>
-                            <a class="app-nav app-nav-danger {{ request()->routeIs('database-manager.reset-form') ? 'app-nav-active' : '' }}"
-                                href="{{ route('database-manager.reset-form') }}"><x-ui.icon name="refresh" /><span
-                                    class="nav-label">Reset Database</span></a>
                             <a class="app-nav {{ request()->routeIs('impersonation.*') ? 'app-nav-active' : '' }}"
                                 href="{{ route('impersonation.index') }}"><x-ui.icon name="user" /><span
                                     class="nav-label">Uji Sebagai User</span></a>

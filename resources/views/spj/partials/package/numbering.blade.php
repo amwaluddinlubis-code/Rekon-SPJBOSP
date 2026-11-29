@@ -1,7 +1,8 @@
 <div data-spj-refresh="numbering">
     <h2 class="text-base font-bold text-[var(--ui-fg-strong)]">Penomoran Dokumen</h2>
     <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">Nomor mengikuti format aktif dan tanggal peristiwa. Nomor yang sudah
-        diterbitkan tidak akan ditimpa.</p>
+        diterbitkan tidak akan ditimpa. Untuk memberi nomor banyak paket sekaligus, gunakan
+        <a href="{{ route('spj.numbering-workflow') }}" class="font-semibold text-[var(--theme-content-accent)] hover:underline">Penomoran massal per triwulan →</a></p>
     <div class="mt-3 grid gap-3 sm:grid-cols-3">
         <div class="rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] p-3">
             <p class="text-[11px] font-bold uppercase text-[var(--ui-fg-muted)]">Kategori</p>

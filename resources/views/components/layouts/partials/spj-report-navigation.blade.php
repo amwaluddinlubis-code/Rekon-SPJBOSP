@@ -1,7 +1,7 @@
 @php
     $isSpjReportRoute = (request()->routeIs('spj.index') && request('tab') === 'laporan')
         || request()->routeIs('spj.honor-payments.*', 'spj.service-recipients.*');
-    $isPeriodicReportRoute = request()->routeIs('spj.periodic-reports.*');
+    $isPeriodicReportRoute = request()->routeIs('spj.periodic-reports.*') && !request()->routeIs('spj.periodic-reports.rpd.*');
     $activeReportScope = (string) request('paket_laporan', 'bulan');
     $reportScopes = [
         ['key' => 'bulan', 'label' => 'Bulanan', 'icon' => 'calendar'],
