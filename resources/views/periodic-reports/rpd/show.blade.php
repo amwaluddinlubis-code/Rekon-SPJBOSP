@@ -13,6 +13,10 @@
         </div>
 
         <div id="wadah-toast">{!! flash_toast() !!}</div>
+        {{-- Toast berhasil/galat memakai gaya + skrip paket tabel-form
+             (window.tampilToast), sama seperti halaman Sub Kertas Kerja. --}}
+        <link rel="stylesheet" href="{{ asset('vendor/tabel-form/tabel-form.css') }}">
+
 
         {{-- Kepala dokumen: kebutuhan beku per bulan + tanda tangan.
              Panel lipat: terlipat secara bawaan agar halaman ringkas;
@@ -82,7 +86,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h3 class="text-sm font-bold text-[var(--ui-fg-strong)]">Tabel Rencana Belanja</h3>
-                    <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">Satu baris rencana dapat menggabungkan beberapa item anggaran. Klik rincian item untuk melihat alokasi di baliknya.</p>
+                    <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">Satu baris rencana dapat menggabungkan beberapa item anggaran. Klik rincian item untuk melihat alokasi di baliknya. Seret pegangan ⠿ pada baris untuk mengubah urutannya dalam grup — urutan tersimpan otomatis dan terbawa ke cetak dinas serta Excel.</p>
                 </div>
                 <x-ui.button type="button" id="tombol-tambah-rencana">Tambah</x-ui.button>
             </div>
@@ -98,16 +102,19 @@
                             <h4 class="text-sm font-bold text-[var(--ui-fg-strong)]">{{ $categories[$key]['no'] }} {{ $group['label'] }}</h4>
                             <p class="text-sm font-semibold">Subtotal: Rp {{ number_format($group['total'], 0, ',', '.') }}</p>
                         </div>
-                        <div class="divide-y divide-[var(--ui-line)]">
+                        <div class="grup-rencana divide-y divide-[var(--ui-line)]" data-kategori="{{ $key }}">
                             @foreach($group['plans'] as $plan)
-                                <div class="py-3">
+                                <div class="baris-rencana py-3" data-rencana-id="{{ $plan->id }}">
                                     <div class="flex flex-wrap items-start justify-between gap-2">
-                                        <div>
-                                            <p class="text-sm font-semibold text-[var(--ui-fg-strong)]">{{ $plan->description }}</p>
+                                        <div class="flex items-start gap-2">
+                                            <span class="pegangan-seret mt-0.5 cursor-grab select-none text-base leading-none text-[var(--ui-fg-muted)]" title="Seret untuk mengubah urutan" aria-hidden="true">⠿</span>
+                                            <div>
+                                            <p class="text-sm font-semibold text-[var(--ui-fg-strong)]"><span class="nomor-urut-rencana font-bold text-[var(--ui-fg-muted)]">{{ $loop->iteration }}.</span> {{ $plan->description }}</p>
                                             <p class="text-xs text-[var(--ui-fg-muted)]">
                                                 {{ $plan->items->count() }} item anggaran ·
                                                 {{ $plan->isCash() ? 'Tunai' : 'Non Tunai' }}@if($plan->recipient_account_name) · {{ $plan->recipient_account_name }}@endif@if($plan->recipient_account_number) · {{ $plan->recipient_account_number }}@endif
                                             </p>
+                                            </div>
                                         </div>
                                         <div class="flex items-center gap-3">
                                             <p class="text-sm font-bold">Rp {{ number_format($plan->amount, 0, ',', '.') }}</p>
@@ -336,4 +343,90 @@
             });
         }
     </script>
+
+    <script>
+        // Seret & letakkan baris rencana belanja di dalam grup
+        // kategorinya: urutan DOM baru dikirim ke server dan
+        // disimpan sebagai sort_order, sehingga cetak dinas dan
+        // Excel mengikuti urutan yang sama. Hasil simpan dilaporkan
+        // sebagai toast berhasil/galat (window.tampilToast dari
+        // partial tabel-form::modal_konfirmasi).
+        (function () {
+            var tokenInput = document.querySelector('input[name="_token"]');
+            var dragged = null;
+
+            function renumber(group) {
+                group.querySelectorAll('.baris-rencana').forEach(function (row, i) {
+                    var no = row.querySelector('.nomor-urut-rencana');
+                    if (no) { no.textContent = (i + 1) + '.'; }
+                });
+            }
+
+            function gagal(pesan) {
+                if (window.tampilToast) { window.tampilToast(pesan, 'galat'); }
+                // Beri waktu toast terbaca, lalu muat ulang agar
+                // urutan yang tampil kembali sama dengan server.
+                setTimeout(function () { window.location.reload(); }, 1600);
+            }
+
+            function saveOrder(group) {
+                var ids = Array.prototype.map.call(group.querySelectorAll('.baris-rencana'), function (row) {
+                    return Number(row.dataset.rencanaId);
+                });
+                fetch('{{ route('spj.periodic-reports.rpd.plan-reorder', $document->id) }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': tokenInput ? tokenInput.value : '',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ kategori: group.dataset.kategori, urutan: ids })
+                }).then(function (res) {
+                    return res.json().catch(function () { return {}; }).then(function (data) {
+                        return { ok: res.ok && !!data.ok, pesan: data.pesan };
+                    });
+                }).then(function (hasil) {
+                    if (hasil.ok) {
+                        if (window.tampilToast) { window.tampilToast('Urutan rencana belanja tersimpan.', 'sukses'); }
+                    } else {
+                        gagal(hasil.pesan || 'Urutan gagal disimpan.');
+                    }
+                }).catch(function () {
+                    gagal('Urutan gagal disimpan.');
+                });
+            }
+
+            document.querySelectorAll('.grup-rencana').forEach(function (group) {
+                group.querySelectorAll('.baris-rencana').forEach(function (row) {
+                    var handle = row.querySelector('.pegangan-seret');
+                    if (!handle) { return; }
+                    // Baris hanya bisa diseret lewat pegangannya, agar
+                    // klik Ubah/Hapus dan lipatan rincian tidak terganggu.
+                    handle.addEventListener('mousedown', function () { row.draggable = true; });
+                    handle.addEventListener('mouseup', function () { if (!dragged) { row.draggable = false; } });
+                    row.addEventListener('dragstart', function (e) {
+                        dragged = row;
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/plain', row.dataset.rencanaId);
+                        row.classList.add('opacity-50');
+                    });
+                    row.addEventListener('dragend', function () {
+                        row.classList.remove('opacity-50');
+                        row.draggable = false;
+                        if (dragged) { renumber(group); saveOrder(group); }
+                        dragged = null;
+                    });
+                    row.addEventListener('dragover', function (e) {
+                        if (!dragged || dragged === row || dragged.parentElement !== group) { return; }
+                        e.preventDefault();
+                        var rect = row.getBoundingClientRect();
+                        var after = (e.clientY - rect.top) > rect.height / 2;
+                        group.insertBefore(dragged, after ? row.nextSibling : row);
+                    });
+                });
+            });
+        })();
+    </script>
+
+        @include('tabel-form::modal_konfirmasi')
 </x-layouts.tailwind-app>

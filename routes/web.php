@@ -173,6 +173,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/laporan-periode/rpd-pencairan/{id}/rencana/{planId}/ubah', [RpdDisbursementController::class, 'editPlan'])->whereNumber('id')->whereNumber('planId')->name('spj.periodic-reports.rpd.plan-edit');
         Route::post('/laporan-periode/rpd-pencairan/{id}/rencana/{planId}', [RpdDisbursementController::class, 'updatePlan'])->whereNumber('id')->whereNumber('planId')->name('spj.periodic-reports.rpd.plan-update');
         Route::post('/laporan-periode/rpd-pencairan/{id}/rencana/{planId}/hapus', [RpdDisbursementController::class, 'destroyPlan'])->whereNumber('id')->whereNumber('planId')->name('spj.periodic-reports.rpd.plan-destroy');
+        Route::post('/laporan-periode/rpd-pencairan/{id}/rencana/urutan', [RpdDisbursementController::class, 'reorderPlans'])->whereNumber('id')->name('spj.periodic-reports.rpd.plan-reorder');
         Route::post('/laporan-periode/rpd-pencairan/{id}/hapus', [RpdDisbursementController::class, 'destroy'])->whereNumber('id')->name('spj.periodic-reports.rpd.destroy');
         Route::get('/laporan-periode/rpd-pencairan/{id}/cetak', [RpdDisbursementController::class, 'print'])->whereNumber('id')->name('spj.periodic-reports.rpd.print');
         Route::get('/laporan-periode/rpd-pencairan/{id}/excel', [RpdDisbursementController::class, 'excel'])->whereNumber('id')->name('spj.periodic-reports.rpd.excel');

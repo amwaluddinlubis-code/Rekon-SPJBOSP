@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
@@ -107,7 +108,9 @@ class RpdDisbursementExcelService
             $group = $recap['categories'][$key];
             $row++;
             $categoryRows[$key] = $row;
-            $sheet->setCellValue('A'.$row, $category['no']);
+            // Nomor kategori ("1.1" dst) WAJIB tipe teks: sebagai angka,
+            // Excel menampilkannya berubah menjadi koma ("1,1").
+            $sheet->setCellValueExplicit('A'.$row, $category['no'], DataType::TYPE_STRING);
             $sheet->mergeCells('B'.$row.':C'.$row);
             $sheet->setCellValue('B'.$row, $category['name']);
             $sheet->setCellValue('D'.$row, $category['sub']);
@@ -144,7 +147,7 @@ class RpdDisbursementExcelService
         foreach ($categories as $key => $category) {
             $row++;
             $recapRows[] = $row;
-            $sheet->setCellValue('A'.$row, '1.'.$recapNo);
+            $sheet->setCellValueExplicit('A'.$row, '1.'.$recapNo, DataType::TYPE_STRING);
             $recapNo++;
             $sheet->mergeCells('B'.$row.':C'.$row);
             $sheet->setCellValue('B'.$row, $category['rekap']);
@@ -159,13 +162,13 @@ class RpdDisbursementExcelService
 
         $row++;
         $cashRow = $row;
-        $sheet->setCellValue('A'.$row, '1.17');
+        $sheet->setCellValueExplicit('A'.$row, '1.17', DataType::TYPE_STRING);
         $sheet->mergeCells('B'.$row.':C'.$row);
         $sheet->setCellValue('B'.$row, 'Tunai');
         $sheet->setCellValue('G'.$row, $cashCells === [] ? 0 : '='.implode('+', $cashCells));
         $row++;
         $nonCashRow = $row;
-        $sheet->setCellValue('A'.$row, '1.18');
+        $sheet->setCellValueExplicit('A'.$row, '1.18', DataType::TYPE_STRING);
         $sheet->mergeCells('B'.$row.':C'.$row);
         $sheet->setCellValue('B'.$row, 'Non Tunai');
         $sheet->setCellValue('G'.$row, $nonCashCells === [] ? 0 : '='.implode('+', $nonCashCells));

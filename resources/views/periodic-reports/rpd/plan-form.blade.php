@@ -11,6 +11,10 @@
         </div>
 
         <div id="wadah-toast">{!! flash_toast() !!}</div>
+        {{-- Toast berhasil/galat memakai gaya + skrip paket tabel-form
+             (window.tampilToast), sama seperti halaman Sub Kertas Kerja. --}}
+        <link rel="stylesheet" href="{{ asset('vendor/tabel-form/tabel-form.css') }}">
+
 
         <form method="POST" action="{{ $plan ? route('spj.periodic-reports.rpd.plan-update', [$document->id, $plan->id]) : route('spj.periodic-reports.rpd.plan-store', $document->id) }}" class="space-y-6">
             @csrf
@@ -541,4 +545,6 @@
             });
         });
     </script>
+
+        @include('tabel-form::modal_konfirmasi')
 </x-layouts.tailwind-app>

@@ -11,6 +11,10 @@
         </div>
 
         <div id="wadah-toast">{!! flash_toast() !!}</div>
+        {{-- Toast berhasil/galat memakai gaya + skrip paket tabel-form
+             (window.tampilToast), sama seperti halaman Sub Kertas Kerja. --}}
+        <link rel="stylesheet" href="{{ asset('vendor/tabel-form/tabel-form.css') }}">
+
 
         <section class="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] p-4 sm:p-5">
             <h3 class="text-sm font-bold text-[var(--ui-fg-strong)]">Buat Dokumen Baru</h3>
@@ -95,4 +99,6 @@
             @endif
         </section>
     </div>
+
+        @include('tabel-form::modal_konfirmasi')
 </x-layouts.tailwind-app>
