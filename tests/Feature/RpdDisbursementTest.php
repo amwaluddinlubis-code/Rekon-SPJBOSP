@@ -442,7 +442,9 @@ class RpdDisbursementTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder(['Rencana B ATK', 'Rencana A ATK'])
             ->assertSee('pegangan-seret', false)
-            ->assertSee('grup-rencana', false);
+            ->assertSee('grup-rencana', false)
+            ->assertSee('tombol-rincian', false)
+            ->assertSee('panel-rincian', false);
         $this->get('/laporan-periode/rpd-pencairan/'.$document->id.'/cetak')
             ->assertOk()
             ->assertSeeInOrder(['Rencana B ATK', 'Rencana A ATK']);

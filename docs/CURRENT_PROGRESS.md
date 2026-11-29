@@ -1,5 +1,11 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## RPD: keterangan baris sejajar judul + tombol Rincian di samping pegangan seret (2026-11-29)
+
+- **Permintaan AMWAL:** (1) keterangan baris rencana ("10 item anggaran · Non Tunai · PT. Maju Bersama Madina (SIPLah)") dipindah sejajar dengan judul baris ("1. Pembelian ATK"); (2) pengciut "Rincian item anggaran" dijadikan tombol yang ditempatkan di samping pegangan seret.
+- **Perubahan (`rpd/show.blade.php` saja):** baris judul kini satu baris visual — nomor urut + rincian belanja + keterangan (jumlah item, cara bayar, penerima, nomor rekening) sebagai teks kecil redup sesudah judul, membungkus wajar di layar sempit. Lipatan `<details>/<summary>` diganti tombol **Rincian** (gaya `ui-btn ui-btn-secondary` kecil, `aria-expanded`, panah berputar) yang duduk tepat sesudah pegangan ⠿ dan sebelum judul; panel rincian menjadi `<div class="panel-rincian hidden">` yang dibuka/ditutup pendengar klik delegasi `.tombol-rincian`. Isi tabel rincian tidak berubah; perilaku seret tidak terpengaruh (baris hanya draggable lewat pegangan).
+- **QA:** Playwright lokal 10/10 (teks judul+keterangan satu baris; urutan kendali seret → Rincian → judul; panel tertutup di awal, terbuka/tertutup lewat tombol, `<details>` lama hilang). Tes `RpdDisbursementTest` 13/199 lulus termasuk assertion `tombol-rincian`/`panel-rincian`; `git diff --check` bersih.
+
 ## RPD: urutan baris bisa diseret, nomor Excel tipe teks, notifikasi toast (2026-11-29)
 
 - **Permintaan AMWAL:** (1) setiap baris Rencana Belanja pada halaman dokumen RPD bisa diurutkan ulang dengan seret & letakkan (mis. "Pembelian ATK" dari nomor 1 menjadi nomor 2 di grup Persediaan), tersimpan, dan terbawa ke Excel; (2) kolom nomor berkode titik (1.1, 1.2, dst) di Excel menjadi tipe teks agar tidak berubah menjadi angka koma; (3) notifikasi berhasil/galat menjadi toast.

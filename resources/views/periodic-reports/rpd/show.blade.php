@@ -106,15 +106,10 @@
                             @foreach($group['plans'] as $plan)
                                 <div class="baris-rencana py-3" data-rencana-id="{{ $plan->id }}">
                                     <div class="flex flex-wrap items-start justify-between gap-2">
-                                        <div class="flex items-start gap-2">
-                                            <span class="pegangan-seret mt-0.5 cursor-grab select-none text-base leading-none text-[var(--ui-fg-muted)]" title="Seret untuk mengubah urutan" aria-hidden="true">⠿</span>
-                                            <div>
-                                            <p class="text-sm font-semibold text-[var(--ui-fg-strong)]"><span class="nomor-urut-rencana font-bold text-[var(--ui-fg-muted)]">{{ $loop->iteration }}.</span> {{ $plan->description }}</p>
-                                            <p class="text-xs text-[var(--ui-fg-muted)]">
-                                                {{ $plan->items->count() }} item anggaran ·
-                                                {{ $plan->isCash() ? 'Tunai' : 'Non Tunai' }}@if($plan->recipient_account_name) · {{ $plan->recipient_account_name }}@endif@if($plan->recipient_account_number) · {{ $plan->recipient_account_number }}@endif
-                                            </p>
-                                            </div>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="pegangan-seret cursor-grab select-none text-base leading-none text-[var(--ui-fg-muted)]" title="Seret untuk mengubah urutan" aria-hidden="true">⠿</span>
+                                            <button type="button" class="tombol-rincian ui-btn ui-btn-secondary !min-h-0 !px-2.5 !py-1 text-xs" aria-expanded="false">Rincian <span class="panah-rincian inline-block transition-transform" aria-hidden="true">▾</span></button>
+                                            <p class="text-sm font-semibold text-[var(--ui-fg-strong)]"><span class="nomor-urut-rencana font-bold text-[var(--ui-fg-muted)]">{{ $loop->iteration }}.</span> {{ $plan->description }} <span class="text-xs font-normal text-[var(--ui-fg-muted)]">· {{ $plan->items->count() }} item anggaran · {{ $plan->isCash() ? 'Tunai' : 'Non Tunai' }}@if($plan->recipient_account_name) · {{ $plan->recipient_account_name }}@endif@if($plan->recipient_account_number) · {{ $plan->recipient_account_number }}@endif</span></p>
                                         </div>
                                         <div class="flex items-center gap-3">
                                             <p class="text-sm font-bold">Rp {{ number_format($plan->amount, 0, ',', '.') }}</p>
@@ -125,9 +120,8 @@
                                             </form>
                                         </div>
                                     </div>
-                                    <details class="mt-2">
-                                        <summary class="cursor-pointer text-xs font-semibold text-[var(--ui-accent)]">Rincian item anggaran</summary>
-                                        <div class="mt-2 overflow-x-auto">
+                                    <div class="panel-rincian mt-2 hidden">
+                                        <div class="overflow-x-auto">
                                             <table class="w-full text-xs">
                                                 <thead>
                                                     <tr class="text-left text-[var(--ui-fg-muted)]">
@@ -151,7 +145,7 @@
                                                 </tbody>
                                             </table>
                                         </div>
-                                    </details>
+                                    </div>
                                 </div>
                             @endforeach
                         </div>
@@ -426,6 +420,22 @@
                 });
             });
         })();
+    </script>
+
+    <script>
+        // Tombol Rincian di samping pegangan seret: membuka/menutup
+        // panel rincian item anggaran pada baris rencana itu.
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('.tombol-rincian');
+            if (!btn) { return; }
+            var row = btn.closest('.baris-rencana');
+            var panel = row ? row.querySelector('.panel-rincian') : null;
+            if (!panel) { return; }
+            var terbuka = panel.classList.toggle('hidden') === false;
+            btn.setAttribute('aria-expanded', terbuka ? 'true' : 'false');
+            var panah = btn.querySelector('.panah-rincian');
+            if (panah) { panah.classList.toggle('rotate-180', terbuka); }
+        });
     </script>
 
         @include('tabel-form::modal_konfirmasi')
