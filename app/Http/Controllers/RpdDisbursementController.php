@@ -101,6 +101,14 @@ class RpdDisbursementController extends Controller
     public function updateHeader(Request $request, int $id): RedirectResponse
     {
         $document = $this->findDocument($id);
+        // Isian kebutuhan tampil berpola ribuan ("1.000.000") di
+        // panel Kepala Dokumen; terima juga angka murni dan simpan
+        // selalu angka murni (semantik parseAccounting halaman SPJ).
+        foreach (['need_month_1', 'need_month_2', 'need_month_3'] as $field) {
+            if ($request->has($field)) {
+                $request->merge([$field => preg_replace('/[^0-9]/', '', (string) $request->input($field))]);
+            }
+        }
         $data = $request->validate([
             'quarter_label' => ['required', 'string', 'max:40'],
             'need_month_1' => ['required', 'numeric', 'min:0'],
@@ -343,6 +351,37 @@ class RpdDisbursementController extends Controller
 
         $fileName = 'RPD_'.$document->quarter_label.'_'.$payload['year']->year.'.xlsx';
         $fileName = preg_replace('/[^A-Za-z0-9_.-]+/', '_', $fileName) ?? 'RPD.xlsx';
+
+        return response()->download(
+            $path,
+            $fileName,
+            ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']
+        )->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Cetak HTML Tabel Rencana Belanja persis seperti halaman
+     * kerja (kelompok kategori + subtotal, baris rencana, rincian
+     * item) — keluaran terpisah dari Cetak Format Dinas.
+     */
+    public function printPlans(int $id): View
+    {
+        $document = $this->findDocument($id);
+        $document->load(['plans.items']);
+
+        return view('periodic-reports.rpd.print-plans', $this->documentPayload($document));
+    }
+
+    /** Excel Tabel Rencana Belanja seperti halaman kerja (terpisah dari Softcopy Dinas). */
+    public function excelPlans(int $id, RpdDisbursementExcelService $excel): Response
+    {
+        $document = $this->findDocument($id);
+        $document->load(['plans.items']);
+        $payload = $this->documentPayload($document);
+        $path = $excel->exportPlans($payload);
+
+        $fileName = 'Rencana_Belanja_RPD_'.$document->quarter_label.'_'.$payload['year']->year.'.xlsx';
+        $fileName = preg_replace('/[^A-Za-z0-9_.-]+/', '_', $fileName) ?? 'Rencana_Belanja_RPD.xlsx';
 
         return response()->download(
             $path,

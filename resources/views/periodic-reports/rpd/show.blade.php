@@ -41,7 +41,10 @@
                 </x-ui.field>
                 @foreach($document->months() as $i => $month)
                     <x-ui.field label="RKAS Bulan {{ $monthNames[$month - 1] }}" name="need_month_{{ $i + 1 }}">
-                        <x-ui.input type="number" name="need_month_{{ $i + 1 }}" min="0" step="1" value="{{ (int) $document->monthNeeds()[$i] }}" />
+                        {{-- Isian uang berpola ribuan (1.000.000); nilai yang
+                             terkirim tetap angka murni (skrip pemformat di
+                             bawah + normalisasi server). --}}
+                        <x-ui.input type="text" inputmode="numeric" data-uang-ribuan name="need_month_{{ $i + 1 }}" value="{{ number_format((int) $document->monthNeeds()[$i], 0, ',', '.') }}" class="text-right font-mono" />
                     </x-ui.field>
                 @endforeach
                 <x-ui.field label="Tempat Tanda Tangan" name="sign_place">
@@ -84,11 +87,18 @@
         {{-- Tabel rencana belanja. --}}
         <section class="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] p-4 sm:p-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
+                <div class="min-w-0 flex-1">
                     <h3 class="text-sm font-bold text-[var(--ui-fg-strong)]">Tabel Rencana Belanja @if(($validation['different_count'] ?? 0) > 0)<x-ui.badge variant="warning" class="ml-1 align-middle">{{ $validation['different_count'] }} item berbeda dari ARKAS</x-ui.badge>@endif</h3>
                     <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">Satu baris rencana dapat menggabungkan beberapa item anggaran. Klik rincian item untuk melihat alokasi di baliknya. Seret pegangan ⠿ pada baris untuk mengubah urutannya dalam grup — urutan tersimpan otomatis dan terbawa ke cetak dinas serta Excel.</p>
                 </div>
-                <x-ui.button type="button" id="tombol-tambah-rencana">Tambah</x-ui.button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <x-ui.action-menu label="Cetak">
+                        <div class="ui-action-menu-label">Tabel Rencana Belanja</div>
+                        <a class="ui-action-menu-item" href="{{ route('spj.periodic-reports.rpd.plans-print', $document->id) }}" target="_blank" rel="noopener">Print (HTML)</a>
+                        <a class="ui-action-menu-item" href="{{ route('spj.periodic-reports.rpd.plans-excel', $document->id) }}">Excel</a>
+                    </x-ui.action-menu>
+                    <x-ui.button type="button" id="tombol-tambah-rencana">Tambah</x-ui.button>
+                </div>
             </div>
 
             @if($document->plans->isEmpty())
@@ -522,6 +532,41 @@
             var panah = btn.querySelector('.panah-rincian');
             if (panah) { panah.classList.toggle('rotate-180', terbuka); }
         });
+    </script>
+
+    <script>
+        // Isian uang berpola ribuan pada panel Kepala Dokumen:
+        // tampil "1.000.000" (Intl id-ID, pola accounting() halaman
+        // SPJ), terkirim sebagai angka murni (pola parseAccounting()).
+        (function () {
+            var formatter = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+            function parse(value) {
+                var digits = String(value ?? '').replace(/[^0-9]/g, '');
+                return digits === '' ? 0 : Number(digits);
+            }
+            document.querySelectorAll('[data-uang-ribuan]').forEach(function (input) {
+                input.addEventListener('input', function () {
+                    var caret = input.selectionStart ?? input.value.length;
+                    var digitsBeforeCaret = input.value.slice(0, caret).replace(/[^0-9]/g, '').length;
+                    input.value = formatter.format(parse(input.value));
+                    var pos = 0, seen = 0;
+                    while (pos < input.value.length && seen < digitsBeforeCaret) {
+                        if (/[0-9]/.test(input.value[pos])) { seen++; }
+                        pos++;
+                    }
+                    input.setSelectionRange(pos, pos);
+                });
+                input.addEventListener('blur', function () {
+                    input.value = formatter.format(parse(input.value));
+                });
+                var form = input.closest('form');
+                if (form) {
+                    form.addEventListener('submit', function () {
+                        input.value = String(parse(input.value));
+                    });
+                }
+            });
+        })();
     </script>
 
         @include('tabel-form::modal_konfirmasi')

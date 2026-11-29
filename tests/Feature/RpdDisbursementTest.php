@@ -690,6 +690,170 @@ class RpdDisbursementTest extends TestCase
         @unlink($path);
     }
 
+    public function test_header_update_accepts_thousand_separated_values_and_stores_pure_numbers(): void
+    {
+        $document = $this->createDocument();
+
+        // Halaman kerja menampilkan kebutuhan berpola ribuan.
+        $show = $this->get('/laporan-periode/rpd-pencairan/'.$document->id);
+        $show->assertOk();
+        $html = (string) $show->getContent();
+        $this->assertStringContainsString('data-uang-ribuan', $html);
+        $this->assertStringContainsString('value="4.200.000"', $html);
+        $this->assertStringContainsString('value="500.000"', $html);
+
+        // Nilai berpola ribuan tersimpan sebagai angka murni.
+        $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/kepala', [
+            'quarter_label' => 'I ( SATU )',
+            'need_month_1' => '1.234.567',
+            'need_month_2' => '0',
+            'need_month_3' => '25.000.000',
+            'sign_place' => null,
+            'sign_date' => null,
+        ])->assertRedirect();
+        $document->refresh();
+        $this->assertSame(1234567.0, $document->need_month_1);
+        $this->assertSame(0.0, $document->need_month_2);
+        $this->assertSame(25000000.0, $document->need_month_3);
+
+        // Angka murni (tanpa pemisah) tetap diterima seperti sebelumnya.
+        $this->post('/laporan-periode/rpd-pencairan/'.$document->id.'/kepala', [
+            'quarter_label' => 'I ( SATU )',
+            'need_month_1' => '7654321',
+            'need_month_2' => '1000',
+            'need_month_3' => '2000',
+            'sign_place' => null,
+            'sign_date' => null,
+        ])->assertRedirect();
+        $document->refresh();
+        $this->assertSame(7654321.0, $document->need_month_1);
+        $this->assertSame(1000.0, $document->need_month_2);
+        $this->assertSame(2000.0, $document->need_month_3);
+    }
+
+    public function test_plans_print_renders_grouped_table_like_the_page(): void
+    {
+        $document = $this->createDocument();
+        $this->storePlanViaFlow($document, ['R-ATK' => 100, 'R-KONSUMSI' => 80], [
+            'description' => 'Pembelian ATK dan Konsumsi Rapat',
+            'payment_type' => 'non_tunai',
+            'recipient_account_number' => '900123456789',
+            'recipient_account_name' => 'CV Sumber Ilmu',
+        ]);
+        $this->storePlanViaFlow($document, ['R-BUKU' => 40], [
+            'description' => 'Pengadaan Buku Perpustakaan',
+            'payment_type' => 'non_tunai',
+        ]);
+
+        // Tombol Cetak (dropdown) tampil di halaman kerja.
+        $show = $this->get('/laporan-periode/rpd-pencairan/'.$document->id);
+        $show->assertOk();
+        $showHtml = (string) $show->getContent();
+        $this->assertStringContainsString('rencana/cetak', $showHtml);
+        $this->assertStringContainsString('rencana/excel', $showHtml);
+
+        $response = $this->get('/laporan-periode/rpd-pencairan/'.$document->id.'/rencana/cetak');
+        $response->assertOk();
+        $html = (string) $response->getContent();
+        $this->assertStringContainsString('TABEL RENCANA BELANJA', $html);
+        $this->assertStringContainsString('SD Negeri 318 Bangun Saroha', $html);
+        // Kelompok kategori + subtotal seperti halaman kerja.
+        $this->assertStringContainsString('1.1 Persediaan', $html);
+        $this->assertStringContainsString('Subtotal: Rp 1.800.000', $html);
+        $this->assertStringContainsString('1.8 Aset tetap Lainnya', $html);
+        $this->assertStringContainsString('Subtotal: Rp 2.000.000', $html);
+        // Baris rencana + keterangan sebaris.
+        $this->assertStringContainsString('Pembelian ATK dan Konsumsi Rapat', $html);
+        $this->assertStringContainsString('2 item anggaran', $html);
+        $this->assertStringContainsString('CV Sumber Ilmu', $html);
+        $this->assertStringContainsString('900123456789', $html);
+        // Rincian item di balik baris rencana.
+        $this->assertStringContainsString('Pembelian ATK Kantor', $html);
+        $this->assertStringContainsString('5.1.02.01.01.0024', $html);
+        $this->assertStringContainsString('Belanja Makanan dan Minuman Rapat', $html);
+        $this->assertStringContainsString('Pengadaan Buku Teks Utama', $html);
+        // Ringkasan akhir.
+        $this->assertStringContainsString('TOTAL RENCANA BELANJA', $html);
+        $this->assertStringContainsString('3.800.000', $html);
+    }
+
+    public function test_plans_excel_contains_grouped_plans_items_and_letterhead(): void
+    {
+        $this->attachLetterhead();
+        $document = $this->createDocument();
+        $this->storePlanViaFlow($document, ['R-ATK' => 100, 'R-KONSUMSI' => 80], [
+            'description' => 'Pembelian ATK dan Konsumsi Rapat',
+            'payment_type' => 'non_tunai',
+            'recipient_account_number' => '900123456789',
+            'recipient_account_name' => 'CV Sumber Ilmu',
+        ]);
+        $this->storePlanViaFlow($document, ['R-BUKU' => 40], [
+            'description' => 'Pengadaan Buku Perpustakaan',
+            'payment_type' => 'non_tunai',
+        ]);
+
+        $response = $this->get('/laporan-periode/rpd-pencairan/'.$document->id.'/rencana/excel');
+        $response->assertOk();
+        $path = tempnam(sys_get_temp_dir(), 'rpd-rencana-').'.xlsx';
+        copy($response->baseResponse->getFile()->getPathname(), $path);
+
+        $book = IOFactory::load($path);
+        $sheet = $book->getSheetByName('Rencana Belanja');
+        $this->assertNotNull($sheet);
+        // Kop tertanam di baris 1; judul bergeser ke baris 2.
+        $this->assertSame(1, $sheet->getDrawingCollection()->count());
+        $this->assertSame('TABEL RENCANA BELANJA', $sheet->getCell('A2')->getValue());
+
+        $planRow = null;
+        $itemRow = null;
+        $categoryRow = null;
+        $totalRow = null;
+        foreach ($sheet->getRowIterator() as $row) {
+            $index = $row->getRowIndex();
+            $b = $sheet->getCell('B'.$index)->getValue();
+            if ($b === 'Pembelian ATK dan Konsumsi Rapat') {
+                $planRow = $index;
+            }
+            if ($b === 'Pembelian ATK Kantor') {
+                $itemRow = $index;
+            }
+            if ($b === 'Persediaan') {
+                $categoryRow = $index;
+            }
+            if ($b === 'TOTAL RENCANA BELANJA') {
+                $totalRow = $index;
+            }
+        }
+        $this->assertNotNull($planRow);
+        $this->assertNotNull($itemRow);
+        $this->assertNotNull($categoryRow);
+        $this->assertNotNull($totalRow);
+
+        // Nomor kategori tipe teks; subtotal berupa rumus atas baris rencana.
+        $this->assertSame('1.1', $sheet->getCell('A'.$categoryRow)->getValue());
+        $this->assertSame('s', $sheet->getCell('A'.$categoryRow)->getDataType());
+        $this->assertStringStartsWith('=', (string) $sheet->getCell('G'.$categoryRow)->getValue());
+        $this->assertStringContainsString('G'.$planRow, (string) $sheet->getCell('G'.$categoryRow)->getValue());
+
+        // Baris rencana: jumlah + keterangan sebaris seperti halaman.
+        $this->assertSame(1800000.0, (float) $sheet->getCell('G'.$planRow)->getValue());
+        $this->assertStringContainsString('2 item anggaran', (string) $sheet->getCell('H'.$planRow)->getValue());
+        $this->assertStringContainsString('CV Sumber Ilmu', (string) $sheet->getCell('H'.$planRow)->getValue());
+
+        // Baris item: kode rekening, harga satuan, jlh rencana, total.
+        $this->assertSame('5.1.02.01.01.0024', $sheet->getCell('C'.$itemRow)->getValue());
+        $this->assertSame(10000.0, (float) $sheet->getCell('E'.$itemRow)->getValue());
+        $this->assertSame('100 paket', $sheet->getCell('F'.$itemRow)->getValue());
+        $this->assertSame(1000000.0, (float) $sheet->getCell('G'.$itemRow)->getValue());
+
+        // Total berupa rumus atas sel subtotal kategori.
+        $this->assertStringStartsWith('=', (string) $sheet->getCell('G'.$totalRow)->getValue());
+        $this->assertStringContainsString('G'.$categoryRow, (string) $sheet->getCell('G'.$totalRow)->getValue());
+
+        $book->disconnectWorksheets();
+        @unlink($path);
+    }
+
     public function test_document_outside_active_context_is_not_accessible(): void
     {
         $document = $this->createDocument();

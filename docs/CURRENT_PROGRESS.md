@@ -1,5 +1,47 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## RPD: isian kebutuhan berpola ribuan + tombol Cetak Tabel Rencana Belanja (2026-11-29)
+
+- **Permintaan Wilda (2026-11-29):** (1) "Nilai RKAS
+  perbulan jadikan pattern ribuan pada panel kepala
+  Dokumen"; (2) "Tambahkan tombol cetak di sebelah tombol
+  tambah isinya tabel rencana belanja lengkap seperti yang
+  ditampilkan pada halaman ini, berikut kategorinya dalam
+  buat dalam excel dan print html".
+- **Pola ribuan:** isian `need_month_1..3` pada panel Kepala
+  Dokumen menjadi teks `inputmode="numeric"` rata kanan
+  monospace dengan pemisah ribuan (`1.000.000`), mengikuti
+  pola `accounting()`/`parseAccounting()` halaman SPJ
+  (`Intl.NumberFormat` id-ID). Skrip halaman memformat saat
+  mengetik (karet dipertahankan) dan melepas pemisah saat
+  kirim; `updateHeader` menormalisasi ulang di server
+  sebelum validasi, jadi nilai tersimpan selalu angka murni
+  dan angka tanpa pemisah tetap diterima.
+- **Tombol Cetak:** dropdown `x-ui.action-menu` berlabel
+  "Cetak" di sebelah tombol Tambah pada Tabel Rencana
+  Belanja, berisi "Print (HTML)" dan "Excel". Keluaran baru
+  terpisah dari Cetak Format Dinas/Softcopy Dinas (tidak
+  diubah): cetak HTML (`GET rencana/cetak`, tampilan
+  `print-plans`) dan Excel satu sheet "Rencana Belanja"
+  (`GET rencana/excel`,
+  `RpdDisbursementExcelService::exportPlans()`) — keduanya
+  memuat tabel persis halaman kerja: kelompok kategori
+  1.1–1.8 + subtotal, baris rencana + keterangan sebaris,
+  rincian item (kode rekening, kategori, harga satuan, jlh
+  rencana, total), urutan `sort_order`, ringkasan RKAS
+  Triwulan/Total/Sisa/Tunai-Non Tunai, dan kop surat
+  Pengaturan Sekolah (data-URI pada cetak; gambar baris 1
+  pada Excel). Subtotal/total Excel berupa rumus; nomor
+  kategori tipe teks.
+- **Verifikasi:** 3 tes baru pada `RpdDisbursementTest`
+  (nilai ribuan tampil + tersimpan murni termasuk 0 dan
+  nilai besar; cetak HTML memuat kategori/subtotal/rincian;
+  Excel memuat kelompok/rincian/rumus/kop) — hasil suite
+  dan QA visual dicatat pada laporan pengerjaan. Sesudah
+  `git pull` di mesin pengguna cukup `npm run build` (tanpa
+  migrasi). Belum di-commit/push saat entri ini ditulis —
+  menunggu pemeriksaan overlap + persetujuan Wilda.
+
 ## Merge: pemulihan perubahan AMWAL yang tertimpa push snapshot (2026-11-29)
 
 - **Kejadian:** push snapshot fitur validasi RPD + kop surat (P.A) berbasis `a860792` menimpa 4 commit AMWAL yang sudah lebih dulu ada di `origin/main` (`f65a2c9` centang pemilih mengisi Jlh Rencana, `ef20fdc` Kepala Dokumen panel lipat, `0c615d7` seret-urutan baris + nomor Excel teks + toast, `b3f7a68` keterangan sejajar judul + tombol Rincian). Berkas tertimpa: `RpdDisbursementController`, `RpdDisbursementService`, `RpdDisbursementExcelService`, `rpd/show.blade.php`, `RpdDisbursementTest`, dan berkas ini.

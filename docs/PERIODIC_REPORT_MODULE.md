@@ -576,6 +576,16 @@ banner dan tanpa baris tambahan. Validasi hanya peringatan
 visual; tidak memblokir simpan, ubah, hapus, cetak, maupun
 ekspor.
 
+**Isian kebutuhan berpola ribuan (permintaan Wilda
+2026-11-29):** isian RKAS per bulan pada panel Kepala Dokumen
+tampil dan diisi dengan pemisah ribuan (`1.000.000`),
+mengikuti pola `accounting()`/`parseAccounting()` halaman SPJ
+(`Intl.NumberFormat` id-ID, rata kanan monospace). Nilai yang
+terkirim dan tersimpan tetap angka murni: skrip halaman
+melepas pemisah saat formulir dikirim dan server
+(`updateHeader`) menormalisasi ulang sebelum validasi,
+sehingga angka murni tanpa pemisah juga tetap diterima.
+
 Struktur:
 
 - Tabel DB sekolah: `rpd_documents` (kepala: label triwulan
@@ -622,7 +632,21 @@ Struktur:
   Excel (pola `SpjTemplateService::fillExcelLetterhead`) —
   seluruh isi Excel bergeser satu baris dan rumus mengikuti;
   tanpa kop terunggah, cetak dan Excel persis seperti
-  sebelumnya (permintaan Wilda 2026-11-29).
+  sebelumnya (permintaan Wilda 2026-11-29). Selain keluaran
+  format dinas tersebut, tombol **Cetak** di sebelah tombol
+  Tambah pada Tabel Rencana Belanja (dropdown
+  `x-ui.action-menu`, permintaan Wilda 2026-11-29)
+  menyediakan keluaran **Tabel Rencana Belanja persis seperti
+  halaman kerja** — berkelompok per kategori 1.1–1.8 dengan
+  subtotal, baris rencana beserta keterangan sebaris (jumlah
+  item, cara bayar, penerima, nomor rekening), rincian item
+  di baliknya, urutan mengikuti `sort_order` hasil seret —
+  dalam dua bentuk: cetak HTML (`rencana/cetak`, tampilan
+  `print-plans`) dan Excel satu sheet "Rencana Belanja"
+  (`rencana/excel`, `RpdDisbursementExcelService::
+  exportPlans()`; subtotal/total/Tunai-Non Tunai sebagai
+  rumus, nomor kategori tipe teks). Keduanya memakai kop
+  surat yang sama dan tidak mengubah keluaran format dinas.
 - Rute di bawah `/laporan-periode/rpd-pencairan` (nama
   `spj.periodic-reports.rpd.*`; langkah form rencana:
   `POST {id}/rencana/form`, simpan `POST {id}/rencana`, ubah

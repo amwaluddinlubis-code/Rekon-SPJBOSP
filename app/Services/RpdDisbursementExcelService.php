@@ -254,6 +254,168 @@ class RpdDisbursementExcelService
     }
 
     /**
+     * Ekspor xlsx Tabel Rencana Belanja persis seperti halaman
+     * kerja (kelompok kategori + subtotal, baris rencana beserta
+     * keterangan, rincian item di baliknya, urutan mengikuti
+     * sort_order hasil seret) — keluaran terpisah dari format
+     * dinas pada export(). Subtotal, total, dan Tunai/Non Tunai
+     * ditulis sebagai rumus Excel; kop surat sekolah menempati
+     * baris 1 seperti export().
+     *
+     * @param  array<string,mixed>  $payload  Keluaran documentPayload() controller RPD.
+     */
+    public function exportPlans(array $payload): string
+    {
+        $document = $payload['document'];
+        $school = $payload['school'];
+        $year = $payload['year'];
+        $recap = $payload['recap'];
+        $categories = $payload['categories'];
+        $monthNames = $payload['monthNames'];
+
+        $book = new Spreadsheet;
+        $sheet = $book->getActiveSheet()->setTitle('Rencana Belanja');
+        $sheet->getPageSetup()->setOrientation(PageSetup::ORIENTATION_PORTRAIT);
+        $sheet->getPageSetup()->setPaperSize(PageSetup::PAPERSIZE_A4);
+
+        foreach (['A' => 6, 'B' => 48, 'C' => 19, 'D' => 20, 'E' => 15, 'F' => 16, 'G' => 17, 'H' => 38] as $column => $width) {
+            $sheet->getColumnDimension($column)->setWidth($width);
+        }
+
+        $kopOffset = $this->insertLetterhead($sheet, $school) ? 1 : 0;
+
+        $sheet->mergeCells('A'.(1 + $kopOffset).':H'.(1 + $kopOffset));
+        $sheet->setCellValue('A'.(1 + $kopOffset), 'TABEL RENCANA BELANJA');
+        $sheet->getStyle('A'.(1 + $kopOffset))->getFont()->setBold(true)->setSize(13);
+        $sheet->getStyle('A'.(1 + $kopOffset))->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->mergeCells('A'.(2 + $kopOffset).':H'.(2 + $kopOffset));
+        $sheet->setCellValue('A'.(2 + $kopOffset), 'RPD PENGAJUAN '.$document->quarter_label.' — TAHUN ANGGARAN '.$year->year);
+        $sheet->getStyle('A'.(2 + $kopOffset))->getFont()->setBold(true);
+        $sheet->getStyle('A'.(2 + $kopOffset))->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+        $sheet->mergeCells('A'.(4 + $kopOffset).':B'.(4 + $kopOffset));
+        $sheet->setCellValue('A'.(4 + $kopOffset), 'Nama Sekolah');
+        $sheet->mergeCells('C'.(4 + $kopOffset).':H'.(4 + $kopOffset));
+        $sheet->setCellValue('C'.(4 + $kopOffset), $school->name);
+        $sheet->mergeCells('A'.(5 + $kopOffset).':B'.(5 + $kopOffset));
+        $sheet->setCellValue('A'.(5 + $kopOffset), 'NPSN');
+        $sheet->mergeCells('C'.(5 + $kopOffset).':H'.(5 + $kopOffset));
+        $sheet->setCellValue('C'.(5 + $kopOffset), $school->npsn);
+        $sheet->mergeCells('A'.(6 + $kopOffset).':B'.(6 + $kopOffset));
+        $sheet->setCellValue('A'.(6 + $kopOffset), 'Bulan Cakupan');
+        $sheet->mergeCells('C'.(6 + $kopOffset).':H'.(6 + $kopOffset));
+        $sheet->setCellValue('C'.(6 + $kopOffset), $monthNames[$document->start_month - 1].', '.$monthNames[$document->start_month].', '.$monthNames[$document->start_month + 1]);
+
+        $headerRow = 8 + $kopOffset;
+        foreach (['A' => 'No', 'B' => 'Rincian Belanja / Item Anggaran', 'C' => 'Kode Rekening', 'D' => 'Kategori', 'E' => 'Harga Satuan', 'F' => 'Jlh Rencana', 'G' => 'Jumlah', 'H' => 'Keterangan'] as $column => $label) {
+            $sheet->setCellValue($column.$headerRow, $label);
+        }
+        $sheet->getStyle('A'.$headerRow.':H'.$headerRow)->getFont()->setBold(true);
+        $sheet->getStyle('A'.$headerRow.':H'.$headerRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setWrapText(true);
+
+        $row = $headerRow;
+        $subtotalCells = [];
+        $cashCells = [];
+        $nonCashCells = [];
+        foreach ($categories as $key => $category) {
+            $group = $recap['categories'][$key];
+            if ($group['plans'] === []) {
+                continue;
+            }
+            $row++;
+            $categoryRow = $row;
+            // Nomor kategori ("1.1" dst) WAJIB tipe teks, sama
+            // seperti export() format dinas.
+            $sheet->setCellValueExplicit('A'.$row, $category['no'], DataType::TYPE_STRING);
+            $sheet->mergeCells('B'.$row.':F'.$row);
+            $sheet->setCellValue('B'.$row, $group['label']);
+            $sheet->getStyle('A'.$row.':H'.$row)->getFont()->setBold(true);
+            $sheet->getStyle('A'.$row.':H'.$row)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('EEF1F5');
+
+            $planCells = [];
+            foreach ($group['plans'] as $index => $plan) {
+                $row++;
+                $sheet->setCellValue('A'.$row, $index + 1);
+                $sheet->setCellValue('B'.$row, $plan->description);
+                $sheet->getStyle('B'.$row)->getFont()->setBold(true);
+                $sheet->setCellValue('G'.$row, (float) $plan->amount);
+                $sheet->getStyle('G'.$row)->getFont()->setBold(true);
+                $keterangan = $plan->items->count().' item anggaran · '.($plan->isCash() ? 'Tunai' : 'Non Tunai');
+                if ($plan->recipient_account_name) {
+                    $keterangan .= ' · '.$plan->recipient_account_name;
+                }
+                if ($plan->recipient_account_number) {
+                    $keterangan .= ' · '.$plan->recipient_account_number;
+                }
+                $sheet->setCellValue('H'.$row, $keterangan);
+                $planCells[] = 'G'.$row;
+                if ($plan->isCash()) {
+                    $cashCells[] = 'G'.$row;
+                } else {
+                    $nonCashCells[] = 'G'.$row;
+                }
+
+                foreach ($plan->items as $allocation) {
+                    $row++;
+                    $sheet->setCellValue('B'.$row, $allocation->description);
+                    $sheet->setCellValue('C'.$row, $allocation->account_code);
+                    $sheet->setCellValue('D'.$row, $categories[$allocation->category_key]['name'] ?? $allocation->category_key);
+                    if ((float) $allocation->unit_price > 0) {
+                        $sheet->setCellValue('E'.$row, (float) $allocation->unit_price);
+                    }
+                    if ((float) $allocation->volume > 0) {
+                        $sheet->setCellValue('F'.$row, rtrim(rtrim(number_format((float) $allocation->volume, 2, ',', '.'), '0'), ',').' '.$allocation->unit);
+                    }
+                    $sheet->setCellValue('G'.$row, (float) $allocation->requested_amount);
+                }
+            }
+            $sheet->setCellValue('G'.$categoryRow, $planCells === [] ? 0 : '='.implode('+', $planCells));
+            $subtotalCells[] = 'G'.$categoryRow;
+        }
+
+        $row++;
+        $rkasRow = $row;
+        $sheet->mergeCells('B'.$row.':F'.$row);
+        $sheet->setCellValue('B'.$row, 'RKAS Triwulan');
+        $sheet->setCellValue('G'.$row, (float) array_sum($document->monthNeeds()));
+        $row++;
+        $totalRow = $row;
+        $sheet->mergeCells('B'.$row.':F'.$row);
+        $sheet->setCellValue('B'.$row, 'TOTAL RENCANA BELANJA');
+        $sheet->setCellValue('G'.$row, $subtotalCells === [] ? 0 : '='.implode('+', $subtotalCells));
+        $sheet->getStyle('A'.$row.':H'.$row)->getFont()->setBold(true);
+        $row++;
+        $sheet->mergeCells('B'.$row.':F'.$row);
+        $sheet->setCellValue('B'.$row, 'Sisa Belum Direncanakan');
+        $sheet->setCellValue('G'.$row, '=G'.$rkasRow.'-G'.$totalRow);
+        $row++;
+        $sheet->mergeCells('B'.$row.':F'.$row);
+        $sheet->setCellValue('B'.$row, 'Tunai');
+        $sheet->setCellValue('G'.$row, $cashCells === [] ? 0 : '='.implode('+', $cashCells));
+        $row++;
+        $sheet->mergeCells('B'.$row.':F'.$row);
+        $sheet->setCellValue('B'.$row, 'Non Tunai');
+        $sheet->setCellValue('G'.$row, $nonCashCells === [] ? 0 : '='.implode('+', $nonCashCells));
+
+        // Bingkai + format angka untuk seluruh tabel.
+        $sheet->getStyle('A'.$headerRow.':H'.$row)->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
+        $sheet->getStyle('E'.($headerRow + 1).':E'.$row)->getNumberFormat()->setFormatCode('#,##0');
+        $sheet->getStyle('G'.($headerRow + 1).':G'.$row)->getNumberFormat()->setFormatCode('#,##0');
+        $sheet->getStyle('B'.$headerRow.':B'.$row)->getAlignment()->setWrapText(true);
+        $sheet->getStyle('H'.$headerRow.':H'.$row)->getAlignment()->setWrapText(true);
+
+        $temporaryPath = tempnam(sys_get_temp_dir(), 'spj-rpd-rencana-');
+        if ($temporaryPath === false) {
+            throw new \RuntimeException('File sementara Excel rencana belanja RPD tidak dapat dibuat.');
+        }
+        $path = $temporaryPath.'.xlsx';
+        (new Xlsx($book))->save($path);
+        $book->disconnectWorksheets();
+
+        return $path;
+    }
+
+    /**
      * Sisipkan gambar kop surat sekolah (pengaturan) selebar
      * kolom A:H pada baris 1, pola SpjTemplateService::
      * fillExcelLetterhead. Mengembalikan false bila sekolah
