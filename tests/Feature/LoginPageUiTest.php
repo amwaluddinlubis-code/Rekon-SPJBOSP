@@ -17,8 +17,8 @@ class LoginPageUiTest extends TestCase
         $response = $this->get('/masuk');
 
         $response->assertOk();
-        $response->assertSee('Masuk ke SPJ BOSP', false);
-        $response->assertSee('Gunakan akun sekolah yang telah terdaftar', false);
+        $response->assertSee('Selamat Datang di SPJ BOSP', false);
+        $response->assertSee('Masuk untuk mengelola keuangan dana BOS sekolah Anda.', false);
         $response->assertSee('Lupa kata sandi?', false);
         $response->assertSee('logo-app-spj.png', false);
         $response->assertSee('auth-login-card', false);

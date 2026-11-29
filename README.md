@@ -35,7 +35,7 @@ FINAL RELEASE   : NOT YET
 - Stack frontend **pure TALL**; Filament dan Laravel Sail yang tidak dipakai telah dihapus dari dependency/runtime aktif
 - SQLite multi-koneksi (1 central + 1 per sekolah), session driver `database`, queue `database`
 - DomPDF (`barryvdh/laravel-dompdf`), PhpSpreadsheet, PHPWord
-- Auth session + login kustom (`/masuk`, throttle 5:1) — **tanpa** Sanctum/Passport/JWT; **tanpa** `routes/api.php`
+- Auth session + login kustom (`/masuk`, throttle 5:1) + lupa kata sandi via email (`/lupa-kata-sandi` → `/atur-ulang-kata-sandi/{token}`, password broker Laravel; pengiriman email mengikuti konfigurasi `MAIL_*`) — **tanpa** Sanctum/Passport/JWT; **tanpa** `routes/api.php`
 - Test: PHPUnit 12 (`tests/Unit`, `tests/Feature`, suite `SPJ Critical` di `phpunit.xml`)
 
 ## Prasyarat lokal

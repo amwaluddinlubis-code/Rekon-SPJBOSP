@@ -263,8 +263,20 @@ main.auth-login-page .auth-login-forgot:hover {
     padding-left: 2.75rem;
 }
 
-.auth-login-card #login-password {
+.auth-login-card :is(#login-password, #reset-password, #reset-password-confirmation) {
     padding-right: 3rem;
+}
+
+/* Kotak status sebaris pada halaman lupa kata sandi (pesan netral
+   "tautan telah dikirim"); permukaan aksen lembut dari token tema. */
+.auth-login-status {
+    border: 1px solid color-mix(in srgb, var(--theme-accent) 35%, var(--ui-line));
+    background: color-mix(in srgb, var(--theme-accent) 10%, var(--ui-surface-base));
+    color: var(--ui-fg-strong);
+    border-radius: .75rem;
+    padding: .75rem 1rem;
+    font-size: .875rem;
+    line-height: 1.5;
 }
 
 .auth-login-card .ui-input:focus {

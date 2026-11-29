@@ -17,6 +17,7 @@ use App\Http\Controllers\InitialSetupController;
 use App\Http\Controllers\KertasKerjaGroupController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MaintenanceTransactionLinkController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PeriodicReportController;
 use App\Http\Controllers\ProductivityDashboardController;
 use App\Http\Controllers\ReconciliationController;
@@ -51,6 +52,10 @@ Route::post('/setup', [InitialSetupController::class, 'store'])->middleware('thr
 Route::middleware('guest')->group(function () {
     Route::get('/masuk', [LoginController::class, 'create'])->name('login');
     Route::post('/masuk', [LoginController::class, 'store'])->middleware('throttle:5,1')->name('login.store');
+    Route::get('/lupa-kata-sandi', [PasswordResetController::class, 'requestForm'])->name('password.request');
+    Route::post('/lupa-kata-sandi', [PasswordResetController::class, 'sendResetLink'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/atur-ulang-kata-sandi/{token}', [PasswordResetController::class, 'resetForm'])->name('password.reset');
+    Route::post('/atur-ulang-kata-sandi', [PasswordResetController::class, 'reset'])->middleware('throttle:5,1')->name('password.update');
 });
 Route::middleware('auth')->group(function () {
     Route::post('/keluar', [LoginController::class, 'destroy'])->name('logout');

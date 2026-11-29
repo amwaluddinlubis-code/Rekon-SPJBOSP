@@ -1,5 +1,72 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Lupa kata sandi dari halaman login (2026-11-29)
+
+- **Permintaan Wilda (2026-11-29):** proses lupa kata sandi dari halaman
+  login. Basis `origin/main@c93aea4` (fetch sebelum mulai; tanpa commit
+  rekan baru). Tautan "Lupa kata sandi?" di halaman login ternyata sudah
+  ada dan aktif otomatis begitu route `password.request` tersedia —
+  tidak perlu diubah.
+- **Alur (password broker Laravel, tabel `password_reset_tokens` yang
+  sudah ada sejak migrasi central):** `GET /lupa-kata-sandi`
+  (`password.request`) → `POST /lupa-kata-sandi` (`password.email`,
+  throttle 5:1) mengirim email tautan reset bertoken (kedaluwarsa
+  60 menit + throttle broker 60 detik dari `config/auth.php`) →
+  `GET /atur-ulang-kata-sandi/{token}` (`password.reset`) →
+  `POST /atur-ulang-kata-sandi` (`password.update`, throttle 5:1,
+  kata sandi baru `min:12` + konfirmasi mengikuti aturan setup/kelola
+  pengguna) → token hangus, `remember_token` dirotasi, diarahkan ke
+  login dengan pesan sukses. Controller baru
+  `PasswordResetController` mengikuti pola `LoginController` (termasuk
+  redirect ke `/setup` bila belum ada pengguna).
+- **Keamanan:** pesan sesudah minta tautan selalu netral ("Jika email
+  tersebut terdaftar, ...") untuk semua hasil broker — tidak
+  membocorkan email terdaftar maupun status throttle broker. Catatan:
+  throttle route 5:1 memakai ember bersama per IP (kunci Laravel
+  domain+IP), jadi percobaan login dan permintaan reset berbagi kuota
+  5/menit — perilaku yang sudah ada sejak login, bukan baru.
+- **Email:** notifikasi kustom `ResetPasswordNotification` berbahasa
+  Indonesia (subjek "Atur Ulang Kata Sandi SPJ BOSP", sapaan nama
+  pengguna, tombol aksi, keterangan kedaluwarsa dari config);
+  `User::sendPasswordResetNotification()` diarahkan ke notifikasi ini.
+  Dua sisa frasa template bawaan ("If you're having trouble clicking…",
+  "All rights reserved.") diterjemahkan lewat `lang/id.json` yang sudah
+  ada. **Pengiriman nyata bergantung konfigurasi `MAIL_*` di mesin
+  pengguna:** bawaan `MAIL_MAILER=log` hanya menulis email ke
+  `storage/logs` (tidak terkirim); untuk terkirim perlu
+  `MAIL_MAILER=smtp` + host/port/kredensial + `MAIL_FROM_ADDRESS`
+  valid (komentar ditambahkan di `.env.example`; `.env` produksi tidak
+  diubah).
+- **Tampilan:** dua halaman baru memakai layout publik + kartu kaca
+  split-screen yang sama dengan login (`cardClass=auth-login-surface`,
+  pil 35px, token tema; tanpa warna literal). CSS
+  `auth-login-standardization.css` hanya diperluas: padding kanan
+  tombol tampil/sembunyi untuk dua field kata sandi baru + kotak status
+  sebaris `.auth-login-status` bertoken aksen.
+- **Perbedaan dokumentasi-vs-aplikasi yang dicatat:** konfigurasi broker
+  di `config/auth.php` sudah mengantisipasi fitur ini tetapi route/
+  controller/view/notifikasi belum ada; `lang/id/passwords.php` tidak
+  ada sehingga pesan status broker dirender sebagai kunci mentah —
+  controller memetakan status ke kalimat Indonesia sendiri (pola yang
+  sama dengan pesan galat login).
+- **Verifikasi QA lokal (clone QA, mailer log):** alur ujung-ke-ujung
+  di Chrome headless — tautan login menunjuk `/lupa-kata-sandi`;
+  email terdaftar menerima tautan (dibaca dari log mail, isi email
+  bahasa Indonesia); atur kata sandi baru berhasil → login kata sandi
+  baru masuk Pilih Sekolah, kata sandi lama ditolak; token bekas
+  ditolak; email tak terdaftar menampilkan pesan netral yang sama
+  persis. Tes baru `PasswordResetTest` 9 lulus/36 assertions;
+  `LoginPageUiTest` 1 lulus sesudah dua asersi teks lama diselaraskan
+  ke judul hasil desain ulang ("Selamat Datang di SPJ BOSP" — tes itu
+  gagal sejak desain ulang login 4bf355f, bukan regresi pekerjaan
+  ini). Pint bersih, `npm run build` + `theme:qa` + `density:qa`
+  lulus, `git diff --check` bersih. Kata sandi akun QA dikembalikan
+  ke semula sesudah QA.
+- Sesudah `git pull` di mesin pengguna: `npm run build` (tanpa
+  migrasi), lalu pastikan konfigurasi `MAIL_*` bila ingin email reset
+  benar-benar terkirim. Belum di-commit/push saat entri ini ditulis —
+  menunggu persetujuan Wilda.
+
 ## Penyederhanaan menu Tahap 1: RPD bermenu sendiri, konfigurasi ke Administrasi, Reset Database keluar dari sidebar (2026-11-29)
 
 - **Permintaan Wilda (2026-11-29):** kerjakan Tahap 1
