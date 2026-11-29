@@ -1,5 +1,11 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Kepala Dokumen RPD menjadi panel lipat (2026-11-29)
+
+- **Permintaan AMWAL:** panel Kepala Dokumen pada halaman dokumen RPD Pengajuan Pencairan dijadikan panel lipat.
+- **Perubahan:** section Kepala Dokumen tulisan tangan di `rpd/show.blade.php` diganti komponen baku `x-ui.form-section` dengan `collapsible` dan `panel-id="kepala-dokumen-rpd"` (mengikuti aturan GUI: pakai ulang primitive `x-ui.*`). Panel **terlipat secara bawaan** dan **otomatis terbuka bila sesi membawa galat validasi** (`:open="session()->has('errors')"` — sengaja bukan `$errors->any()` agar halaman tetap ter-render pada konteks tanpa middleware berbagi galat). Tombol "Segarkan Kebutuhan dari ARKAS" pindah ke slot `actions` sehingga tetap terlihat walau panel terlipat; seluruh isian kepala (label triwulan, kebutuhan per bulan, tempat & tanggal tanda tangan, tombol Simpan Kepala Dokumen) tidak berubah nama maupun perilakunya.
+- **QA:** Playwright lokal pada dump halaman dokumen — 9/9 lulus (panel ada dan terlipat di awal, tombol "Buka panel" membuka isian termasuk Label Triwulan, klik lagi melipat, tombol Segarkan tetap terlihat). Tes `RpdDisbursementTest` 12/173 lulus termasuk assertion id panel + `aria-controls`; `git diff --check` bersih.
+
 ## Pemilih RPD: centang mengisi Jlh Rencana sebesar sisa (2026-11-29)
 
 - **Permintaan AMWAL:** (1) ketika checkbox item pada pemilih RPD dicentang, Jlh Rencana terisi otomatis sebesar sisa; (2) ketika centang dilepas, jumlah rencana kembali 0.

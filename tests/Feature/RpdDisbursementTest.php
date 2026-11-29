@@ -445,6 +445,10 @@ class RpdDisbursementTest extends TestCase
         // Centang pemilih mengisi Jlh Rencana otomatis sebesar sisa item;
         // skrip perilaku itu wajib ikut ter-render di halaman dokumen.
         $this->assertStringContainsString('Jlh Rencana terisi otomatis seluruh sisa item', $pickerHtml);
+        // Kepala Dokumen adalah panel lipat x-ui.form-section dengan
+        // id panel tetap agar bisa dibuka/dilipat dari tombolnya.
+        $this->assertStringContainsString('id="kepala-dokumen-rpd"', $pickerHtml);
+        $this->assertStringContainsString('aria-controls="kepala-dokumen-rpd"', $pickerHtml);
 
         $this->storePlanViaFlow($document, ['R-ATK' => 100, 'R-KONSUMSI' => 80], [
             'description' => 'Pembelian ATK dan Konsumsi Rapat',

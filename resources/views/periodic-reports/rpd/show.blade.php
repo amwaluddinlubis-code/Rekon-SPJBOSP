@@ -14,19 +14,23 @@
 
         <div id="wadah-toast">{!! flash_toast() !!}</div>
 
-        {{-- Kepala dokumen: kebutuhan beku per bulan + tanda tangan. --}}
-        <section class="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] p-4 sm:p-5">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <h3 class="text-sm font-bold text-[var(--ui-fg-strong)]">Kepala Dokumen</h3>
-                    <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">Kebutuhan RKAS per bulan dibekukan dari ARKAS saat dokumen dibuat. Sunting bila RKAS dinas berbeda, atau segarkan dari data ARKAS terbaru.</p>
-                </div>
+        {{-- Kepala dokumen: kebutuhan beku per bulan + tanda tangan.
+             Panel lipat: terlipat secara bawaan agar halaman ringkas;
+             otomatis terbuka bila ada galat validasi pada isian kepala. --}}
+        <x-ui.form-section
+            title="Kepala Dokumen"
+            description="Kebutuhan RKAS per bulan dibekukan dari ARKAS saat dokumen dibuat. Sunting bila RKAS dinas berbeda, atau segarkan dari data ARKAS terbaru."
+            collapsible
+            :open="session()->has('errors')"
+            panel-id="kepala-dokumen-rpd"
+        >
+            <x-slot name="actions">
                 <form method="POST" action="{{ route('spj.periodic-reports.rpd.refresh', $document->id) }}">
                     @csrf
                     <x-ui.button type="submit" variant="secondary">Segarkan Kebutuhan dari ARKAS</x-ui.button>
                 </form>
-            </div>
-            <form method="POST" action="{{ route('spj.periodic-reports.rpd.header', $document->id) }}" class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            </x-slot>
+            <form method="POST" action="{{ route('spj.periodic-reports.rpd.header', $document->id) }}" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 @csrf
                 <x-ui.field label="Label Triwulan" name="quarter_label">
                     <x-ui.input name="quarter_label" required maxlength="40" value="{{ $document->quarter_label }}" />
@@ -46,7 +50,7 @@
                     <x-ui.button type="submit">Simpan Kepala Dokumen</x-ui.button>
                 </div>
             </form>
-        </section>
+        </x-ui.form-section>
 
         {{-- Info RKAS vs Rencana Belanja. --}}
         <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
