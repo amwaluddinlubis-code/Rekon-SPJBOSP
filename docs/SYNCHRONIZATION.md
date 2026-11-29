@@ -131,11 +131,22 @@ pegawai
 ptk
 rekening
 periods
+anggaran
 rkas / rapbs
 bku / kas_umum
 rapbs_periode
 identity
 ```
+
+Sejak 2026-11-29 canonical sync ikut me-mirror baris `anggaran`
+(`ArkasSynchronizationServiceV2::loadAnggaran/saveAnggaran`, upsert
+per `id_anggaran` ke `arkas_mirror_anggaran`, pola
+`ArkasFixedMirrorService`). Sebelumnya hanya "Sinkronisasi Sekolah
+Aktif" yang menulis tabel itu sehingga revisi hasil edit tidak
+terdaftar dan pembacaan anggaran (mis. pemilih item RPD Pengajuan)
+tetap memilih revisi lama. Kegagalan fetch `anggaran` hanya dicatat
+(log) dan tidak menggagalkan sinkron utama; mirror lama
+dipertahankan.
 
 Staging adalah boundary sebelum data ditulis ke domain aplikasi.
 
@@ -304,7 +315,7 @@ filter upstream. Penanganan per domain:
 
 - **Anggaran/RKAS** (`anggaran`, `rapbs`, `rapbs_periode`): `soft_delete = 1`
   berarti benar dihapus di aplikasi ARKAS. Write-path normalisasi
-  (`ArkasSynchronizationServiceV2::saveRkas/saveRkasPeriods`,
+  (`ArkasSynchronizationServiceV2::saveAnggaran/saveRkas/saveRkasPeriods`,
   `ArkasDomainAdapter::upsertRkas/upsertPeriods`) mengecualikannya;
   read-path mirror (`ArkasMirrorBudgetService`, 7 titik) dan legacy
   (`RkasBudgetController`, `RkasBudgetFilter::periodCounts`,

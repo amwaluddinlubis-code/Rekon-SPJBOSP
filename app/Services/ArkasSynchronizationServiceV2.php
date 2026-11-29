@@ -231,7 +231,7 @@ class ArkasSynchronizationServiceV2
     }
 
     /** @param array<int, array<string, mixed>>|null $stagedRkas @param array<int, array<string, mixed>>|null $stagedBku @param array<int, array<string, mixed>>|null $stagedPeriods @param array<string, mixed>|null $stagedIdentity */
-    public function synchronize(School $school, FiscalYear $year, ArkasSource $source, ?array $stagedRkas = null, ?array $stagedBku = null, ?array $stagedPeriods = null, ?array $stagedIdentity = null): array
+    public function synchronize(School $school, FiscalYear $year, ArkasSource $source, ?array $stagedRkas = null, ?array $stagedBku = null, ?array $stagedPeriods = null, ?array $stagedIdentity = null, ?array $stagedAnggaran = null): array
     {
         if (! $year->fund_source_id) {
             throw new \RuntimeException('Tahun anggaran belum memiliki sumber dana. Sinkronkan referensi sumber dana terlebih dahulu.');
@@ -254,11 +254,13 @@ class ArkasSynchronizationServiceV2
             $rkas = $this->uniqueRecordsByField(array_values(array_filter($rkas, fn (array $record): bool => (int) ($record['ID_REF_SUMBER_DANA'] ?? 0) === (int) $year->fund_source_id)), 'ID_RAPBS');
             $bku = $this->uniqueRecordsByField(array_values(array_filter($bku, fn (array $record): bool => (int) ($record['ID_REF_SUMBER_DANA'] ?? 0) === (int) $year->fund_source_id)), 'ID_KAS_UMUM');
             $rkasPeriods = $this->loadRkasPeriods($source, $year, $rkas, $stagedPeriods);
+            $anggaran = $this->loadAnggaran($source, $year, $stagedAnggaran);
 
-            DB::connection('school')->transaction(function () use ($year, $rkas, $rkasPeriods, $bku, $runId): void {
+            DB::connection('school')->transaction(function () use ($year, $rkas, $rkasPeriods, $bku, $runId, $anggaran): void {
                 // A full refresh updates ARKAS-derived values but must preserve
                 // manually prepared SPJ packages, assigned document numbers, and
                 // worker/payment details as long as the source transaction exists.
+                $this->saveAnggaran($anggaran);
                 $this->saveRkas($year, $rkas);
                 $this->saveRkasPeriods($year, $rkasPeriods);
                 $this->saveBkuAndTransactions($year, $bku, $runId);
@@ -271,7 +273,7 @@ class ArkasSynchronizationServiceV2
             $source->forceFill(['last_identity' => json_encode($identity, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE), 'last_synced_at' => now()])->save();
             $this->checkpointAfterSync();
 
-            return ['rkas' => count($rkas), 'bku' => count($bku)];
+            return ['rkas' => count($rkas), 'bku' => count($bku), 'anggaran' => $anggaran === null ? 0 : count($anggaran)];
         } catch (\Throwable $exception) {
             DB::connection('school')->table('sync_runs')->where('id', $runId)->update([
                 'status' => 'FAILED', 'message' => $exception->getMessage(), 'finished_at' => now(), 'updated_at' => now(),
@@ -307,6 +309,60 @@ class ArkasSynchronizationServiceV2
         }
         foreach ($records as $record) {
             $this->mirrors()->upsertMirrorRow('school', 'arkas_mirror_rapbs', (string) $record['ID_RAPBS'], $record);
+        }
+    }
+
+    /**
+     * Baris anggaran (versi RKAS) untuk mirror. Kegagalan fetch hanya
+     * dicatat — sinkron utama tetap berjalan dan mirror anggaran lama
+     * dipertahankan (pola yang sama dengan loadRkasPeriods).
+     *
+     * @param  array<int, array<string, mixed>>|null  $stagedAnggaran
+     * @return array<int, array<string, mixed>>|null
+     */
+    private function loadAnggaran(ArkasSource $source, FiscalYear $year, ?array $stagedAnggaran = null): ?array
+    {
+        if ($stagedAnggaran !== null) {
+            return $stagedAnggaran;
+        }
+
+        try {
+            return ArkasPipePayload::decode(
+                $this->bridge->execute($source, 'rows', null, 'anggaran', null, 100000),
+                'rows:anggaran'
+            );
+        } catch (\Throwable $exception) {
+            Log::warning('Baris anggaran tidak tersedia; sinkronisasi utama tetap dilanjutkan tanpa memperbarui mirror anggaran.', [
+                'fiscal_year_id' => $year->id,
+                'message' => $exception->getMessage(),
+            ]);
+
+            return null;
+        }
+    }
+
+    /**
+     * Mirror baris anggaran ke arkas_mirror_anggaran (upsert per
+     * id_anggaran, pola ArkasFixedMirrorService). Sebelumnya sinkron
+     * kanonis tidak pernah menulis tabel ini sehingga revisi hasil
+     * edit tidak terdaftar dan pembacaan anggaran (mis. RPD) tetap
+     * memilih revisi lama (keputusan Wilda 2026-11-29: sinkron
+     * sidebar dibuat lebih lengkap).
+     *
+     * @param  array<int, array<string, mixed>>|null  $records
+     */
+    private function saveAnggaran(?array $records): void
+    {
+        if ($records === null) {
+            return;
+        }
+
+        foreach ($records as $record) {
+            $anggaranId = $this->firstText($record, ['id_anggaran', 'ID_ANGGARAN']);
+            if ($anggaranId === null) {
+                continue;
+            }
+            $this->mirrors()->upsertMirrorRow('school', 'arkas_mirror_anggaran', $anggaranId, $record);
         }
     }
 

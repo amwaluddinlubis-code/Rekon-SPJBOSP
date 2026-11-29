@@ -522,16 +522,20 @@ class RpdDisbursementService
     }
 
     /**
-     * Baris anggaran snapshot revisi sah terakhir untuk sumber
-     * dana + tahun (pola yang sama dengan laporan berkala).
+     * Baris anggaran snapshot revisi terakhir untuk sumber dana +
+     * tahun: LAST_UPDATE terbaru dan is_delete = 0, tanpa syarat
+     * pengesahan (keputusan Wilda 2026-11-29 — koreksi seperti salah
+     * nomor rekening masih berjenis belanja yang sama, sehingga
+     * aturan lama "hanya membaca revisi yang sudah disahkan" dihapus
+     * untuk RPD). Laporan berkala resmi tetap membaca revisi
+     * disahkan terakhir.
      *
      * @return Collection<int,array>
      */
     private function budgetRows(int $fundSourceId, int $year)
     {
-        $revisions = $this->budgets->revisions($fundSourceId, $year);
-        $latestApprovedId = collect($revisions)->where('status', 'approved')->last()['id'] ?? null;
-        $snapshot = $this->budgets->snapshot($fundSourceId, $year, $latestApprovedId === null ? null : [$latestApprovedId]);
+        $latestId = $this->budgets->latestRevisionId($fundSourceId, $year);
+        $snapshot = $this->budgets->snapshot($fundSourceId, $year, $latestId === null ? null : [$latestId]);
 
         return $snapshot['rows'] ?? collect();
     }

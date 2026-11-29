@@ -1,5 +1,52 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## RPD Pengajuan membaca revisi terakhir menurut LAST_UPDATE + sinkron kanonis me-mirror anggaran (2026-11-29)
+
+- **Laporan Wilda (2026-11-29):** qty item diubah di ARKAS (raket
+  6 → 4) dan sudah sinkron, tetapi pemilih item RPD Pengajuan
+  masih membaca qty lama. Diagnosis: (1) sinkron kanonis
+  ("Sinkron Semua ARKAS") tidak pernah menulis
+  `arkas_mirror_anggaran` sehingga revisi baru tidak terdaftar;
+  (2) pemilihan revisi memakai urutan aktif/approve sebelum
+  `LAST_UPDATE`; (3) RPD hanya membaca revisi yang sudah disahkan.
+- **Keputusan Wilda (2026-11-29):** "cukup tanggal last_update dan
+  is_delete = 0, tidak mesti harus pengesahan. karena beberapa
+  item hanya salah nomor rekening dan masih berjenis belanja yang
+  sama, longgarkan aturannya"; "perbaiki sinkron sidebar menjadi
+  lebih lengkap"; "hapus saja aturan desain nomor 3 yang hanya
+  membaca RPD yang sudah disahkan".
+- **Penerapan:** `ArkasMirrorBudgetService` mendapat
+  `latestRevisionId()` (revisi terakhir: `is_delete = 0` →
+  `LAST_UPDATE` desc → `CREATE_DATE` desc, tanpa syarat
+  aktif/pengesahan); `latestAnggaranIds()` mengikuti definisi
+  yang sama; `revisions()`/`revisionModes()` tidak berubah (flag
+  tetap info tampilan tab). `RpdDisbursementService::budgetRows()`
+  dan basis `RkasBudgetSimulator` memakai `latestRevisionId()`.
+  `ArkasSynchronizationServiceV2::synchronize()` kini memuat baris
+  `anggaran` (`loadAnggaran`, pola `loadRkasPeriods`: kegagalan
+  fetch hanya dicatat, sinkron utama tetap jalan) dan meng-upsert
+  ke `arkas_mirror_anggaran` per `id_anggaran` (`saveAnggaran`,
+  pola `ArkasFixedMirrorService`); hasil sinkron menambah kunci
+  `anggaran`. Konsumen yang tetap approved-only (tidak diubah):
+  laporan berkala resmi `SpjPeriodicReportPrintService`, audit
+  antar-pengesahan `ArkasMirrorAuditService`, tab bawaan
+  Penganggaran RKAS, dan `RkasReportService` (revisi pilihan
+  pengguna).
+- **Verifikasi:** uji reproduksi baru
+  `RpdRevisionFreshnessReproTest` (8 uji: revisi belum disahkan
+  dengan `LAST_UPDATE` terbaru terbaca 4; revisi `soft_delete = 1`
+  tidak terbaca; sinkron kanonis mengisi mirror anggaran;
+  kegagalan fetch tidak menggagalkan sinkron) lulus; regresi
+  `RpdDisbursementTest` + `RpdBosReportTest` +
+  `SafeArkasSynchronizationTest` + `ArkasFixedMirrorTest` +
+  `ArkasFixedMirrorPruneTest` + `RkasRevisionModesTest` (55 uji)
+  dan konsumen snapshot (45 uji) lulus; Pint lulus; QA visual
+  halaman RPD Pengajuan + pemilih item di QA lokal normal
+  (64 kandidat TW III 2026 pada data cadangan SD 316).
+- Sesudah `git pull` di mesin pengguna cukup `npm run build`
+  (tanpa migrasi). Belum di-commit/push saat entri ini ditulis —
+  menunggu persetujuan Wilda.
+
 ## Desain ulang halaman login: split screen + kartu kaca (2026-11-29)
 
 - **Keputusan Wilda (2026-11-29):** halaman `/masuk` memakai desain acuan

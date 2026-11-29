@@ -521,6 +521,20 @@ pengguna, 2026-11-28):
 3. Klik **Simpan** → baris tersimpan pada **tabel rencana**
    dokumen; ulangi dari langkah 1 untuk baris berikutnya.
 
+**Sumber item (aturan revisi, keputusan Wilda 2026-11-29):**
+pemilih item membaca revisi RKAS terakhir menurut `LAST_UPDATE`
+dengan `is_delete = 0`, **tanpa syarat pengesahan** — aturan lama
+yang hanya membaca revisi yang sudah disahkan dihapus. Alasan:
+beberapa item hanya salah nomor rekening dan masih berjenis belanja
+yang sama, sehingga koreksinya harus terbaca sebelum pengesahan
+ulang. Definisi ini dipakai bersama lewat
+`ArkasMirrorBudgetService::latestRevisionId()` (penentu seri:
+`CREATE_DATE`); laporan berkala resmi (Kertas Kerja dkk. di
+`SpjPeriodicReportPrintService`) tetap memakai revisi disahkan
+terakhir. Agar revisi hasil edit terdaftar, sinkron kanonis
+("Sinkron Semua ARKAS") sejak 2026-11-29 ikut me-mirror baris
+`anggaran` ke `arkas_mirror_anggaran`.
+
 Aturan kelayakan (dihitung `RpdDisbursementService`, semantik sama
 dengan `rpdData()`/`rpdRealization()` laporan RPD BOS):
 

@@ -28,9 +28,11 @@ class RkasBudgetSimulator extends Component
     public function simulation(): array
     {
         $year = (int) (FiscalYear::query()->whereKey($this->yearId)->value('year') ?: now()->year);
-        $revisions = app(ArkasMirrorBudgetService::class)->revisions($this->fundSourceId, $year);
-        $latestApproved = collect($revisions)->where('status', 'approved')->last()['id'] ?? null;
-        $snapshot = app(ArkasMirrorBudgetService::class)->snapshot($this->fundSourceId, $year, $latestApproved !== null ? [$latestApproved] : null);
+        // Basis simulasi mengikuti definisi bersama "revisi terakhir"
+        // (LAST_UPDATE terbaru + is_delete = 0, tanpa syarat
+        // pengesahan — keputusan Wilda 2026-11-29).
+        $latestId = app(ArkasMirrorBudgetService::class)->latestRevisionId($this->fundSourceId, $year);
+        $snapshot = app(ArkasMirrorBudgetService::class)->snapshot($this->fundSourceId, $year, $latestId !== null ? [$latestId] : null);
 
         $knownCodes = [];
         foreach ($snapshot['rows'] as $row) {

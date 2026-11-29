@@ -652,11 +652,21 @@ final class ArkasMirrorBudgetService
         return $number > 0 ? $number : null;
     }
 
-    /** @return array<int,string> */
-    private function latestAnggaranIds(object $db, int $fundSourceId, int $year): array
+    /**
+     * Kandidat revisi anggaran terbaru per tahun+sumber dana menurut
+     * aturan pemilihan yang dilonggarkan (keputusan Wilda 2026-11-29):
+     * cukup LAST_UPDATE terbaru dan is_delete = 0 — tidak harus sudah
+     * disahkan, karena koreksi seperti salah nomor rekening masih
+     * berjenis belanja yang sama. Flag IS_AKTIF/IS_APPROVE tidak lagi
+     * menjadi filter pemilihan; keduanya tetap tampil sebagai info
+     * status pada tab revisi (revisions()/revisionModes()).
+     *
+     * @return array{id:string,active:int,approved:int,updated:int,created:int}|null
+     */
+    private function newestAnggaranCandidate(object $db, int $fundSourceId, int $year): ?array
     {
         if (! Schema::connection('school')->hasTable('arkas_mirror_anggaran')) {
-            return [];
+            return null;
         }
 
         $latest = null;
@@ -675,12 +685,34 @@ final class ArkasMirrorBudgetService
                 'updated' => $this->sourceTimestamp(ArkasMirrorResolver::field($payload, ['LAST_UPDATE', 'UPDATED_AT'])),
                 'created' => $this->sourceTimestamp(ArkasMirrorResolver::field($payload, ['CREATE_DATE', 'CREATED_AT'])),
             ];
-            if ($latest === null || [$candidate['active'], $candidate['approved'], $candidate['updated'], $candidate['created']] > [$latest['active'], $latest['approved'], $latest['updated'], $latest['created']]) {
+            if ($latest === null || [$candidate['updated'], $candidate['created']] > [$latest['updated'], $latest['created']]) {
                 $latest = $candidate;
             }
         }
 
+        return $latest;
+    }
+
+    /** @return array<int,string> */
+    private function latestAnggaranIds(object $db, int $fundSourceId, int $year): array
+    {
+        $latest = $this->newestAnggaranCandidate($db, $fundSourceId, $year);
+
         return $latest === null ? [] : [$latest['id']];
+    }
+
+    /**
+     * ID revisi anggaran terakhir (LAST_UPDATE terbaru, is_delete = 0,
+     * tanpa syarat pengesahan) — definisi bersama "revisi terakhir"
+     * untuk pembacaan anggaran. Konsumen yang secara bisnis harus
+     * membaca revisi disahkan (laporan berkala resmi, audit antar
+     * pengesahan) memilih sendiri dari revisions() berstatus approved.
+     */
+    public function latestRevisionId(int $fundSourceId, int $year): ?string
+    {
+        $latest = $this->newestAnggaranCandidate(DB::connection('school'), $fundSourceId, $year);
+
+        return $latest['id'] ?? null;
     }
 
     /**
@@ -689,6 +721,11 @@ final class ArkasMirrorBudgetService
      * - pengajuan: revisi terakhir menurut tanggal pengajuan; bila lebih baru
      *   dari persetujuan maka berstatus is_aktif = 1, is_approve = 0
      *   (menunggu persetujuan).
+     *
+     * Mode ini adalah kontrak tampilan tab Penganggaran RKAS (info status
+     * pengesahan). Pemilihan revisi untuk pembacaan anggaran memakai
+     * latestRevisionId() (LAST_UPDATE terbaru + is_delete = 0, tanpa
+     * syarat pengesahan — keputusan Wilda 2026-11-29).
      *
      * @return array{approved:?array{id:string,active:int,approved:int,updated:int,created:int,dateLabel:string},submitted:?array{id:string,active:int,approved:int,updated:int,created:int,dateLabel:string},hasPendingSubmission:bool}
      */
@@ -743,6 +780,14 @@ final class ArkasMirrorBudgetService
      * Daftar tab revisi RKAS per tahun+sumber dana untuk kontrak baru:
      * seluruh revisi yang disetujui (kronologis menaik) ditambah pengajuan
      * terakhir bila masih ada yang belum disetujui.
+     *
+     * Status approved/pending di sini adalah info tampilan tab. Urutan
+     * kronologis memakai LAST_UPDATE (CREATE_DATE sebagai penentu seri).
+     * Pemilihan "revisi terakhir" untuk pembacaan anggaran memakai
+     * latestRevisionId() tanpa syarat pengesahan (keputusan Wilda
+     * 2026-11-29); konsumen yang memang harus membaca revisi disahkan
+     * (laporan berkala resmi, audit antar pengesahan) menyaring daftar
+     * ini ke status approved.
      *
      * @return array<int,array{id:string,status:string,seq:int,dateLabel:string,revisionNo:int,amount:float}>
      */
