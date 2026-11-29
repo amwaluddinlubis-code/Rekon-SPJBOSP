@@ -239,6 +239,39 @@ class RpdDisbursementService
         RpdRecipient::remember($fields['recipient_account_name'] ?? null, $fields['recipient_account_number'] ?? null);
     }
 
+    /**
+     * Susun ulang urutan baris rencana dalam satu grup kategori
+     * (seret & letakkan pada halaman dokumen). Slot sort_order
+     * yang sudah dipakai grup itu dipertahankan; hanya pemilik
+     * tiap slot yang ditukar mengikuti urutan baru, sehingga
+     * grup kategori lain tidak tersentuh. Urutan ini yang dibaca
+     * recap() sehingga cetak dinas dan Excel ikut berubah.
+     *
+     * @param  list<int>  $orderedPlanIds
+     */
+    public function reorderPlans(RpdDocument $document, string $categoryKey, array $orderedPlanIds): void
+    {
+        $group = $document->plans()
+            ->where('category_key', $categoryKey)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        $ordered = collect($orderedPlanIds)->map(fn ($id) => (int) $id)->values();
+        if ($group->count() !== $ordered->count()
+            || $group->pluck('id')->sort()->values()->all() !== $ordered->sort()->values()->all()) {
+            throw new \InvalidArgumentException('Daftar urutan tidak cocok dengan baris rencana pada grup kategori ini.');
+        }
+
+        $slots = $group->pluck('sort_order')->all();
+        foreach ($ordered as $i => $planId) {
+            $plan = $group->firstWhere('id', $planId);
+            if ($plan !== null && (int) $plan->sort_order !== (int) $slots[$i]) {
+                $plan->update(['sort_order' => $slots[$i]]);
+            }
+        }
+    }
+
     /** @param list<array<string,mixed>> $stagedItems */
     private function storeAllocations(RpdDocument $document, RpdPlan $plan, array $stagedItems): void
     {

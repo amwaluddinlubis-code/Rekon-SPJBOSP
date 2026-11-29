@@ -10,6 +10,7 @@ use App\Services\RkasReportService;
 use App\Services\RpdDisbursementExcelService;
 use App\Services\RpdDisbursementService;
 use App\Support\ActiveSpjContext;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -246,6 +247,30 @@ class RpdDisbursementController extends Controller
         return redirect()
             ->route('spj.periodic-reports.rpd.show', $document->id)
             ->with('sukses', 'Rencana belanja "'.$description.'" dihapus. Alokasi itemnya bebas dipakai rencana lain.');
+    }
+
+    /**
+     * Simpan urutan baris rencana satu grup kategori hasil
+     * seret & letakkan pada halaman dokumen (permintaan JSON).
+     */
+    public function reorderPlans(Request $request, int $id): JsonResponse
+    {
+        $document = $this->findDocument($id);
+        $validated = $request->validate([
+            'kategori' => ['required', 'string'],
+            'urutan' => ['required', 'array', 'min:1'],
+            'urutan.*' => ['integer'],
+        ]);
+
+        try {
+            $this->service->reorderPlans($document, $validated['kategori'], $validated['urutan']);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['ok' => false, 'pesan' => $e->getMessage()], 422);
+        }
+
+        $this->audit->record($this->context->fiscalYearId(), 'rpd_document', $document->id, 'reorder_plans', 'Mengubah urutan baris rencana belanja grup '.$validated['kategori'].' pada RPD Pengajuan '.$document->quarter_label.'.');
+
+        return response()->json(['ok' => true]);
     }
 
     /**

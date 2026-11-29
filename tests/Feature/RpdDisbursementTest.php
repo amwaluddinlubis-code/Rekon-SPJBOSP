@@ -411,6 +411,72 @@ class RpdDisbursementTest extends TestCase
         $this->assertCount(2, $plan->items);
     }
 
+    public function test_reorder_plans_within_category_persists_and_flows_to_outputs(): void
+    {
+        $document = $this->createDocument();
+        $planA = $this->storePlanViaFlow($document, ['R-ATK' => 10], [
+            'description' => 'Rencana A ATK',
+            'payment_type' => 'non_tunai',
+        ]);
+        $planB = $this->storePlanViaFlow($document, ['R-ATK' => 20], [
+            'description' => 'Rencana B ATK',
+            'payment_type' => 'non_tunai',
+        ]);
+        $this->assertLessThan($planB->sort_order, $planA->sort_order);
+
+        // Daftar urutan yang tidak lengkap ditolak.
+        $this->postJson('/laporan-periode/rpd-pencairan/'.$document->id.'/rencana/urutan', [
+            'kategori' => 'persediaan',
+            'urutan' => [$planB->id],
+        ])->assertStatus(422);
+
+        // Tukar urutan: B sebelum A.
+        $this->postJson('/laporan-periode/rpd-pencairan/'.$document->id.'/rencana/urutan', [
+            'kategori' => 'persediaan',
+            'urutan' => [$planB->id, $planA->id],
+        ])->assertOk()->assertJson(['ok' => true]);
+
+        $this->assertGreaterThan($planB->fresh()->sort_order, $planA->fresh()->sort_order);
+
+        // Urutan baru terbaca di halaman dokumen, cetak, dan Excel.
+        $this->get('/laporan-periode/rpd-pencairan/'.$document->id)
+            ->assertOk()
+            ->assertSeeInOrder(['Rencana B ATK', 'Rencana A ATK'])
+            ->assertSee('pegangan-seret', false)
+            ->assertSee('grup-rencana', false)
+            ->assertSee('tombol-rincian', false)
+            ->assertSee('panel-rincian', false);
+        $this->get('/laporan-periode/rpd-pencairan/'.$document->id.'/cetak')
+            ->assertOk()
+            ->assertSeeInOrder(['Rencana B ATK', 'Rencana A ATK']);
+
+        $excel = $this->get('/laporan-periode/rpd-pencairan/'.$document->id.'/excel');
+        $excel->assertOk();
+        $downloaded = $excel->baseResponse->getFile();
+        $this->assertNotNull($downloaded);
+        $path = tempnam(sys_get_temp_dir(), 'rpd-urutan-').'.xlsx';
+        copy($downloaded->getPathname(), $path);
+        $sheet = IOFactory::load($path)->getActiveSheet();
+        $descriptions = [];
+        $codeTypes = [];
+        foreach ($sheet->getRowIterator() as $row) {
+            $cellA = $sheet->getCell('A'.$row->getRowIndex());
+            if (in_array((string) $cellA->getValue(), ['1.1', '1.17', '1.18'], true)) {
+                $codeTypes[(string) $cellA->getValue()] = $cellA->getDataType();
+            }
+            $desc = (string) $sheet->getCell('D'.$row->getRowIndex())->getValue();
+            if (str_starts_with($desc, 'Rencana ')) {
+                $descriptions[] = $desc;
+            }
+        }
+        unlink($path);
+        $this->assertSame(['Rencana B ATK', 'Rencana A ATK'], $descriptions);
+        // Nomor berkode titik (1.1 dst) wajib tersimpan sebagai TEKS
+        // agar Excel tidak menampilkannya sebagai angka koma.
+        $this->assertSame('s', $codeTypes['1.1'] ?? null);
+        $this->assertSame('s', $codeTypes['1.17'] ?? null);
+    }
+
     public function test_amount_mode_item_without_unit_price(): void
     {
         $document = $this->createDocument();
@@ -443,6 +509,13 @@ class RpdDisbursementTest extends TestCase
         // paginasi tabel global agar pencarian menyaring semua baris.
         $this->assertStringContainsString('id="cari-item-pemilih"', $pickerHtml);
         $this->assertStringContainsString('data-pagination="none"', $pickerHtml);
+        // Centang pemilih mengisi Jlh Rencana otomatis sebesar sisa item;
+        // skrip perilaku itu wajib ikut ter-render di halaman dokumen.
+        $this->assertStringContainsString('Jlh Rencana terisi otomatis seluruh sisa item', $pickerHtml);
+        // Kepala Dokumen adalah panel lipat x-ui.form-section dengan
+        // id panel tetap agar bisa dibuka/dilipat dari tombolnya.
+        $this->assertStringContainsString('id="kepala-dokumen-rpd"', $pickerHtml);
+        $this->assertStringContainsString('aria-controls="kepala-dokumen-rpd"', $pickerHtml);
 
         $this->storePlanViaFlow($document, ['R-ATK' => 100, 'R-KONSUMSI' => 80], [
             'description' => 'Pembelian ATK dan Konsumsi Rapat',
