@@ -1,12 +1,11 @@
 <x-layouts.tailwind-app>
     @php
-        $groups = collect($tables)->groupBy('group', true);
         $totalRows = array_sum($counts);
         $currencyColumns = ['ANGGARAN', 'NILAI', 'BRUTO', 'PAJAK', 'DIBAYARKAN', 'HARGA_SATUAN', 'TARIF_HARIAN'];
         $booleanColumns = ['AKTIF', 'HONOR', 'PPN', 'PPH21', 'PPH22', 'PPH23', 'PPH4', 'SSPD', 'BADAN_USAHA', 'DARI_ARKAS', 'PENERIMA_KUITANSI'];
     @endphp
 
-    <div class="space-y-6">
+    <div class="space-y-4">
         <x-page-header
             title="Data Hasil Sinkron"
             subtitle="Data baca-saja dari ARKAS dan hasil pengolahan SPJ pada sekolah serta tahun aktif."
@@ -19,58 +18,11 @@
                     <x-ui.button :href="route('synced-data.index')">Ringkasan Data</x-ui.button>
                 @endif
             </x-slot:actions>
-
-            <div class="grid divide-y divide-[var(--ui-line)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-                <div class="px-5 py-3.5">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-[var(--ui-fg-muted)]">Kelompok Tabel</p>
-                    <p class="mt-1 text-lg font-bold text-[var(--ui-fg-strong)]">{{ $groups->count() }} kelompok</p>
-                </div>
-                <div class="px-5 py-3.5">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-[var(--ui-fg-muted)]">Tabel Terdaftar</p>
-                    <p class="mt-1 text-lg font-bold text-[var(--ui-fg-strong)]">{{ count($tables) }} tabel</p>
-                </div>
-                <div class="px-5 py-3.5">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-[var(--ui-fg-muted)]">Mode Tampilan</p>
-                    <p class="mt-1 text-lg font-bold text-emerald-700">Baca-saja</p>
-                </div>
-            </div>
         </x-page-header>
 
-        @include('synced-data.partials.navigation')
-
-        <style>nav[aria-label="Navigasi kelompok data"] { display: none; }</style>
         <livewire:synced-data-navigation :tables="$tables" :counts="$counts" :type="$type" />
 
-        @if($type === 'overview')
-            @foreach($groups as $group => $items)
-                <section class="rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] p-5 shadow sm:p-6">
-                    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--theme-content-accent)] text-base font-black text-white">{{ $loop->iteration }}</span>
-                            <div>
-                                <h2 class="font-bold text-[var(--ui-fg-strong)]">{{ $group }}</h2>
-                                <p class="mt-0.5 text-base text-[var(--ui-fg-muted)]">{{ $items->count() }} tabel tersedia untuk diperiksa.</p>
-                            </div>
-                        </div>
-                        <span class="rounded-full bg-[var(--ui-surface-soft)] px-3 py-1 text-xs font-bold text-[var(--ui-fg)]">{{ number_format($items->keys()->sum(fn ($key) => $counts[$key]), 0, ',', '.') }} baris</span>
-                    </div>
-
-                    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                        @foreach($items as $key => $item)
-                            <a href="{{ route('synced-data.show', $key) }}" class="group rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] p-4 transition hover:-translate-y-0.5 hover:border-[var(--ui-line-strong)] hover:bg-[var(--ui-surface-soft)] hover:shadow-md">
-                                <div class="flex items-start justify-between gap-3">
-                                    <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--theme-content-accent)] text-xs font-bold text-white">{{ strtoupper(substr($item['label'], 0, 2)) }}</span>
-                                    <span class="text-lg font-bold text-[var(--ui-fg-strong)]">{{ number_format($counts[$key], 0, ',', '.') }}</span>
-                                </div>
-                                <h3 class="mt-4 font-semibold text-[var(--ui-fg-strong)] group-hover:text-[var(--theme-content-accent)]">{{ $item['label'] }}</h3>
-                                <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">Buka tabel dan periksa data sumber.</p>
-                                <p class="mt-4 text-xs font-bold text-[var(--theme-content-accent)]">Lihat data →</p>
-                            </a>
-                        @endforeach
-                    </div>
-                </section>
-            @endforeach
-        @else
+        @if($type !== 'overview')
             <section class="overflow-hidden rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] shadow">
                 <x-ui.toolbar class="border-b border-[var(--ui-line)] px-5 py-3 sm:px-6">
                     <div>

@@ -15,6 +15,75 @@ final class ArkasMirrorBudgetService
     /** @var array<string,array{rows:Collection,names:array<string,string>,realization:array<string,float>,realization_period:array<string,array<string,float>>}> */
     private array $snapshotCache = [];
 
+    /**
+     * Memo pemeriksaan skema per request (kunci "koneksi|tabel" atau
+     * "koneksi|tabel|kolom").
+     *
+     * @var array<string, bool>
+     */
+    private array $schemaMemo = [];
+
+    private function tableExists(?string $connection, string $table): bool
+    {
+        $key = ($connection ?? '').'|'.$table;
+        if (array_key_exists($key, $this->schemaMemo)) {
+            return $this->schemaMemo[$key];
+        }
+
+        try {
+            return $this->schemaMemo[$key] = Schema::connection($connection)->hasTable($table);
+        } catch (\Throwable) {
+            return $this->schemaMemo[$key] = false;
+        }
+    }
+
+    private function columnExists(?string $connection, string $table, string $column): bool
+    {
+        $key = ($connection ?? '').'|'.$table.'|'.$column;
+        if (array_key_exists($key, $this->schemaMemo)) {
+            return $this->schemaMemo[$key];
+        }
+
+        try {
+            return $this->schemaMemo[$key] = Schema::connection($connection)->hasColumn($table, $column);
+        } catch (\Throwable) {
+            return $this->schemaMemo[$key] = false;
+        }
+    }
+
+    /**
+     * Seluruh record mirror anggaran (payload ter-decode; null bila payload
+     * bukan array) — satu jalur muat bersama untuk snapshot(),
+     * revisionModes(), revisions(), dan newestAnggaranCandidate().
+     *
+     * SENGAJA tidak dimemo lintas panggilan: tabel ini kecil (satu baris
+     * per revisi) dan latestRevisionId() wajib membaca revisi terbaru
+     * secara segar — memo per request terbukti mengembalikan revisi lama
+     * sesudah sinkronisasi dalam lifetime container yang sama
+     * (RpdPlanValidationTest, audit performance 2026-11-29). Hasil
+     * snapshot() sendiri sudah dimemo oleh $snapshotCache per kunci
+     * dana|tahun|revisi.
+     *
+     * @return array<int,array{source_key:string,payload:array<string,mixed>|null}>
+     */
+    private function anggaranRecords(object $db): array
+    {
+        if (! $this->tableExists('school', 'arkas_mirror_anggaran')) {
+            return [];
+        }
+
+        $records = [];
+        foreach ($db->table('arkas_mirror_anggaran')->get(['source_key', 'payload']) as $record) {
+            $payload = json_decode((string) $record->payload, true);
+            $records[] = [
+                'source_key' => (string) $record->source_key,
+                'payload' => is_array($payload) ? $payload : null,
+            ];
+        }
+
+        return $records;
+    }
+
     /** @return array<string,mixed> */
     public function render(Request $request, int $yearId, int $fundSourceId): array
     {
@@ -154,15 +223,20 @@ final class ArkasMirrorBudgetService
         $names = [];
         $validAnggaranIds = $overrideIds ?? $this->latestAnggaranIds($db, $fundSourceId, $year);
         $rapbsQuery = $db->table('arkas_mirror_rapbs');
-        if ($validAnggaranIds !== [] && Schema::connection('school')->hasColumn('arkas_mirror_rapbs', 'sx_id_anggaran')) {
+        $rapbsFilteredByAnggaran = $validAnggaranIds !== [] && $this->columnExists('school', 'arkas_mirror_rapbs', 'sx_id_anggaran');
+        if ($rapbsFilteredByAnggaran) {
             $rapbsQuery->whereIn('sx_id_anggaran', $validAnggaranIds);
         }
         $rapbsRecords = $rapbsQuery->get(['source_key', 'payload']);
+        // Payload rapbs ter-decode pada pass pertama dipakai ulang oleh
+        // pass identitas di bawah agar tabel yang sama tidak dimuat +
+        // di-decode dua kali dalam satu snapshot.
+        $decodedRapbs = [];
         $references = [];
         $referencesByCode = [];
-        if (Schema::hasTable('arkas_mirror_ref_kode')) {
+        if ($this->tableExists(null, 'arkas_mirror_ref_kode')) {
             $referenceQuery = DB::table('arkas_mirror_ref_kode');
-            if (Schema::hasColumn('arkas_mirror_ref_kode', 'sx_tahun')) {
+            if ($this->columnExists(null, 'arkas_mirror_ref_kode', 'sx_tahun')) {
                 $referenceQuery->where('sx_tahun', $year);
             }
             foreach ($referenceQuery->get(['payload']) as $record) {
@@ -182,6 +256,9 @@ final class ArkasMirrorBudgetService
         }
         foreach ($rapbsRecords as $record) {
             $payload = json_decode((string) $record->payload, true);
+            if (is_array($payload)) {
+                $decodedRapbs[(string) $record->source_key] = $payload;
+            }
             if (! is_array($payload) || ! $this->fundMatches($payload, $fundSourceId) || ! $this->yearMatches($payload, $year)) {
                 continue;
             }
@@ -266,25 +343,35 @@ final class ArkasMirrorBudgetService
         // Scope tahun+sumber dana lewat record anggaran (payload rapbs skema
         // huruf kecil tidak selalu membawa tahun/dana sendiri).
         $anggaranScope = [];
-        if (Schema::connection('school')->hasTable('arkas_mirror_anggaran')) {
-            foreach ($db->table('arkas_mirror_anggaran')->get(['source_key', 'payload']) as $anggaran) {
-                $anggaranPayload = json_decode((string) $anggaran->payload, true);
-                if (! is_array($anggaranPayload)
-                    || (int) (ArkasMirrorResolver::field($anggaranPayload, ['SOFT_DELETE', 'IS_DELETED']) ?? 0) === 1) {
-                    continue;
-                }
-                $anggaranScope[(string) (ArkasMirrorResolver::field($anggaranPayload, ['ID_ANGGARAN']) ?: $anggaran->source_key)] = [
-                    'year' => (int) (ArkasMirrorResolver::field($anggaranPayload, ['TAHUN_ANGGARAN', 'TAHUN']) ?? 0),
-                    'fund' => (int) (ArkasMirrorResolver::field($anggaranPayload, ['ID_REF_SUMBER_DANA', 'SUMBER_DANA_ID']) ?? 0),
-                ];
-            }
-        }
-        $identityRapbsRecords = $db->table('arkas_mirror_rapbs')->get(['source_key', 'payload']);
-        foreach ($identityRapbsRecords as $record) {
-            $payload = json_decode((string) $record->payload, true);
-            if (! is_array($payload)) {
+        foreach ($this->anggaranRecords($db) as $anggaran) {
+            $anggaranPayload = $anggaran['payload'];
+            if (! is_array($anggaranPayload)
+                || (int) (ArkasMirrorResolver::field($anggaranPayload, ['SOFT_DELETE', 'IS_DELETED']) ?? 0) === 1) {
                 continue;
             }
+            $anggaranScope[(string) (ArkasMirrorResolver::field($anggaranPayload, ['ID_ANGGARAN']) ?: $anggaran['source_key'])] = [
+                'year' => (int) (ArkasMirrorResolver::field($anggaranPayload, ['TAHUN_ANGGARAN', 'TAHUN']) ?? 0),
+                'fund' => (int) (ArkasMirrorResolver::field($anggaranPayload, ['ID_REF_SUMBER_DANA', 'SUMBER_DANA_ID']) ?? 0),
+            ];
+        }
+        // Pass identitas membutuhkan seluruh rapbs lintas revisi; payload
+        // yang sudah ter-decode pada pass pertama dipakai ulang dan hanya
+        // sisanya yang dimuat (bila pass pertama tidak tersaring anggaran,
+        // tidak ada muatan kedua sama sekali).
+        $identityPayloads = $decodedRapbs;
+        if ($rapbsFilteredByAnggaran) {
+            $remainingQuery = $db->table('arkas_mirror_rapbs');
+            if ($identityPayloads !== []) {
+                $remainingQuery->whereNotIn('source_key', array_keys($identityPayloads));
+            }
+            foreach ($remainingQuery->get(['source_key', 'payload']) as $record) {
+                $payload = json_decode((string) $record->payload, true);
+                if (is_array($payload)) {
+                    $identityPayloads[(string) $record->source_key] = $payload;
+                }
+            }
+        }
+        foreach ($identityPayloads as $identitySourceKey => $payload) {
             if ((int) (ArkasMirrorResolver::field($payload, ['SOFT_DELETE', 'IS_DELETED']) ?? 0) === 1) {
                 continue;
             }
@@ -297,7 +384,7 @@ final class ArkasMirrorBudgetService
             } elseif (! $this->fundMatches($payload, $fundSourceId) || ! $this->yearMatches($payload, $year)) {
                 continue;
             }
-            $rapbsIdentity[(string) $record->source_key] = self::lineIdentityKey(
+            $rapbsIdentity[$identitySourceKey] = self::lineIdentityKey(
                 (string) (ArkasMirrorResolver::field($payload, ['ID_REF_KODE']) ?? ''),
                 (string) (ArkasMirrorResolver::field($payload, ['KODE_REKENING']) ?? ''),
                 (string) (ArkasMirrorResolver::field($payload, ['URAIAN', 'DESCRIPTION']) ?? ''),
@@ -588,7 +675,7 @@ final class ArkasMirrorBudgetService
     /** @return array<string, array{name:?string,month:?int,quarter:?int,semester:?int}> */
     private function periodReferences(): array
     {
-        if (! Schema::hasTable('arkas_mirror_ref_periode')) {
+        if (! $this->tableExists(null, 'arkas_mirror_ref_periode')) {
             return [];
         }
 
@@ -665,13 +752,9 @@ final class ArkasMirrorBudgetService
      */
     private function newestAnggaranCandidate(object $db, int $fundSourceId, int $year): ?array
     {
-        if (! Schema::connection('school')->hasTable('arkas_mirror_anggaran')) {
-            return null;
-        }
-
         $latest = null;
-        foreach ($db->table('arkas_mirror_anggaran')->get(['source_key', 'payload']) as $record) {
-            $payload = json_decode((string) $record->payload, true);
+        foreach ($this->anggaranRecords($db) as $record) {
+            $payload = $record['payload'];
             if (! is_array($payload)
                 || (int) (ArkasMirrorResolver::field($payload, ['TAHUN_ANGGARAN', 'TAHUN']) ?? 0) !== $year
                 || ! $this->fundMatches($payload, $fundSourceId)
@@ -679,7 +762,7 @@ final class ArkasMirrorBudgetService
                 continue;
             }
             $candidate = [
-                'id' => (string) (ArkasMirrorResolver::field($payload, ['ID_ANGGARAN']) ?: $record->source_key),
+                'id' => (string) (ArkasMirrorResolver::field($payload, ['ID_ANGGARAN']) ?: $record['source_key']),
                 'active' => (int) (ArkasMirrorResolver::field($payload, ['IS_AKTIF', 'AKTIF']) ?? 0),
                 'approved' => (int) (ArkasMirrorResolver::field($payload, ['IS_APPROVE', 'IS_APPROVED', 'APPROVED']) ?? 0),
                 'updated' => $this->sourceTimestamp(ArkasMirrorResolver::field($payload, ['LAST_UPDATE', 'UPDATED_AT'])),
@@ -733,9 +816,9 @@ final class ArkasMirrorBudgetService
     {
         $approved = null;
         $submitted = null;
-        if (Schema::connection('school')->hasTable('arkas_mirror_anggaran')) {
-            foreach (DB::connection('school')->table('arkas_mirror_anggaran')->get(['source_key', 'payload']) as $record) {
-                $payload = json_decode((string) $record->payload, true);
+        if ($this->tableExists('school', 'arkas_mirror_anggaran')) {
+            foreach ($this->anggaranRecords(DB::connection('school')) as $record) {
+                $payload = $record['payload'];
                 if (! is_array($payload)
                     || (int) (ArkasMirrorResolver::field($payload, ['TAHUN_ANGGARAN', 'TAHUN']) ?? 0) !== $year
                     || ! $this->fundMatches($payload, $fundSourceId)
@@ -743,7 +826,7 @@ final class ArkasMirrorBudgetService
                     continue;
                 }
                 $candidate = [
-                    'id' => (string) (ArkasMirrorResolver::field($payload, ['ID_ANGGARAN']) ?: $record->source_key),
+                    'id' => (string) (ArkasMirrorResolver::field($payload, ['ID_ANGGARAN']) ?: $record['source_key']),
                     'active' => (int) (ArkasMirrorResolver::field($payload, ['IS_AKTIF', 'AKTIF']) ?? 0),
                     'approved' => (int) (ArkasMirrorResolver::field($payload, ['IS_APPROVE', 'IS_APPROVED', 'APPROVED']) ?? 0),
                     'updated' => $this->sourceTimestamp(ArkasMirrorResolver::field($payload, ['LAST_UPDATE', 'UPDATED_AT'])),
@@ -794,9 +877,9 @@ final class ArkasMirrorBudgetService
     public function revisions(int $fundSourceId, int $year): array
     {
         $entries = [];
-        if (Schema::connection('school')->hasTable('arkas_mirror_anggaran')) {
-            foreach (DB::connection('school')->table('arkas_mirror_anggaran')->get(['source_key', 'payload']) as $record) {
-                $payload = json_decode((string) $record->payload, true);
+        if ($this->tableExists('school', 'arkas_mirror_anggaran')) {
+            foreach ($this->anggaranRecords(DB::connection('school')) as $record) {
+                $payload = $record['payload'];
                 if (! is_array($payload)
                     || (int) (ArkasMirrorResolver::field($payload, ['TAHUN_ANGGARAN', 'TAHUN']) ?? 0) !== $year
                     || ! $this->fundMatches($payload, $fundSourceId)
@@ -804,7 +887,7 @@ final class ArkasMirrorBudgetService
                     continue;
                 }
                 $entries[] = [
-                    'id' => (string) (ArkasMirrorResolver::field($payload, ['ID_ANGGARAN']) ?: $record->source_key),
+                    'id' => (string) (ArkasMirrorResolver::field($payload, ['ID_ANGGARAN']) ?: $record['source_key']),
                     'approved' => (int) (ArkasMirrorResolver::field($payload, ['IS_APPROVE', 'IS_APPROVED', 'APPROVED']) ?? 0),
                     'updated' => $this->sourceTimestamp(ArkasMirrorResolver::field($payload, ['LAST_UPDATE', 'UPDATED_AT'])),
                     'created' => $this->sourceTimestamp(ArkasMirrorResolver::field($payload, ['CREATE_DATE', 'CREATED_AT'])),

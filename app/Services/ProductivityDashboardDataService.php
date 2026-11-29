@@ -6,24 +6,33 @@ use App\Models\FiscalYear;
 use App\Models\School;
 use App\Models\SpjPackage;
 use App\Models\Transaction;
+use App\Support\ActiveSpjContext;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class ProductivityDashboardDataService
 {
     /**
-     * Susun seluruh data dashboard dalam segelintir query agregat.
+     * Agregat dashboard (hitungan transaksi/paket + ringkasan triwulan)
+     * di-cache 60 detik per konteks sekolah+tahun+sumber dana mengikuti
+     * pola Cache::remember header (300 dtk). Angka berubah hanya saat
+     * sinkron/transaksi/paket berubah; TTL pendek membatasi basi tanpa
+     * invalidasi manual di semua jalur mutasi. Antrean kerja dan sinkron
+     * terakhir tetap dibaca live di getData().
      *
-     * Basis metrik konsisten: transaksi kerja (memiliki rincian) sebagai unit
-     * kerja. Satu transaksi berpaket terhitung tepat sekali sehingga progres
-     * tidak pernah double-counting antara transaksi dan paket.
-     *
-     * @return array<string, mixed>
+     * @return array{summary:array<string,int>,attentionCount:int,quarterSummary:array<int,array<string,int>>}
      */
-    public function getData(): array
+    private function aggregates(): array
     {
-        $year = FiscalYear::query()->findOrFail(session('active_fiscal_year_id'));
-        $school = School::query()->find(session('active_school_id'));
+        $context = new ActiveSpjContext;
+        $key = 'dashboard:aggregates:'.$context->schoolId().':'.$context->fiscalYearId().':'.(int) $context->fundSourceId();
 
+        return Cache::remember($key, 60, fn (): array => $this->computeAggregates());
+    }
+
+    /** @return array{summary:array<string,int>,attentionCount:int,quarterSummary:array<int,array<string,int>>} */
+    private function computeAggregates(): array
+    {
         // 1 query: agregat transaksi (total, kerja, belum berpaket, rekonsiliasi, sumber hilang).
         $stats = Transaction::query()->activeContext()
             ->selectRaw('COUNT(*) AS total')
@@ -40,36 +49,16 @@ class ProductivityDashboardDataService
             ->groupBy('status')
             ->pluck('aggregate', 'status');
 
-        $draft = (int) ($packageCounts['DRAFT'] ?? 0);
-        $ready = (int) ($packageCounts['READY'] ?? 0);
-        $numbered = (int) ($packageCounts['NUMBERED'] ?? 0);
-        $final = (int) ($packageCounts['FINAL'] ?? 0);
-
         $summary = [
             'transactions' => (int) ($stats?->total ?? 0),
             'workable' => (int) ($stats?->workable ?? 0),
             'without_package' => (int) ($stats?->without_package ?? 0),
-            'draft' => $draft,
-            'ready' => $ready,
-            'numbered' => $numbered,
-            'final' => $final,
+            'draft' => (int) ($packageCounts['DRAFT'] ?? 0),
+            'ready' => (int) ($packageCounts['READY'] ?? 0),
+            'numbered' => (int) ($packageCounts['NUMBERED'] ?? 0),
+            'final' => (int) ($packageCounts['FINAL'] ?? 0),
             'reconciliation' => $reconciliationCount,
             'source_missing' => (int) ($stats?->source_missing ?? 0),
-        ];
-
-        // Progres = paket bernomor/final per transaksi kerja. Basis tunggal,
-        // tanpa menjumlah transaksi + paket seperti sebelumnya.
-        $done = $summary['numbered'] + $summary['final'];
-        $progressPercent = $summary['workable'] > 0
-            ? (int) round(($done / $summary['workable']) * 100)
-            : 0;
-        $progressPercent = min(100, max(0, $progressPercent));
-
-        $pipeline = [
-            ['key' => 'unprepared', 'label' => 'Belum disentuh', 'count' => $summary['without_package'], 'description' => 'Transaksi kerja belum memiliki paket SPJ.', 'url' => route('spj.index', ['tab' => 'persiapan', 'state' => 'unprepared']), 'action' => 'Mulai lengkapi'],
-            ['key' => 'draft', 'label' => 'Perlu dilengkapi', 'count' => $summary['draft'], 'description' => 'Paket dibuat tetapi belum siap dinomori.', 'url' => route('spj.index', ['tab' => 'persiapan', 'state' => 'draft']), 'action' => 'Buka checklist'],
-            ['key' => 'ready', 'label' => 'Siap dinomori', 'count' => $summary['ready'], 'description' => 'Paket lengkap dan menunggu penomoran.', 'url' => route('spj.numbering-workflow'), 'action' => 'Tinjau penomoran'],
-            ['key' => 'done', 'label' => 'Selesai', 'count' => $done, 'description' => 'Paket sudah bernomor atau final.', 'url' => route('spj.index', ['tab' => 'paket']), 'action' => 'Lihat paket'],
         ];
 
         // 1 query: hitung berbeda (distinct) transaksi yang perlu perhatian agar
@@ -108,7 +97,49 @@ class ProductivityDashboardDataService
                 'numbered' => (int) ($row?->numbered ?? 0),
                 'blocked' => (int) ($row?->blocked ?? 0),
             ];
-        });
+        })->all();
+
+        return [
+            'summary' => $summary,
+            'attentionCount' => $attentionCount,
+            'quarterSummary' => $quarterSummary,
+        ];
+    }
+
+    /**
+     * Susun seluruh data dashboard dalam segelintir query agregat.
+     *
+     * Basis metrik konsisten: transaksi kerja (memiliki rincian) sebagai unit
+     * kerja. Satu transaksi berpaket terhitung tepat sekali sehingga progres
+     * tidak pernah double-counting antara transaksi dan paket.
+     *
+     * @return array<string, mixed>
+     */
+    public function getData(): array
+    {
+        $year = FiscalYear::query()->findOrFail(session('active_fiscal_year_id'));
+        $school = School::query()->find(session('active_school_id'));
+
+        $aggregates = $this->aggregates();
+        $summary = $aggregates['summary'];
+
+        // Progres = paket bernomor/final per transaksi kerja. Basis tunggal,
+        // tanpa menjumlah transaksi + paket seperti sebelumnya.
+        $done = $summary['numbered'] + $summary['final'];
+        $progressPercent = $summary['workable'] > 0
+            ? (int) round(($done / $summary['workable']) * 100)
+            : 0;
+        $progressPercent = min(100, max(0, $progressPercent));
+
+        $pipeline = [
+            ['key' => 'unprepared', 'label' => 'Belum disentuh', 'count' => $summary['without_package'], 'description' => 'Transaksi kerja belum memiliki paket SPJ.', 'url' => route('spj.index', ['tab' => 'persiapan', 'state' => 'unprepared']), 'action' => 'Mulai lengkapi'],
+            ['key' => 'draft', 'label' => 'Perlu dilengkapi', 'count' => $summary['draft'], 'description' => 'Paket dibuat tetapi belum siap dinomori.', 'url' => route('spj.index', ['tab' => 'persiapan', 'state' => 'draft']), 'action' => 'Buka checklist'],
+            ['key' => 'ready', 'label' => 'Siap dinomori', 'count' => $summary['ready'], 'description' => 'Paket lengkap dan menunggu penomoran.', 'url' => route('spj.numbering-workflow'), 'action' => 'Tinjau penomoran'],
+            ['key' => 'done', 'label' => 'Selesai', 'count' => $done, 'description' => 'Paket sudah bernomor atau final.', 'url' => route('spj.index', ['tab' => 'paket']), 'action' => 'Lihat paket'],
+        ];
+
+        $attentionCount = $aggregates['attentionCount'];
+        $quarterSummary = collect($aggregates['quarterSummary']);
 
         // Antrean: satu query + eager load. Langkah berikut diturunkan dari
         // status murah tanpa menjalankan validasi paket per baris (itu

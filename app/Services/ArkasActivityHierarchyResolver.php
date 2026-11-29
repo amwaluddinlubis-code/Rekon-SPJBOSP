@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Transaction;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 class ArkasActivityHierarchyResolver
 {
@@ -43,8 +42,9 @@ class ArkasActivityHierarchyResolver
             return $this->cache[$cacheKey] = $mirrorResolved;
         }
 
-        if (! Schema::connection('school')->hasTable('arkas_bku_rows')
-            || ! Schema::connection('school')->hasTable('arkas_rkas_items')) {
+        $mirror = app(ArkasMirrorResolver::class);
+        if (! $mirror->tableExists('school', 'arkas_bku_rows')
+            || ! $mirror->tableExists('school', 'arkas_rkas_items')) {
             return $this->cache[$cacheKey] = $resolved;
         }
 
@@ -85,11 +85,10 @@ class ArkasActivityHierarchyResolver
     private function resolveFromMirror(Transaction $transaction, string $sourceKasId, array $resolved): ?array
     {
         try {
-            if (! Schema::connection('school')->hasTable('arkas_mirror_kas_umum')) {
+            $mirror = app(ArkasMirrorResolver::class);
+            if (! $mirror->tableExists('school', 'arkas_mirror_kas_umum')) {
                 return null;
             }
-
-            $mirror = app(ArkasMirrorResolver::class);
             $kas = $mirror->kasUmum($sourceKasId);
             if ($kas === null) {
                 return null;
@@ -138,27 +137,17 @@ class ArkasActivityHierarchyResolver
     private function mirrorReferenceByCode(string $code, Transaction $transaction): ?array
     {
         $code = trim($code);
-        if ($code === '' || ! Schema::hasTable('arkas_mirror_ref_kode')) {
+        if ($code === '') {
             return null;
         }
 
         $year = $transaction->sourceCarbon()?->year ?: now()->year;
-        $table = DB::connection(null)->table('arkas_mirror_ref_kode');
-        $rows = Schema::hasColumn('arkas_mirror_ref_kode', 'sx_id_kode')
-            && Schema::hasColumn('arkas_mirror_ref_kode', 'sx_tahun')
-            ? $table->where('sx_id_kode', $code)->where('sx_tahun', $year)->get(['payload'])
-            : collect();
-        if ($rows->isEmpty()) {
-            $rows = $table->get(['payload']);
-        }
+        // Kandidat kode+tahun dari resolver mirror (memo skema + indeks per
+        // request); di sini hanya tersisa pemilihan sumber dana.
+        $candidates = app(ArkasMirrorResolver::class)->refKodeByCodeYear($code, (int) $year);
         $fundSourceId = (int) $transaction->fund_source_id;
 
-        foreach ($rows as $row) {
-            $payload = $this->decodePayload($row->payload ?? null);
-            if ((string) ArkasMirrorResolver::field($payload, ['ID_KODE']) !== $code
-                || (int) (ArkasMirrorResolver::field($payload, ['TAHUN', 'tahun']) ?? 0) !== (int) $year) {
-                continue;
-            }
+        foreach ($candidates as $payload) {
             $payloadFundSource = (int) (ArkasMirrorResolver::field($payload, ['SUMBER_DANA_ID', 'ID_REF_SUMBER_DANA', 'sumber_dana_id']) ?? 0);
             if ($fundSourceId === 0 || $payloadFundSource === 0 || $payloadFundSource === $fundSourceId) {
                 return $payload;

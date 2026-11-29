@@ -1,10 +1,5 @@
-<nav class="rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] p-3 shadow" aria-label="Navigasi kelompok data">
-    <div class="flex flex-wrap gap-2">
-        <a href="{{ route('synced-data.index') }}" class="rounded-lg px-3 py-2 text-base font-semibold transition {{ $type === 'overview' ? 'bg-[var(--theme-content-accent)] text-white shadow' : 'text-[var(--ui-fg)] hover:bg-[var(--ui-surface-soft)]' }}">Semua Data</a>
-        @foreach($groups as $group => $items)
-            <span class="rounded-lg bg-[var(--ui-surface-soft)] px-3 py-2 text-base font-semibold text-[var(--ui-fg)]">
-                {{ $group }} <span class="ml-1 text-[var(--ui-fg-muted)]">{{ $items->count() }}</span>
-            </span>
-        @endforeach
-    </div>
-</nav>
+{{-- Partial ini tidak lagi dipakai sejak rancang ulang halaman Data Sinkronisasi (2026-11-29).
+     Navigasi kelompok + pencarian + daftar tabel ringkas kini dirender komponen Livewire
+     SyncedDataNavigation (resources/views/livewire/synced-data-navigation.blade.php).
+     Berkas dipertahankan karena push snapshot tidak dapat menghapus berkas; aman dihapus
+     manual dengan git rm dari mesin pengguna. --}}

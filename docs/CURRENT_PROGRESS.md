@@ -62,6 +62,140 @@
   Sesudah push: di mesin pengguna cukup `git pull` +
   `npm run build` (tanpa migrasi).
 
+## Data Sinkronisasi: rancang ulang halaman ringkasan menjadi daftar compact (2026-11-29)
+
+- **Permintaan Wilda (2026-11-29):** halaman Data
+  Sinkronisasi dirancang ulang karena dinilai terlalu
+  ribet.
+- **Rancang ulang:** halaman ringkasan (`/data-sinkron`)
+  tidak lagi memakai grid statistik (Kelompok
+  Tabel/Tabel Terdaftar/Mode Tampilan) dan grid kartu
+  per tabel. Daftar tabel kini dirender komponen
+  Livewire `SyncedDataNavigation` sebagai daftar compact
+  berkelompok: pita kelompok `--ui-surface-soft` (nama
+  kelompok + jumlah tabel + total baris) dan baris
+  ringkas per tabel (label, jumlah baris, "Lihat
+  data →") menuju halaman detail.
+- **Filter kelompok + pencarian:** komponen mendapat
+  properti `group` + `setGroup()`; tombol kelompok
+  (Semua + per kelompok) menyaring daftar secara live,
+  digabung pencarian label yang sudah ada. Pada halaman
+  detail, tombol kelompok tetap berupa tautan kembali
+  ke ringkasan.
+- **Select kelompok berbadge (lanjutan, instruksi Wilda
+  2026-11-29):** deretan chip kelompok di samping kolom
+  pencarian diganti satu dropdown searchable canonical
+  (`x-ui.searchable-select`, `wire-model="group"`, trigger
+  pil 35px) dengan pilihan "Semua (22)" + per kelompok
+  berlabel jumlah tabel (mis. "REFERENSI / MASTER (7)").
+  Perilaku filter tidak berubah. Pada halaman detail,
+  memilih kelompok pada select mengarahkan kembali ke
+  ringkasan terfilter (`?group=...`, dibaca `mount()`).
+  Terverifikasi QA visual lokal: trigger 320×35px,
+  dropdown berisi 6 pilihan berjumlah, pilih kelompok
+  menyaring (7 baris), pencarian + kelompok menyaring
+  (1 baris), detail utuh, redirect dari detail ke
+  ringkasan terfilter benar.
+- **Partial lama:** `synced-data/partials/navigation.blade.php`
+  tidak lagi dipakai (sebelumnya disembunyikan lewat
+  `<style>` inline pada halaman) — kini dikosongkan
+  menjadi komentar penjelas; penghapusan berkasnya
+  menunggu `git rm` manual karena push snapshot tidak
+  dapat menghapus berkas.
+- **Verifikasi:** QA visual lokal mesin P.A (Chrome
+  headless, data cadangan SD 316): overview compact +
+  pita kelompok, filter kelompok menyaring (REFERENSI /
+  MASTER → 7 baris), pencarian menyaring ("profil" →
+  1 baris), klik baris membuka detail utuh. Tes
+  SyncedDataSpjEntities + SyncedDataThemePrimitiveUi
+  lulus; Pint, `git diff --check`, `npm run build`,
+  theme:qa, density:qa lulus. Satu kegagalan lama pada
+  GuiAudit09To13SourceReadinessTest (assert string CSS
+  lantai sentuh 2.75rem yang sudah dicabut commit
+  82bff47) sudah ada di basis 3848876 dan tidak terkait
+  perubahan ini.
+- Sesudah push: di mesin pengguna cukup `git pull` +
+  `npm run build` (tanpa migrasi); `git rm
+  resources/views/synced-data/partials/navigation.blade.php`
+  opsional.
+
+## Performance: perbaikan temuan teratas audit 2026-11-29 (N+1 resolver, snapshot, cache dashboard, logo)
+
+- **Permintaan Wilda (2026-11-29):** "Perbaiki temuan
+  teratas" dari audit performance (aplikasi mulai
+  terasa lelet). Laporan audit + data mentah disimpan
+  di luar repo oleh P.A; angka di bawah diukur ulang
+  dengan metode audit yang sama di QA lokal (data
+  cadangan SD 316, konteks 2026 · BOS Reguler).
+- **Temuan 1 — N+1 resolver mirror:** pemeriksaan
+  `Schema::hasTable/hasColumn` kini dimemo per request
+  di `ArkasMirrorResolver` (singleton; dibersihkan
+  `forget()`) dan payload `arkas_mirror_ref_kode`
+  dimuat sekali per request menjadi indeks memori
+  (per ID_REF_KODE dan per kode+tahun), bukan per
+  baris daftar. `ArkasActivityHierarchyResolver`
+  mendelegasikan pencarian referensi ke resolver.
+  Kolom `sx_*` ternyata ADA di DB pusat QA
+  (`PRAGMA table_info` menyembunyikan generated
+  columns — sumber kesimpulan audit yang keliru);
+  migrasi repair idempoten
+  `2026_11_29_000001_repair_arkas_mirror_ref_kode_generated_columns`
+  tetap ditambahkan sebagai pengaman untuk DB yang
+  dibuat di luar jalur migrasi (guard hasTable/
+  hasColumn + cek indeks; no-op bila sudah lengkap).
+- **Temuan 2 — snapshot payload penuh:** payload
+  rapbs ter-decode pada pass pertama `snapshot()`
+  dipakai ulang oleh pass identitas (muatan kedua
+  penuh atas tabel yang sama hilang); pemeriksaan
+  skema di `ArkasMirrorBudgetService` dimemo per
+  request. Memo lintas panggilan untuk record
+  anggaran **sengaja dicabut** sesudah terbukti
+  memutus kesegaran `latestRevisionId()` (revisi lama
+  terbaca sesudah sinkronisasi dalam lifetime
+  container yang sama — tertangkap
+  RpdPlanValidationTest); tabel anggaran kecil (satu
+  baris per revisi) dan hasil `snapshot()` sudah
+  dimemo `$snapshotCache` per kunci dana|tahun|revisi.
+  Semantik snapshot tidak berubah (revisi terakhir
+  LAST_UPDATE + is_delete = 0).
+- **Temuan 3 — agregat dashboard:** agregat skalar
+  dashboard (statistik, hitungan rekonsiliasi/paket/
+  perhatian, ringkasan triwulan) di-cache 60 detik
+  per sekolah+tahun+sumber dana mengikuti pola cache
+  header yang sudah ada; antrean kerja, draf pertama,
+  dan sinkron terakhir tetap live. Konsekuensi: angka
+  agregat bisa basi maks. 60 detik.
+- **Temuan 4 — logo:** `logo-app-spj.png` 614×614
+  312 KB → 256×256 palet 12,5 KB (tampilan terbesar
+  7,5rem); aset per halaman 952 → 652 KB.
+- **Angka sebelum → sesudah (QA lokal, median 5×):**
+  /transaksi 806 → 271 query; /spj 213 → 112;
+  penganggaran-rkas 91 → 79; dashboard 72 → 66
+  (cache hangat); RPD detail 58 → 57. DupMax
+  /transaksi masih 73 — satu query lain berulang per
+  baris di luar cakupan perbaikan ini (kandidat
+  lanjutan). Milidetik QA lokal tidak mewakili Herd
+  pengguna; pola query yang representatif.
+- **Verifikasi:** ArkasMirrorSourceValue 11,
+  DashboardMetrics 5, MirrorPeriodScope 2,
+  ArkasFixedMirror 3, ArkasFixedMirrorPrune 3,
+  ArkasMirrorHealth 2, ArkasMirrorIntegrity 4,
+  RkasBudgetFilter 6, RpdDisbursement 18,
+  RpdPlanValidation 4, RpdBosReport 17,
+  RpdRevisionFreshnessRepro 8 — semua lulus; Pint,
+  `git diff --check`, `npm run build` lulus; migrasi
+  repair teruji no-op di QA. Review dampak
+  dokumentasi: kontrak/output tidak berubah, tidak
+  ada dokumen lain yang perlu diubah.
+- **Sesudah push di mesin pengguna:** `git pull` +
+  `php artisan migrate` (migrasi repair sx_*) +
+  `npm run build`. Rekomendasi deploy (bukan kode):
+  `php artisan config:cache` + `route:cache` sesudah
+  pull (ulangi bila `.env` berubah; `route:clear`
+  bila route berubah). Sinkron ARKAS async tetap
+  rekomendasi saja — default tidak dibalik karena
+  ketersediaan queue worker di Herd belum terbukti.
+
 ## RPD: isian kebutuhan berpola ribuan + tombol Cetak Tabel Rencana Belanja (2026-11-29)
 
 - **Permintaan Wilda (2026-11-29):** (1) "Nilai RKAS

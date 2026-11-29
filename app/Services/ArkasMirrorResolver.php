@@ -36,9 +36,73 @@ class ArkasMirrorResolver
      */
     private int $generation = 0;
 
+    /**
+     * Memo pemeriksaan skema per request (kunci "koneksi|tabel" atau
+     * "koneksi|tabel|kolom"). Tanpa memo, setiap baris daftar membayar
+     * query hasTable/hasColumn berulang (audit performance 2026-11-29:
+     * ±5 query skema × jumlah baris pada /transaksi dan /spj). Dibersihkan
+     * pada forget() karena tabel mirror bisa dibuat runtime saat sinkron.
+     *
+     * @var array<string, bool>
+     */
+    private array $schemaMemo = [];
+
+    /**
+     * Indeks payload ref_kode per ID_REF_KODE, dibangun sekali per request
+     * untuk jalur fallback refKodeByIdRef() (sebelumnya memindai seluruh
+     * tabel pada setiap panggilan).
+     *
+     * @var array<string, array<string, mixed>>|null
+     */
+    private ?array $refKodeByIdRefIndex = null;
+
+    /**
+     * Indeks payload ref_kode per "ID_KODE|TAHUN" untuk
+     * refKodeByCodeYear(), dibangun sekali per request.
+     *
+     * @var array<string, array<int, array<string, mixed>>>|null
+     */
+    private ?array $refKodeByCodeIndex = null;
+
     public function generation(): int
     {
         return $this->generation;
+    }
+
+    /**
+     * Pemeriksaan keberadaan tabel yang di-memo per request.
+     * $connection null berarti koneksi default (pusat).
+     */
+    public function tableExists(?string $connection, string $table): bool
+    {
+        $key = ($connection ?? '').'|'.$table;
+        if (array_key_exists($key, $this->schemaMemo)) {
+            return $this->schemaMemo[$key];
+        }
+
+        try {
+            return $this->schemaMemo[$key] = Schema::connection($connection)->hasTable($table);
+        } catch (\Throwable) {
+            return $this->schemaMemo[$key] = false;
+        }
+    }
+
+    /**
+     * Pemeriksaan keberadaan kolom yang di-memo per request.
+     * $connection null berarti koneksi default (pusat).
+     */
+    public function columnExists(?string $connection, string $table, string $column): bool
+    {
+        $key = ($connection ?? '').'|'.$table.'|'.$column;
+        if (array_key_exists($key, $this->schemaMemo)) {
+            return $this->schemaMemo[$key];
+        }
+
+        try {
+            return $this->schemaMemo[$key] = Schema::connection($connection)->hasColumn($table, $column);
+        } catch (\Throwable) {
+            return $this->schemaMemo[$key] = false;
+        }
     }
 
     public function forget(?string $mirror = null, ?string $sourceKey = null): void
@@ -46,11 +110,24 @@ class ArkasMirrorResolver
         $this->generation++;
         $this->pajakIndex = null;
         $this->transactionCache = [];
+        $this->schemaMemo = [];
+        $this->refKodeByIdRefIndex = null;
+        $this->refKodeByCodeIndex = null;
 
         if ($mirror === null) {
             $this->cache = [];
 
             return;
+        }
+
+        // Cache lookup ref_kode per ID_REF_KODE memakai awalan sendiri;
+        // tulisan mirror ref_kode harus ikut membatalkannya.
+        if ($mirror === 'arkas_mirror_ref_kode') {
+            foreach (array_keys($this->cache) as $key) {
+                if (str_starts_with($key, 'ref_kode_by_id_ref|')) {
+                    unset($this->cache[$key]);
+                }
+            }
         }
 
         foreach (array_keys($this->cache) as $key) {
@@ -77,7 +154,7 @@ class ArkasMirrorResolver
         }
 
         try {
-            if (! Schema::connection($connection === 'central' ? null : 'school')->hasTable($mirror)) {
+            if (! $this->tableExists($connection === 'central' ? null : 'school', $mirror)) {
                 return $this->cache[$cacheKey] = null;
             }
 
@@ -161,36 +238,128 @@ class ArkasMirrorResolver
     /** @return array<string, mixed>|null */
     public function refKodeByIdRef(string $idRefKode): ?array
     {
+        $cacheKey = 'ref_kode_by_id_ref|central|'.$idRefKode;
+        if (array_key_exists($cacheKey, $this->cache)) {
+            return $this->cache[$cacheKey];
+        }
+
         try {
-            if (! Schema::connection(null)->hasTable('arkas_mirror_ref_kode')) {
-                return null;
+            if (! $this->tableExists(null, 'arkas_mirror_ref_kode')) {
+                return $this->cache[$cacheKey] = null;
             }
 
-            $table = DB::connection(null)->table('arkas_mirror_ref_kode');
-            $row = Schema::hasColumn('arkas_mirror_ref_kode', 'sx_id_ref_kode')
-                ? $table->where('sx_id_ref_kode', $idRefKode)->first(['payload'])
+            $row = $this->columnExists(null, 'arkas_mirror_ref_kode', 'sx_id_ref_kode')
+                ? DB::connection(null)->table('arkas_mirror_ref_kode')
+                    ->where('sx_id_ref_kode', $idRefKode)->first(['payload'])
                 : null;
             if (! $row) {
-                foreach (DB::connection(null)->table('arkas_mirror_ref_kode')->get(['payload']) as $candidate) {
-                    $payload = json_decode((string) $candidate->payload, true);
-                    if (is_array($payload) && (string) self::field($payload, ['ID_REF_KODE']) === $idRefKode) {
-                        $row = $candidate;
+                $payload = $this->refKodeByIdRefIndex()[$idRefKode] ?? null;
 
-                        break;
-                    }
-                }
+                return $this->cache[$cacheKey] = $payload;
             }
         } catch (\Throwable) {
             return null;
         }
 
-        if (! $row) {
-            return null;
-        }
-
         $payload = json_decode((string) $row->payload, true);
 
-        return is_array($payload) ? $payload : null;
+        return $this->cache[$cacheKey] = is_array($payload) ? $payload : null;
+    }
+
+    /**
+     * Indeks payload ref_kode per ID_REF_KODE (kecocokan pertama menang,
+     * sama seperti pindai fallback lama), dibangun sekali per request.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function refKodeByIdRefIndex(): array
+    {
+        if ($this->refKodeByIdRefIndex !== null) {
+            return $this->refKodeByIdRefIndex;
+        }
+
+        $this->refKodeByIdRefIndex = [];
+        foreach (DB::connection(null)->table('arkas_mirror_ref_kode')->get(['payload']) as $candidate) {
+            $payload = json_decode((string) $candidate->payload, true);
+            if (! is_array($payload)) {
+                continue;
+            }
+            $idRef = (string) (self::field($payload, ['ID_REF_KODE']) ?? '');
+            if ($idRef !== '' && ! isset($this->refKodeByIdRefIndex[$idRef])) {
+                $this->refKodeByIdRefIndex[$idRef] = $payload;
+            }
+        }
+
+        return $this->refKodeByIdRefIndex;
+    }
+
+    /**
+     * Kandidat payload ref_kode untuk satu ID_KODE + TAHUN (sudah tersaring
+     * kode+tahun di PHP, urutan muat dipertahankan). Jalur terindeks sx_*
+     * dipakai bila kolomnya ada dan menghasilkan baris; selain itu indeks
+     * per request dipakai — semantik sama dengan pindai fallback lama di
+     * ArkasActivityHierarchyResolver, tanpa memuat tabel berulang per baris.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function refKodeByCodeYear(string $code, int $year): array
+    {
+        try {
+            if (! $this->tableExists(null, 'arkas_mirror_ref_kode')) {
+                return [];
+            }
+
+            if ($this->columnExists(null, 'arkas_mirror_ref_kode', 'sx_id_kode')
+                && $this->columnExists(null, 'arkas_mirror_ref_kode', 'sx_tahun')) {
+                $rows = DB::connection(null)->table('arkas_mirror_ref_kode')
+                    ->where('sx_id_kode', $code)->where('sx_tahun', $year)->get(['payload']);
+                if ($rows->isNotEmpty()) {
+                    $candidates = [];
+                    foreach ($rows as $row) {
+                        $payload = json_decode((string) $row->payload, true);
+                        if (is_array($payload)
+                            && (string) self::field($payload, ['ID_KODE']) === $code
+                            && (int) (self::field($payload, ['TAHUN', 'tahun']) ?? 0) === $year) {
+                            $candidates[] = $payload;
+                        }
+                    }
+
+                    return $candidates;
+                }
+            }
+
+            return $this->refKodeByCodeIndex()[$code.'|'.$year] ?? [];
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    /**
+     * Indeks payload ref_kode per "ID_KODE|TAHUN", dibangun sekali per
+     * request untuk jalur fallback refKodeByCodeYear().
+     *
+     * @return array<string, array<int, array<string, mixed>>>
+     */
+    private function refKodeByCodeIndex(): array
+    {
+        if ($this->refKodeByCodeIndex !== null) {
+            return $this->refKodeByCodeIndex;
+        }
+
+        $this->refKodeByCodeIndex = [];
+        foreach (DB::connection(null)->table('arkas_mirror_ref_kode')->get(['payload']) as $candidate) {
+            $payload = json_decode((string) $candidate->payload, true);
+            if (! is_array($payload)) {
+                continue;
+            }
+            $code = (string) (self::field($payload, ['ID_KODE']) ?? '');
+            $year = (int) (self::field($payload, ['TAHUN', 'tahun']) ?? 0);
+            if ($code !== '') {
+                $this->refKodeByCodeIndex[$code.'|'.$year][] = $payload;
+            }
+        }
+
+        return $this->refKodeByCodeIndex;
     }
 
     /** @return array<string, mixed>|null */
@@ -226,7 +395,7 @@ class ArkasMirrorResolver
             // Generated/indexed mirror columns are available on current school
             // databases. Keep a payload-only fallback for older databases that
             // have not received the generated-column migration yet.
-            if (Schema::connection('school')->hasColumn('arkas_mirror_kas_umum', 'sx_kategori')) {
+            if ($this->columnExists('school', 'arkas_mirror_kas_umum', 'sx_kategori')) {
                 $query->where('sx_kategori', 'PAJAK');
             } else {
                 $query->where('payload', 'like', '%KATEGORI_BKU%');
@@ -271,7 +440,7 @@ class ArkasMirrorResolver
     public function aggregateByBukti(string $noBukti, ?int $year = null): ?array
     {
         try {
-            if (! Schema::connection('school')->hasTable('arkas_mirror_kas_umum')) {
+            if (! $this->tableExists('school', 'arkas_mirror_kas_umum')) {
                 return null;
             }
 
@@ -368,7 +537,7 @@ class ArkasMirrorResolver
         }
 
         try {
-            if (! Schema::connection('school')->hasTable('arkas_mirror_kas_umum')) {
+            if (! $this->tableExists('school', 'arkas_mirror_kas_umum')) {
                 return [];
             }
 
