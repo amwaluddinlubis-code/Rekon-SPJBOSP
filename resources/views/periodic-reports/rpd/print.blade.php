@@ -10,6 +10,8 @@
         .print-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 12px; }
         .print-toolbar a, .print-toolbar button { padding: 6px 12px; border: 1px solid #94a3b8; border-radius: 6px; background: #fff; color: #0f172a; text-decoration: none; cursor: pointer; font-size: 12px; }
         .print-toolbar .primary { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+        .kop { border-bottom: 3px double #111827; padding-bottom: 8px; margin-bottom: 14px; height: 38mm; overflow: hidden; text-align: center; }
+        .kop img { width: 100%; height: 100%; object-fit: contain; object-position: top center; }
         h1 { font-size: 14px; text-align: center; margin: 0 0 2px; }
         .judul-sub { text-align: center; font-size: 12px; font-weight: bold; margin: 0 0 2px; }
         table.identitas { border-collapse: collapse; margin: 12px 0 10px; }
@@ -46,6 +48,10 @@
             <button type="button" class="primary" onclick="window.print()">Cetak</button>
         </div>
     </div>
+
+    @if($letterhead ?? null)
+        <div class="kop"><img src="{{ $letterhead }}" alt="Kop Surat"></div>
+    @endif
 
     <h1>FORMAT RINCIAN PENGGUNAAN DANA (RPD) DANA BOS</h1>
     <p class="judul-sub">TRIWULAN {{ $document->quarter_label }}</p>

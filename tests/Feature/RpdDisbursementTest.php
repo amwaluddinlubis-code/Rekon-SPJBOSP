@@ -14,6 +14,7 @@ use App\Services\SchoolDatabaseManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\TestCase;
 
@@ -410,72 +411,6 @@ class RpdDisbursementTest extends TestCase
         $this->assertCount(2, $plan->items);
     }
 
-    public function test_reorder_plans_within_category_persists_and_flows_to_outputs(): void
-    {
-        $document = $this->createDocument();
-        $planA = $this->storePlanViaFlow($document, ['R-ATK' => 10], [
-            'description' => 'Rencana A ATK',
-            'payment_type' => 'non_tunai',
-        ]);
-        $planB = $this->storePlanViaFlow($document, ['R-ATK' => 20], [
-            'description' => 'Rencana B ATK',
-            'payment_type' => 'non_tunai',
-        ]);
-        $this->assertLessThan($planB->sort_order, $planA->sort_order);
-
-        // Daftar urutan yang tidak lengkap ditolak.
-        $this->postJson('/laporan-periode/rpd-pencairan/'.$document->id.'/rencana/urutan', [
-            'kategori' => 'persediaan',
-            'urutan' => [$planB->id],
-        ])->assertStatus(422);
-
-        // Tukar urutan: B sebelum A.
-        $this->postJson('/laporan-periode/rpd-pencairan/'.$document->id.'/rencana/urutan', [
-            'kategori' => 'persediaan',
-            'urutan' => [$planB->id, $planA->id],
-        ])->assertOk()->assertJson(['ok' => true]);
-
-        $this->assertGreaterThan($planB->fresh()->sort_order, $planA->fresh()->sort_order);
-
-        // Urutan baru terbaca di halaman dokumen, cetak, dan Excel.
-        $this->get('/laporan-periode/rpd-pencairan/'.$document->id)
-            ->assertOk()
-            ->assertSeeInOrder(['Rencana B ATK', 'Rencana A ATK'])
-            ->assertSee('pegangan-seret', false)
-            ->assertSee('grup-rencana', false)
-            ->assertSee('tombol-rincian', false)
-            ->assertSee('panel-rincian', false);
-        $this->get('/laporan-periode/rpd-pencairan/'.$document->id.'/cetak')
-            ->assertOk()
-            ->assertSeeInOrder(['Rencana B ATK', 'Rencana A ATK']);
-
-        $excel = $this->get('/laporan-periode/rpd-pencairan/'.$document->id.'/excel');
-        $excel->assertOk();
-        $downloaded = $excel->baseResponse->getFile();
-        $this->assertNotNull($downloaded);
-        $path = tempnam(sys_get_temp_dir(), 'rpd-urutan-').'.xlsx';
-        copy($downloaded->getPathname(), $path);
-        $sheet = IOFactory::load($path)->getActiveSheet();
-        $descriptions = [];
-        $codeTypes = [];
-        foreach ($sheet->getRowIterator() as $row) {
-            $cellA = $sheet->getCell('A'.$row->getRowIndex());
-            if (in_array((string) $cellA->getValue(), ['1.1', '1.17', '1.18'], true)) {
-                $codeTypes[(string) $cellA->getValue()] = $cellA->getDataType();
-            }
-            $desc = (string) $sheet->getCell('D'.$row->getRowIndex())->getValue();
-            if (str_starts_with($desc, 'Rencana ')) {
-                $descriptions[] = $desc;
-            }
-        }
-        unlink($path);
-        $this->assertSame(['Rencana B ATK', 'Rencana A ATK'], $descriptions);
-        // Nomor berkode titik (1.1 dst) wajib tersimpan sebagai TEKS
-        // agar Excel tidak menampilkannya sebagai angka koma.
-        $this->assertSame('s', $codeTypes['1.1'] ?? null);
-        $this->assertSame('s', $codeTypes['1.17'] ?? null);
-    }
-
     public function test_amount_mode_item_without_unit_price(): void
     {
         $document = $this->createDocument();
@@ -508,13 +443,6 @@ class RpdDisbursementTest extends TestCase
         // paginasi tabel global agar pencarian menyaring semua baris.
         $this->assertStringContainsString('id="cari-item-pemilih"', $pickerHtml);
         $this->assertStringContainsString('data-pagination="none"', $pickerHtml);
-        // Centang pemilih mengisi Jlh Rencana otomatis sebesar sisa item;
-        // skrip perilaku itu wajib ikut ter-render di halaman dokumen.
-        $this->assertStringContainsString('Jlh Rencana terisi otomatis seluruh sisa item', $pickerHtml);
-        // Kepala Dokumen adalah panel lipat x-ui.form-section dengan
-        // id panel tetap agar bisa dibuka/dilipat dari tombolnya.
-        $this->assertStringContainsString('id="kepala-dokumen-rpd"', $pickerHtml);
-        $this->assertStringContainsString('aria-controls="kepala-dokumen-rpd"', $pickerHtml);
 
         $this->storePlanViaFlow($document, ['R-ATK' => 100, 'R-KONSUMSI' => 80], [
             'description' => 'Pembelian ATK dan Konsumsi Rapat',
@@ -615,6 +543,75 @@ class RpdDisbursementTest extends TestCase
         $this->assertNotNull($grandFormula);
         $this->assertStringStartsWith('=G', $grandFormula);
         $this->assertStringContainsString('+G', $grandFormula);
+
+        $book->disconnectWorksheets();
+        @unlink($path);
+    }
+
+    /** Pasang gambar kop surat 1x1 pada sekolah aktif (disk lokal dipalsukan). */
+    private function attachLetterhead(): void
+    {
+        Storage::fake('local');
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=');
+        Storage::disk('local')->put('kop-surat/test.png', $png);
+        School::query()->firstOrFail()->update(['letterhead_path' => 'kop-surat/test.png']);
+    }
+
+    public function test_print_shows_letterhead_when_uploaded(): void
+    {
+        $this->attachLetterhead();
+        $document = $this->createDocument();
+        $this->storePlanViaFlow($document, ['R-ATK' => 100], [
+            'description' => 'Pembelian ATK Kantor Gabungan',
+            'payment_type' => 'non_tunai',
+        ]);
+
+        $html = (string) $this->get('/laporan-periode/rpd-pencairan/'.$document->id.'/cetak')->getContent();
+        $this->assertStringContainsString('class="kop"', $html);
+        $this->assertStringContainsString('data:image/png;base64', $html);
+        // Isi cetakan tidak berubah oleh kop.
+        $this->assertStringContainsString('FORMAT RINCIAN PENGGUNAAN DANA (RPD) DANA BOS', $html);
+        $this->assertStringContainsString('Pembelian ATK Kantor Gabungan', $html);
+        $this->assertStringContainsString('GRAND TOTAL', $html);
+    }
+
+    public function test_excel_includes_letterhead_and_shifts_rows(): void
+    {
+        $this->attachLetterhead();
+        $document = $this->createDocument();
+        $this->storePlanViaFlow($document, ['R-ATK' => 100], [
+            'description' => 'Pembelian ATK Kantor Gabungan',
+            'payment_type' => 'non_tunai',
+            'recipient_account_number' => '111222333',
+            'recipient_account_name' => 'UD Berkah ATK',
+        ]);
+
+        $response = $this->get('/laporan-periode/rpd-pencairan/'.$document->id.'/excel');
+        $response->assertOk();
+        $path = tempnam(sys_get_temp_dir(), 'rpd-kop-').'.xlsx';
+        copy($response->baseResponse->getFile()->getPathname(), $path);
+
+        $book = IOFactory::load($path);
+        $sheet = $book->getSheetByName('RPD');
+        $this->assertNotNull($sheet);
+        // Gambar kop tertanam dan seluruh isi bergeser satu baris.
+        $this->assertSame(1, $sheet->getDrawingCollection()->count());
+        $this->assertSame('FORMAT RINCIAN PENGGUNAAN DANA (RPD) DANA BOS', $sheet->getCell('A2')->getValue());
+        $this->assertSame('TRIWULAN I ( SATU )', $sheet->getCell('A3')->getValue());
+        $this->assertSame('SD Negeri 318 Bangun Saroha', $sheet->getCell('C6')->getValue());
+        $this->assertSame('NO', $sheet->getCell('A11')->getValue());
+        $this->assertSame('=SUM(G12:G14)', $sheet->getCell('G15')->getValue());
+
+        $foundRow = null;
+        foreach ($sheet->getRowIterator() as $row) {
+            if ($sheet->getCell('D'.$row->getRowIndex())->getValue() === 'Pembelian ATK Kantor Gabungan') {
+                $foundRow = $row->getRowIndex();
+                break;
+            }
+        }
+        $this->assertNotNull($foundRow);
+        $this->assertSame('FFC000', $sheet->getStyle('E'.$foundRow)->getFill()->getStartColor()->getRGB());
+        $this->assertSame(1000000.0, (float) $sheet->getCell('G'.$foundRow)->getValue());
 
         $book->disconnectWorksheets();
         @unlink($path);

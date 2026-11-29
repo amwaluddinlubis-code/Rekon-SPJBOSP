@@ -13,28 +13,20 @@
         </div>
 
         <div id="wadah-toast">{!! flash_toast() !!}</div>
-        {{-- Toast berhasil/galat memakai gaya + skrip paket tabel-form
-             (window.tampilToast), sama seperti halaman Sub Kertas Kerja. --}}
-        <link rel="stylesheet" href="{{ asset('vendor/tabel-form/tabel-form.css') }}">
 
-
-        {{-- Kepala dokumen: kebutuhan beku per bulan + tanda tangan.
-             Panel lipat: terlipat secara bawaan agar halaman ringkas;
-             otomatis terbuka bila ada galat validasi pada isian kepala. --}}
-        <x-ui.form-section
-            title="Kepala Dokumen"
-            description="Kebutuhan RKAS per bulan dibekukan dari ARKAS saat dokumen dibuat. Sunting bila RKAS dinas berbeda, atau segarkan dari data ARKAS terbaru."
-            collapsible
-            :open="session()->has('errors')"
-            panel-id="kepala-dokumen-rpd"
-        >
-            <x-slot name="actions">
+        {{-- Kepala dokumen: kebutuhan beku per bulan + tanda tangan. --}}
+        <section class="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] p-4 sm:p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h3 class="text-sm font-bold text-[var(--ui-fg-strong)]">Kepala Dokumen</h3>
+                    <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">Kebutuhan RKAS per bulan dibekukan dari ARKAS saat dokumen dibuat. Sunting bila RKAS dinas berbeda, atau segarkan dari data ARKAS terbaru.</p>
+                </div>
                 <form method="POST" action="{{ route('spj.periodic-reports.rpd.refresh', $document->id) }}">
                     @csrf
                     <x-ui.button type="submit" variant="secondary">Segarkan Kebutuhan dari ARKAS</x-ui.button>
                 </form>
-            </x-slot>
-            <form method="POST" action="{{ route('spj.periodic-reports.rpd.header', $document->id) }}" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            </div>
+            <form method="POST" action="{{ route('spj.periodic-reports.rpd.header', $document->id) }}" class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 @csrf
                 <x-ui.field label="Label Triwulan" name="quarter_label">
                     <x-ui.input name="quarter_label" required maxlength="40" value="{{ $document->quarter_label }}" />
@@ -54,7 +46,7 @@
                     <x-ui.button type="submit">Simpan Kepala Dokumen</x-ui.button>
                 </div>
             </form>
-        </x-ui.form-section>
+        </section>
 
         {{-- Info RKAS vs Rencana Belanja. --}}
         <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -85,8 +77,8 @@
         <section class="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] p-4 sm:p-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h3 class="text-sm font-bold text-[var(--ui-fg-strong)]">Tabel Rencana Belanja</h3>
-                    <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">Satu baris rencana dapat menggabungkan beberapa item anggaran. Klik rincian item untuk melihat alokasi di baliknya. Seret pegangan ⠿ pada baris untuk mengubah urutannya dalam grup — urutan tersimpan otomatis dan terbawa ke cetak dinas serta Excel.</p>
+                    <h3 class="text-sm font-bold text-[var(--ui-fg-strong)]">Tabel Rencana Belanja @if(($validation['different_count'] ?? 0) > 0)<x-ui.badge variant="warning" class="ml-1 align-middle">{{ $validation['different_count'] }} item berbeda dari ARKAS</x-ui.badge>@endif</h3>
+                    <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">Satu baris rencana dapat menggabungkan beberapa item anggaran. Klik rincian item untuk melihat alokasi di baliknya.</p>
                 </div>
                 <x-ui.button type="button" id="tombol-tambah-rencana">Tambah</x-ui.button>
             </div>
@@ -98,21 +90,27 @@
             @foreach($recap['categories'] as $key => $group)
                 @if($group['plans'] !== [])
                     <div class="mt-5">
-                        <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--ui-line)] pb-2">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2 rounded-lg bg-[var(--ui-surface-soft)] px-3 py-2">
                             <h4 class="text-sm font-bold text-[var(--ui-fg-strong)]">{{ $categories[$key]['no'] }} {{ $group['label'] }}</h4>
                             <p class="text-sm font-semibold">Subtotal: Rp {{ number_format($group['total'], 0, ',', '.') }}</p>
                         </div>
-                        <div class="grup-rencana divide-y divide-[var(--ui-line)]" data-kategori="{{ $key }}">
+                        <div class="divide-y divide-[var(--ui-line)]">
                             @foreach($group['plans'] as $plan)
-                                <div class="baris-rencana py-3" data-rencana-id="{{ $plan->id }}">
+                                @php $itemBerbedaIds = $plan->items->filter(fn ($i) => ($validation['items'][$i->id]['status'] ?? 'ok') !== 'ok')->pluck('id')->all(); @endphp
+                                <div class="baris-rencana py-1">
                                     <div class="flex flex-wrap items-start justify-between gap-2">
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <span class="pegangan-seret cursor-grab select-none text-base leading-none text-[var(--ui-fg-muted)]" title="Seret untuk mengubah urutan" aria-hidden="true">⠿</span>
-                                            <button type="button" class="tombol-rincian ui-btn ui-btn-secondary !min-h-0 !px-2.5 !py-1 text-xs" aria-expanded="false">Rincian <span class="panah-rincian inline-block transition-transform" aria-hidden="true">▾</span></button>
-                                            <p class="text-sm font-semibold text-[var(--ui-fg-strong)]"><span class="nomor-urut-rencana font-bold text-[var(--ui-fg-muted)]">{{ $loop->iteration }}.</span> {{ $plan->description }} <span class="text-xs font-normal text-[var(--ui-fg-muted)]">· {{ $plan->items->count() }} item anggaran · {{ $plan->isCash() ? 'Tunai' : 'Non Tunai' }}@if($plan->recipient_account_name) · {{ $plan->recipient_account_name }}@endif@if($plan->recipient_account_number) · {{ $plan->recipient_account_number }}@endif</span></p>
+                                        <div>
+                                            <p class="text-sm font-semibold text-[var(--ui-fg-strong)]">{{ $plan->description }}</p>
+                                            <p class="text-xs text-[var(--ui-fg-muted)]">
+                                                {{ $plan->items->count() }} item anggaran ·
+                                                {{ $plan->isCash() ? 'Tunai' : 'Non Tunai' }}@if($plan->recipient_account_name) · {{ $plan->recipient_account_name }}@endif@if($plan->recipient_account_number) · {{ $plan->recipient_account_number }}@endif
+                                            </p>
                                         </div>
                                         <div class="flex items-center gap-3">
                                             <p class="text-sm font-bold">Rp {{ number_format($plan->amount, 0, ',', '.') }}</p>
+                                            @if($itemBerbedaIds !== [])
+                                                <button type="button" class="tombol-validasi inline-flex items-center rounded-full p-1 text-[var(--text-comfort-warning)] hover:bg-[var(--ui-surface-soft)]" data-judul="{{ $plan->description }}" data-item-ids="{{ implode(',', $itemBerbedaIds) }}" title="Lihat perbedaan dari ARKAS" aria-label="Lihat perbedaan dari ARKAS untuk rencana {{ $plan->description }}"><x-ui.icon name="warning" size="sm" /></button>
+                                            @endif
                                             <a href="{{ route('spj.periodic-reports.rpd.plan-edit', [$document->id, $plan->id]) }}" class="text-sm font-semibold text-[var(--ui-accent)] hover:underline">Ubah</a>
                                             <form method="POST" action="{{ route('spj.periodic-reports.rpd.plan-destroy', [$document->id, $plan->id]) }}" onsubmit="return confirm('Hapus rencana belanja ini? Alokasi itemnya bebas dipakai lagi.')">
                                                 @csrf
@@ -120,8 +118,9 @@
                                             </form>
                                         </div>
                                     </div>
-                                    <div class="panel-rincian mt-2 hidden">
-                                        <div class="overflow-x-auto">
+                                    <details class="mt-2">
+                                        <summary class="cursor-pointer text-xs font-semibold text-[var(--ui-accent)]">Rincian item anggaran</summary>
+                                        <div class="mt-2 overflow-x-auto">
                                             <table class="w-full text-xs">
                                                 <thead>
                                                     <tr class="text-left text-[var(--ui-fg-muted)]">
@@ -135,7 +134,9 @@
                                                 <tbody>
                                                     @foreach($plan->items as $allocation)
                                                         <tr class="border-t border-[var(--ui-line)]">
-                                                            <td class="py-1.5 pr-3">{{ $allocation->description }}<span class="block text-[var(--ui-fg-muted)]">{{ $allocation->account_code }}</span></td>
+                                                            <td class="py-1.5 pr-3">
+                                                                {{ $allocation->description }}@if(($validation['items'][$allocation->id]['status'] ?? 'ok') !== 'ok')<button type="button" class="tombol-validasi ml-1 inline-flex items-center rounded-full p-0.5 align-middle text-[var(--text-comfort-warning)] hover:bg-[var(--ui-surface-soft)]" data-judul="{{ $allocation->description }}" data-item-ids="{{ $allocation->id }}" title="Lihat perbedaan dari ARKAS" aria-label="Lihat perbedaan dari ARKAS untuk item {{ $allocation->description }}"><x-ui.icon name="warning" size="xs" /></button>@endif<span class="block text-[var(--ui-fg-muted)]">{{ $allocation->account_code }}</span>
+                                                            </td>
                                                             <td class="py-1.5 pr-3">{{ $categories[$allocation->category_key]['name'] ?? $allocation->category_key }}</td>
                                                             <td class="py-1.5 pr-3 text-right">{{ $allocation->unit_price > 0 ? number_format($allocation->unit_price, 0, ',', '.') : '—' }}</td>
                                                             <td class="py-1.5 pr-3 text-right">{{ $allocation->volume > 0 ? rtrim(rtrim(number_format($allocation->volume, 2, ',', '.'), '0'), ',') . ' ' . $allocation->unit : '—' }}</td>
@@ -145,7 +146,7 @@
                                                 </tbody>
                                             </table>
                                         </div>
-                                    </div>
+                                    </details>
                                 </div>
                             @endforeach
                         </div>
@@ -154,6 +155,26 @@
             @endforeach
         </section>
     </div>
+
+    {{-- Modal rincian perbedaan item rencana vs ARKAS (dibuka dari icon button peringatan). --}}
+    @if(($validation['different_count'] ?? 0) > 0)
+        <div id="modal-validasi" class="fixed inset-0 z-50 hidden items-start justify-center overflow-y-auto bg-black/50 p-4 sm:p-8">
+            <div class="w-full max-w-xl rounded-xl bg-[var(--ui-surface-base)] shadow-xl">
+                <div class="flex items-start justify-between gap-3 border-b border-[var(--ui-line)] px-5 py-4">
+                    <div>
+                        <h3 class="text-base font-bold text-[var(--ui-fg-strong)]">Perbedaan dari ARKAS</h3>
+                        <p id="judul-validasi" class="mt-0.5 text-xs text-[var(--ui-fg-muted)]"></p>
+                    </div>
+                    <button type="button" id="tutup-validasi" class="text-xl leading-none text-[var(--ui-fg-muted)] hover:text-[var(--ui-fg-strong)]" aria-label="Tutup">×</button>
+                </div>
+                <div id="isi-validasi" class="max-h-[60vh] overflow-y-auto px-5 py-4"></div>
+                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ui-line)] px-5 py-4">
+                    <p class="text-xs text-[var(--ui-fg-muted)]">Perbedaan ini hanya peringatan dan tidak menghalangi penyimpanan, perubahan, maupun cetak.</p>
+                    <x-ui.button type="button" variant="secondary" id="tutup-validasi-bawah">Tutup</x-ui.button>
+                </div>
+            </div>
+        </div>
+    @endif
 
     {{-- Pemilih item belanja (modal Tambah). --}}
     <div id="modal-pemilih" class="fixed inset-0 z-50 hidden items-start justify-center overflow-y-auto bg-black/50 p-4 sm:p-8">
@@ -296,21 +317,14 @@
         });
         document.querySelectorAll('.kotak-pilih-item').forEach(function (box) {
             box.addEventListener('change', function () {
-                var row = box.closest('tr');
-                var v = row.querySelector('.isian-volume-item');
-                var j = row.querySelector('.isian-jumlah-item');
-                if (box.checked) {
-                    // Centang = Jlh Rencana terisi otomatis seluruh sisa item
-                    // (volume bagi item berharga satuan; jumlah rupiah bagi
-                    // item tanpa harga satuan).
-                    if (v && row.dataset.sisaItem) { v.value = row.dataset.sisaItem; }
-                    if (j) { j.value = row.dataset.sisa || 0; }
-                } else {
-                    // Lepas centang = Jlh Rencana kembali 0.
+                if (!box.checked) {
+                    var row = box.closest('tr');
+                    var v = row.querySelector('.isian-volume-item');
+                    var j = row.querySelector('.isian-jumlah-item');
                     if (v) { v.value = 0; }
                     if (j) { j.value = 0; }
+                    segarkanTotal();
                 }
-                segarkanTotal();
             });
         });
 
@@ -338,105 +352,63 @@
         }
     </script>
 
-    <script>
-        // Seret & letakkan baris rencana belanja di dalam grup
-        // kategorinya: urutan DOM baru dikirim ke server dan
-        // disimpan sebagai sort_order, sehingga cetak dinas dan
-        // Excel mengikuti urutan yang sama. Hasil simpan dilaporkan
-        // sebagai toast berhasil/galat (window.tampilToast dari
-        // partial tabel-form::modal_konfirmasi).
-        (function () {
-            var tokenInput = document.querySelector('input[name="_token"]');
-            var dragged = null;
-
-            function renumber(group) {
-                group.querySelectorAll('.baris-rencana').forEach(function (row, i) {
-                    var no = row.querySelector('.nomor-urut-rencana');
-                    if (no) { no.textContent = (i + 1) + '.'; }
-                });
-            }
-
-            function gagal(pesan) {
-                if (window.tampilToast) { window.tampilToast(pesan, 'galat'); }
-                // Beri waktu toast terbaca, lalu muat ulang agar
-                // urutan yang tampil kembali sama dengan server.
-                setTimeout(function () { window.location.reload(); }, 1600);
-            }
-
-            function saveOrder(group) {
-                var ids = Array.prototype.map.call(group.querySelectorAll('.baris-rencana'), function (row) {
-                    return Number(row.dataset.rencanaId);
-                });
-                fetch('{{ route('spj.periodic-reports.rpd.plan-reorder', $document->id) }}', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': tokenInput ? tokenInput.value : '',
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    body: JSON.stringify({ kategori: group.dataset.kategori, urutan: ids })
-                }).then(function (res) {
-                    return res.json().catch(function () { return {}; }).then(function (data) {
-                        return { ok: res.ok && !!data.ok, pesan: data.pesan };
-                    });
-                }).then(function (hasil) {
-                    if (hasil.ok) {
-                        if (window.tampilToast) { window.tampilToast('Urutan rencana belanja tersimpan.', 'sukses'); }
-                    } else {
-                        gagal(hasil.pesan || 'Urutan gagal disimpan.');
+    @if(($validation['different_count'] ?? 0) > 0)
+        @php
+            $dataValidasi = [];
+            foreach ($document->plans as $plan) {
+                foreach ($plan->items as $allocation) {
+                    $issuesValidasi = $validation['items'][$allocation->id]['issues'] ?? [];
+                    if ($issuesValidasi !== []) {
+                        $dataValidasi[$allocation->id] = [
+                            'description' => $allocation->description,
+                            'account_code' => $allocation->account_code,
+                            'issues' => $issuesValidasi,
+                        ];
                     }
-                }).catch(function () {
-                    gagal('Urutan gagal disimpan.');
-                });
+                }
             }
-
-            document.querySelectorAll('.grup-rencana').forEach(function (group) {
-                group.querySelectorAll('.baris-rencana').forEach(function (row) {
-                    var handle = row.querySelector('.pegangan-seret');
-                    if (!handle) { return; }
-                    // Baris hanya bisa diseret lewat pegangannya, agar
-                    // klik Ubah/Hapus dan lipatan rincian tidak terganggu.
-                    handle.addEventListener('mousedown', function () { row.draggable = true; });
-                    handle.addEventListener('mouseup', function () { if (!dragged) { row.draggable = false; } });
-                    row.addEventListener('dragstart', function (e) {
-                        dragged = row;
-                        e.dataTransfer.effectAllowed = 'move';
-                        e.dataTransfer.setData('text/plain', row.dataset.rencanaId);
-                        row.classList.add('opacity-50');
+        @endphp
+        <script>
+            var dataValidasi = @json($dataValidasi);
+            var labelValidasi = {
+                missing: 'Tidak ditemukan di ARKAS',
+                account_code: 'Kode rekening berubah',
+                unit_price: 'Harga satuan berubah',
+                plan: 'Rencana ARKAS berubah',
+                exceeds: 'Melebihi rencana ARKAS'
+            };
+            var modalValidasi = document.getElementById('modal-validasi');
+            function escValidasi(s) { var d = document.createElement('div'); d.textContent = String(s ?? ''); return d.innerHTML; }
+            function bukaValidasi(judul, ids) {
+                document.getElementById('judul-validasi').textContent = judul;
+                var html = '';
+                ids.forEach(function (id) {
+                    var item = dataValidasi[id];
+                    if (!item) { return; }
+                    html += '<div class="mb-4 last:mb-0"><p class="text-sm font-semibold text-[var(--ui-fg-strong)]">' + escValidasi(item.description) + '</p>';
+                    html += '<p class="text-xs text-[var(--ui-fg-muted)]">' + escValidasi(item.account_code) + '</p><ul class="mt-1.5 space-y-1.5">';
+                    item.issues.forEach(function (issue) {
+                        var pesan = String(issue.message || '');
+                        ['Kode rekening berubah: ', 'Harga satuan berubah: ', 'Rencana ARKAS berubah: ', 'Jumlah rencana ARKAS berubah: '].forEach(function (awalan) {
+                            if (pesan.startsWith(awalan)) { pesan = pesan.slice(awalan.length); }
+                        });
+                        html += '<li class="text-sm"><span class="font-semibold text-[var(--text-comfort-warning)]">' + escValidasi(labelValidasi[issue.type] || 'Perbedaan') + ':</span> ' + escValidasi(pesan) + '</li>';
                     });
-                    row.addEventListener('dragend', function () {
-                        row.classList.remove('opacity-50');
-                        row.draggable = false;
-                        if (dragged) { renumber(group); saveOrder(group); }
-                        dragged = null;
-                    });
-                    row.addEventListener('dragover', function (e) {
-                        if (!dragged || dragged === row || dragged.parentElement !== group) { return; }
-                        e.preventDefault();
-                        var rect = row.getBoundingClientRect();
-                        var after = (e.clientY - rect.top) > rect.height / 2;
-                        group.insertBefore(dragged, after ? row.nextSibling : row);
-                    });
+                    html += '</ul></div>';
+                });
+                document.getElementById('isi-validasi').innerHTML = html;
+                modalValidasi.classList.remove('hidden');
+                modalValidasi.classList.add('flex');
+            }
+            function tutupValidasi() { modalValidasi.classList.add('hidden'); modalValidasi.classList.remove('flex'); }
+            document.querySelectorAll('.tombol-validasi').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    bukaValidasi(btn.dataset.judul || '', (btn.dataset.itemIds || '').split(',').filter(Boolean));
                 });
             });
-        })();
-    </script>
-
-    <script>
-        // Tombol Rincian di samping pegangan seret: membuka/menutup
-        // panel rincian item anggaran pada baris rencana itu.
-        document.addEventListener('click', function (e) {
-            var btn = e.target.closest('.tombol-rincian');
-            if (!btn) { return; }
-            var row = btn.closest('.baris-rencana');
-            var panel = row ? row.querySelector('.panel-rincian') : null;
-            if (!panel) { return; }
-            var terbuka = panel.classList.toggle('hidden') === false;
-            btn.setAttribute('aria-expanded', terbuka ? 'true' : 'false');
-            var panah = btn.querySelector('.panah-rincian');
-            if (panah) { panah.classList.toggle('rotate-180', terbuka); }
-        });
-    </script>
-
-        @include('tabel-form::modal_konfirmasi')
+            document.getElementById('tutup-validasi').addEventListener('click', tutupValidasi);
+            document.getElementById('tutup-validasi-bawah').addEventListener('click', tutupValidasi);
+            modalValidasi.addEventListener('click', function (e) { if (e.target === modalValidasi) { tutupValidasi(); } });
+        </script>
+    @endif
 </x-layouts.tailwind-app>

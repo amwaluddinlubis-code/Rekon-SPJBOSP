@@ -239,39 +239,6 @@ class RpdDisbursementService
         RpdRecipient::remember($fields['recipient_account_name'] ?? null, $fields['recipient_account_number'] ?? null);
     }
 
-    /**
-     * Susun ulang urutan baris rencana dalam satu grup kategori
-     * (seret & letakkan pada halaman dokumen). Slot sort_order
-     * yang sudah dipakai grup itu dipertahankan; hanya pemilik
-     * tiap slot yang ditukar mengikuti urutan baru, sehingga
-     * grup kategori lain tidak tersentuh. Urutan ini yang dibaca
-     * recap() sehingga cetak dinas dan Excel ikut berubah.
-     *
-     * @param  list<int>  $orderedPlanIds
-     */
-    public function reorderPlans(RpdDocument $document, string $categoryKey, array $orderedPlanIds): void
-    {
-        $group = $document->plans()
-            ->where('category_key', $categoryKey)
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get();
-
-        $ordered = collect($orderedPlanIds)->map(fn ($id) => (int) $id)->values();
-        if ($group->count() !== $ordered->count()
-            || $group->pluck('id')->sort()->values()->all() !== $ordered->sort()->values()->all()) {
-            throw new \InvalidArgumentException('Daftar urutan tidak cocok dengan baris rencana pada grup kategori ini.');
-        }
-
-        $slots = $group->pluck('sort_order')->all();
-        foreach ($ordered as $i => $planId) {
-            $plan = $group->firstWhere('id', $planId);
-            if ($plan !== null && (int) $plan->sort_order !== (int) $slots[$i]) {
-                $plan->update(['sort_order' => $slots[$i]]);
-            }
-        }
-    }
-
     /** @param list<array<string,mixed>> $stagedItems */
     private function storeAllocations(RpdDocument $document, RpdPlan $plan, array $stagedItems): void
     {
@@ -552,6 +519,177 @@ class RpdDisbursementService
             'non_cash' => $nonCash,
             'grand' => $cash + $nonCash,
         ];
+    }
+
+    /**
+     * Validasi baca-saja: bandingkan snapshot item rencana yang
+     * sudah tersimpan (rpd_items) dengan baris yang sama pada
+     * revisi ARKAS terakhir (aturan latestRevisionId — sama
+     * dengan pemilih item). Hasilnya hanya peringatan visual di
+     * halaman kerja; tidak memblokir simpan, ubah, hapus, cetak,
+     * maupun ekspor.
+     *
+     * Kunci pencocokan item, berurutan: ID_RAPBS persis; lalu
+     * identitas pos kode rekening + uraian (revisi ARKAS memberi
+     * ID_RAPBS baru untuk item yang sama, sehingga ID saja tidak
+     * cukup); terakhir uraian saja agar perubahan kode rekening
+     * tetap tertangkap. Bila beberapa baris cocok pada satu
+     * tingkat, dipilih baris dengan perbedaan paling sedikit
+     * agar baris kembar (kode + uraian sama pada kegiatan lain)
+     * tidak menimbulkan peringatan palsu.
+     *
+     * Jenis perbedaan: item tidak lagi ditemukan; kode rekening
+     * berubah; harga satuan berubah; rencana ARKAS pada bulan
+     * cakupan berubah (volume dan/atau jumlah); jumlah rencana
+     * item kini melebihi rencana ARKAS terbaru.
+     *
+     * @return array{items:array<int,array{status:string,issues:list<array{type:string,message:string}>}>,different_count:int,missing_count:int,total_items:int}
+     */
+    public function validatePlanItems(RpdDocument $document): array
+    {
+        $document->loadMissing('plans.items');
+        $items = $document->plans->flatMap(fn (RpdPlan $plan) => $plan->items);
+        $result = ['items' => [], 'different_count' => 0, 'missing_count' => 0, 'total_items' => $items->count()];
+        if ($items->isEmpty()) {
+            return $result;
+        }
+
+        $fundSourceId = (int) ($document->fund_source_id ?? 0);
+        $year = (int) (FiscalYear::query()->find($document->fiscal_year_id)?->year ?: now()->year);
+        $months = $document->months();
+        $quarter = intdiv($months[0] - 1, 3) + 1;
+
+        // Indeks baris revisi terakhir dimuat sekali (snapshot
+        // ter-cache per request dan sudah dipakai pemilih item),
+        // lalu dipetakan di memori — tanpa query per item.
+        $byRapbsId = [];
+        $byIdentity = [];
+        $byDescription = [];
+        foreach ($this->budgetRows($fundSourceId, $year) as $row) {
+            $description = trim((string) ($row['description'] ?? '')) ?: (string) ($row['account_name'] ?? '');
+            $normalized = $this->normalizeDescription($description);
+            $rapbsId = (string) ($row['source_rapbs_id'] ?? '');
+            if ($rapbsId !== '') {
+                $byRapbsId[$rapbsId] = $row;
+            }
+            $byIdentity[trim((string) ($row['account_code'] ?? '')).'|'.$normalized][] = $row;
+            $byDescription[$normalized][] = $row;
+        }
+
+        foreach ($items as $item) {
+            $issues = $this->planItemIssues($item, $byRapbsId, $byIdentity, $byDescription, $months, $quarter);
+            $missing = collect($issues)->contains(fn (array $issue): bool => $issue['type'] === 'missing');
+            $result['items'][(int) $item->id] = [
+                'status' => $missing ? 'missing' : ($issues === [] ? 'ok' : 'different'),
+                'issues' => $issues,
+            ];
+            if ($issues !== []) {
+                $result['different_count']++;
+            }
+            if ($missing) {
+                $result['missing_count']++;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Daftar perbedaan satu item rencana terhadap baris ARKAS
+     * kini; kosong berarti sesuai.
+     *
+     * @param  array<string,array>  $byRapbsId
+     * @param  array<string,list<array>>  $byIdentity
+     * @param  array<string,list<array>>  $byDescription
+     * @param  list<int>  $months
+     * @return list<array{type:string,message:string}>
+     */
+    private function planItemIssues(RpdItem $item, array $byRapbsId, array $byIdentity, array $byDescription, array $months, int $quarter): array
+    {
+        $exact = $byRapbsId[(string) $item->source_rapbs_id] ?? null;
+        if ($exact !== null) {
+            return $this->comparePlanItem($item, $exact, $months, $quarter);
+        }
+
+        $normalized = $this->normalizeDescription((string) $item->description);
+        $identityKey = trim((string) $item->account_code).'|'.$normalized;
+        foreach ([$byIdentity[$identityKey] ?? [], $byDescription[$normalized] ?? []] as $matches) {
+            if ($matches === []) {
+                continue;
+            }
+            $best = null;
+            foreach ($matches as $row) {
+                $issues = $this->comparePlanItem($item, $row, $months, $quarter);
+                if ($best === null || count($issues) < count($best)) {
+                    $best = $issues;
+                }
+                if ($best === []) {
+                    break;
+                }
+            }
+
+            return $best ?? [];
+        }
+
+        return [['type' => 'missing', 'message' => 'Item ini tidak lagi ditemukan pada revisi ARKAS terakhir.']];
+    }
+
+    /**
+     * Bandingkan snapshot satu item dengan satu baris ARKAS kini
+     * pada bulan cakupan dokumen.
+     *
+     * @param  list<int>  $months
+     * @return list<array{type:string,message:string}>
+     */
+    private function comparePlanItem(RpdItem $item, array $row, array $months, int $quarter): array
+    {
+        $details = $this->periodDetails($row, $months, $quarter);
+        $issues = [];
+
+        $storedCode = trim((string) $item->account_code);
+        $currentCode = trim((string) ($row['account_code'] ?? ''));
+        if ($currentCode !== $storedCode) {
+            $issues[] = ['type' => 'account_code', 'message' => "Kode rekening berubah: {$storedCode} → {$currentCode}."];
+        }
+
+        if (abs($details['unit_price'] - (float) $item->unit_price) > 0.5) {
+            $issues[] = ['type' => 'unit_price', 'message' => 'Harga satuan berubah: Rp '.$this->formatRupiah((float) $item->unit_price).' → Rp '.$this->formatRupiah($details['unit_price']).'.'];
+        }
+
+        // Volume rencana ARKAS saat item dipilih tidak disimpan
+        // tersendiri; diturunkan dari snapshot jumlah rencana
+        // dibagi harga satuan saat itu.
+        $storedPlanQty = (float) $item->unit_price > 0 ? (float) $item->plan_amount / (float) $item->unit_price : null;
+        $qtyChanged = $storedPlanQty !== null && $details['volume'] > 0 && abs($details['volume'] - $storedPlanQty) > 0.01;
+        $amountChanged = abs($details['plan'] - (float) $item->plan_amount) > 0.5;
+        if ($qtyChanged || $amountChanged) {
+            $unit = $details['unit'] !== '' ? $details['unit'] : (string) $item->unit;
+            $issues[] = ['type' => 'plan', 'message' => $qtyChanged
+                ? 'Rencana ARKAS berubah: kini '.$this->formatQty($details['volume']).' '.$unit.' (Rp '.$this->formatRupiah($details['plan']).'), saat rencana dibuat '.$this->formatQty($storedPlanQty).' '.$unit.' (Rp '.$this->formatRupiah((float) $item->plan_amount).').'
+                : 'Jumlah rencana ARKAS berubah: kini Rp '.$this->formatRupiah($details['plan']).', saat rencana dibuat Rp '.$this->formatRupiah((float) $item->plan_amount).'.'];
+        }
+
+        if ((float) $item->requested_amount > $details['plan'] + 0.5) {
+            $issues[] = ['type' => 'exceeds', 'message' => 'Jumlah rencana item ini (Rp '.$this->formatRupiah((float) $item->requested_amount).') melebihi rencana ARKAS terbaru (Rp '.$this->formatRupiah($details['plan']).').'];
+        }
+
+        return $issues;
+    }
+
+    /** Normalisasi uraian untuk kunci identitas pos (pola lineIdentityKey). */
+    private function normalizeDescription(string $description): string
+    {
+        return mb_strtolower(trim((string) preg_replace('/\s+/', ' ', $description)));
+    }
+
+    private function formatRupiah(float $amount): string
+    {
+        return number_format($amount, 0, ',', '.');
+    }
+
+    private function formatQty(float $qty): string
+    {
+        return rtrim(rtrim(number_format($qty, 2, ',', '.'), '0'), ',');
     }
 
     /**

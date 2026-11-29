@@ -545,11 +545,36 @@ tersedia = rencana triwulan − realisasi BKU triwulan (BELANJA)
              yang sedang diubah dikecualikan dari klaimnya sendiri)
 ```
 
-Item hanya dapat dipilih bila tersedia > 0; total alokasi per
-item tidak boleh melebihi tersedia (divalidasi ulang pada tahap
-form maupun simpan — total selalu dihitung server dari volume ×
-harga satuan, bukan dipercaya dari request). Menghapus baris
+Item habis (tersedia ≤ 0) tampil paling belakang pada pemilih
+dan tidak dapat dipilih; total alokasi per item tidak boleh
+melebihi tersedia (divalidasi ulang pada tahap form maupun
+simpan — total selalu dihitung server dari volume × harga
+satuan, bukan dipercaya dari request). Menghapus baris
 rencana/dokumen membebaskan alokasinya.
+
+**Validasi item rencana vs ARKAS (permintaan Wilda
+2026-11-29):** halaman kerja membandingkan snapshot item yang
+sudah tersimpan (`rpd_items`) dengan baris yang sama pada
+revisi ARKAS terakhir (aturan `latestRevisionId()` yang sama
+dengan pemilih), dihitung live setiap halaman dibuka
+(`RpdDisbursementService::validatePlanItems()` — snapshot
+dimuat sekali, dipetakan di memori). Kunci pencocokan
+berurutan: ID_RAPBS persis; identitas pos kode rekening +
+uraian (revisi ARKAS memberi ID_RAPBS baru per revisi);
+uraian saja (menangkap perubahan kode rekening) — bila
+beberapa baris cocok, dipilih yang paling sedikit
+perbedaannya. Jenis perbedaan yang dideteksi: item tidak lagi
+ditemukan; kode rekening berubah; harga satuan berubah;
+rencana ARKAS pada bulan cakupan berubah (volume dan/atau
+jumlah); jumlah rencana item kini melebihi rencana ARKAS
+terbaru. Tampilan compact (keputusan Wilda 2026-11-29):
+badge kecil "N item berbeda dari ARKAS" pada judul Tabel
+Rencana Belanja + icon button peringatan pada baris rencana
+dan pada sel item di rincian, yang membuka modal berisi
+jenis perbedaan dan nilai di rencana vs di ARKAS — tanpa
+banner dan tanpa baris tambahan. Validasi hanya peringatan
+visual; tidak memblokir simpan, ubah, hapus, cetak, maupun
+ekspor.
 
 Struktur:
 
@@ -577,7 +602,11 @@ Struktur:
 - Halaman kerja menampilkan strip **RKAS Triwulan − Rencana
   Belanja = Sisa Belum Direncanakan** (plus Tunai/Non Tunai);
   daftar dokumen menampilkan kolom RKAS / Rencana / Sisa per
-  dokumen.
+  dokumen. Baris judul kelompok kategori 1.1–1.8 pada Tabel
+  Rencana Belanja berlatar sedikit lebih gelap
+  (`--ui-surface-soft`, sama untuk semua kategori) agar berbeda
+  dari baris item di bawahnya, dan baris rencana memakai
+  `baris-rencana py-1` (keputusan Wilda 2026-11-29).
 - Keluaran: cetak Blade meniru tata letak format dinas (baris
   yang tercetak adalah baris rencana; rekap 1.9–1.16 dan
   Tunai/Non Tunai dihitung dari cara bayar per baris, bukan
@@ -586,7 +615,14 @@ Struktur:
   dan kolom E/F baris rincian berisian oranye `FFC000` persis
   penanda input pada format dinas. Kolom tanda tangan
   dikosongkan; yang tercetak hanya nama + NIP Kepala Sekolah dari
-  profil sekolah.
+  profil sekolah. **Kop surat** sekolah dari pengaturan
+  (`letterhead_path`, unggahan di Pengaturan Sekolah) tampil di
+  bagian atas cetakan (gambar data-URI, pola `SpjPdfService`)
+  dan tertanam sebagai gambar selebar kolom A:H pada baris 1
+  Excel (pola `SpjTemplateService::fillExcelLetterhead`) —
+  seluruh isi Excel bergeser satu baris dan rumus mengikuti;
+  tanpa kop terunggah, cetak dan Excel persis seperti
+  sebelumnya (permintaan Wilda 2026-11-29).
 - Rute di bawah `/laporan-periode/rpd-pencairan` (nama
   `spj.periodic-reports.rpd.*`; langkah form rencana:
   `POST {id}/rencana/form`, simpan `POST {id}/rencana`, ubah
@@ -603,7 +639,14 @@ Struktur:
   screenshot Chromium: pemilih, form item terpilih, tabel
   rencana; total hidup pemilih terverifikasi). Pemeriksaan
   visual di PC pengguna (browser nyata + data ARKAS asli) tetap
-  RVR.
+  RVR. Tambahan 2026-11-29: `RpdPlanValidationTest` 4 tes
+  (bersih tanpa penanda; qty/harga/kode berubah + item hilang
+  terdeteksi lintas revisi; penanda compact + modal tampil;
+  simpan tidak terblokir) dan 2 tes kop surat pada
+  `RpdDisbursementTest` (cetak menampilkan gambar kop; Excel
+  menanam gambar + menggeser baris/rumus), plus QA visual
+  lokal pada data cadangan nyata (keadaan bersih, keadaan
+  berbeda, modal terbuka, cetak berkop).
 
 ## Format dengan presenter generik
 

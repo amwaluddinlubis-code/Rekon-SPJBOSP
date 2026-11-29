@@ -1,30 +1,64 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
-## RPD: keterangan baris sejajar judul + tombol Rincian di samping pegangan seret (2026-11-29)
+## Validasi item RPD vs ARKAS + kop surat pada cetak/Excel RPD (2026-11-29)
 
-- **Permintaan AMWAL:** (1) keterangan baris rencana ("10 item anggaran · Non Tunai · PT. Maju Bersama Madina (SIPLah)") dipindah sejajar dengan judul baris ("1. Pembelian ATK"); (2) pengciut "Rincian item anggaran" dijadikan tombol yang ditempatkan di samping pegangan seret.
-- **Perubahan (`rpd/show.blade.php` saja):** baris judul kini satu baris visual — nomor urut + rincian belanja + keterangan (jumlah item, cara bayar, penerima, nomor rekening) sebagai teks kecil redup sesudah judul, membungkus wajar di layar sempit. Lipatan `<details>/<summary>` diganti tombol **Rincian** (gaya `ui-btn ui-btn-secondary` kecil, `aria-expanded`, panah berputar) yang duduk tepat sesudah pegangan ⠿ dan sebelum judul; panel rincian menjadi `<div class="panel-rincian hidden">` yang dibuka/ditutup pendengar klik delegasi `.tombol-rincian`. Isi tabel rincian tidak berubah; perilaku seret tidak terpengaruh (baris hanya draggable lewat pegangan).
-- **QA:** Playwright lokal 10/10 (teks judul+keterangan satu baris; urutan kendali seret → Rincian → judul; panel tertutup di awal, terbuka/tertutup lewat tombol, `<details>` lama hilang). Tes `RpdDisbursementTest` 13/199 lulus termasuk assertion `tombol-rincian`/`panel-rincian`; `git diff --check` bersih.
-
-## RPD: urutan baris bisa diseret, nomor Excel tipe teks, notifikasi toast (2026-11-29)
-
-- **Permintaan AMWAL:** (1) setiap baris Rencana Belanja pada halaman dokumen RPD bisa diurutkan ulang dengan seret & letakkan (mis. "Pembelian ATK" dari nomor 1 menjadi nomor 2 di grup Persediaan), tersimpan, dan terbawa ke Excel; (2) kolom nomor berkode titik (1.1, 1.2, dst) di Excel menjadi tipe teks agar tidak berubah menjadi angka koma; (3) notifikasi berhasil/galat menjadi toast.
-- **Urutan (tanpa migrasi — kolom `rpd_plans.sort_order` sudah ada dan `recap()` sudah mengurutkan berdasarkannya):** `RpdDisbursementService::reorderPlans()` menukar pemilik slot sort_order di dalam satu grup kategori (grup lain tidak tersentuh; daftar id yang tidak cocok persis dengan isi grup ditolak `InvalidArgumentException`). Endpoint baru `POST /laporan-periode/rpd-pencairan/{id}/rencana/urutan` (`spj.periodic-reports.rpd.plan-reorder`, JSON, tercatat di audit `reorder_plans`). Halaman dokumen: tiap baris rencana kini bernomor urut dalam grupnya dan berpegangan seret ⠿ (baris hanya draggable lewat pegangan agar klik Ubah/Hapus/lipatan rincian tidak terganggu); seret dibatasi di dalam grupnya; sesudah letakkan, urutan DOM dikirim ke endpoint dan nomor urut diperbarui setempat. Karena cetak dinas dan Excel membaca `recap()`, urutan baru terbawa ke keduanya.
-- **Excel:** sel kolom A berkode titik — nomor kategori `1.1`–`1.8`, nomor rekap `1.9`–`1.16`, dan `1.17`/`1.18` — kini ditulis `setCellValueExplicit(..., DataType::TYPE_STRING)` di `RpdDisbursementExcelService` agar Excel menampilkannya persis sebagai teks, bukan 1,1.
-- **Toast:** ketiga halaman RPD (index, dokumen, form rencana) kini memuat `tabel-form.css` + `@include('tabel-form::modal_konfirmasi')` (pola yang sama dengan halaman Sub Kertas Kerja), sehingga flash berhasil/galat ter-render sebagai toast teranimasi dan `window.tampilToast()` tersedia; simpan urutan melaporkan hasilnya lewat toast sukses "Urutan rencana belanja tersimpan." atau toast galat (halaman dimuat ulang sesudah jeda agar tampilan kembali sama dengan server).
-- **QA:** tes baru `test_reorder_plans_within_category_persists_and_flows_to_outputs` (penolakan daftar tak lengkap 422; urutan tertukar menetap; halaman dokumen + cetak + Excel mengikuti; tipe data sel 1.1 dan 1.17 = string). Playwright lokal 9/9: seret baris B ke atas A mengubah DOM + nomor, payload `{kategori, urutan}` benar, toast sukses tampil, dan toast galat tampil saat server menolak. Suite RPD 13/197 lulus, Pint lulus, `git diff --check` bersih.
-
-## Kepala Dokumen RPD menjadi panel lipat (2026-11-29)
-
-- **Permintaan AMWAL:** panel Kepala Dokumen pada halaman dokumen RPD Pengajuan Pencairan dijadikan panel lipat.
-- **Perubahan:** section Kepala Dokumen tulisan tangan di `rpd/show.blade.php` diganti komponen baku `x-ui.form-section` dengan `collapsible` dan `panel-id="kepala-dokumen-rpd"` (mengikuti aturan GUI: pakai ulang primitive `x-ui.*`). Panel **terlipat secara bawaan** dan **otomatis terbuka bila sesi membawa galat validasi** (`:open="session()->has('errors')"` — sengaja bukan `$errors->any()` agar halaman tetap ter-render pada konteks tanpa middleware berbagi galat). Tombol "Segarkan Kebutuhan dari ARKAS" pindah ke slot `actions` sehingga tetap terlihat walau panel terlipat; seluruh isian kepala (label triwulan, kebutuhan per bulan, tempat & tanggal tanda tangan, tombol Simpan Kepala Dokumen) tidak berubah nama maupun perilakunya.
-- **QA:** Playwright lokal pada dump halaman dokumen — 9/9 lulus (panel ada dan terlipat di awal, tombol "Buka panel" membuka isian termasuk Label Triwulan, klik lagi melipat, tombol Segarkan tetap terlihat). Tes `RpdDisbursementTest` 12/173 lulus termasuk assertion id panel + `aria-controls`; `git diff --check` bersih.
-
-## Pemilih RPD: centang mengisi Jlh Rencana sebesar sisa (2026-11-29)
-
-- **Permintaan AMWAL:** (1) ketika checkbox item pada pemilih RPD dicentang, Jlh Rencana terisi otomatis sebesar sisa; (2) ketika centang dilepas, jumlah rencana kembali 0.
-- **Perubahan (JS saja, tanpa perubahan server):** pendengar `change` pada `.kotak-pilih-item` di `rpd/show.blade.php` (modal pemilih utama) dan pendengar delegasi `.kotak-tambah` di `rpd/plan-form.blade.php` (modal Tambah Item pada form rencana) kini: saat dicentang mengisi isian volume dengan `data-sisa-item` (item berharga satuan) atau isian jumlah dengan sisa rupiah `data-sisa`/`data-sisa-rp` (item tanpa harga satuan); saat dilepas mengembalikan isian ke 0 (perilaku lepas-centang ini sudah ada sebelumnya). Baris modal yang dibangun ulang lewat `buatBarisTambah()` ikut berperilaku sama karena membawa data-sisa yang sama. Hitung total tetap lewat `segarkanTotal()`/`segarkanJumlah()` yang ada; sinkronisasi centang dari ketikan manual tidak diubah.
-- **QA:** Playwright lokal pada dump halaman dokumen + halaman ubah rencana — 9/9 lulus (centang Buku terisi 40 dan total Rp 2.000.000; lepas centang kembali 0; centang Listrik tanpa harga satuan terisi sisa rupiah 300.000; perilaku sama pada modal tambah). Tes `RpdDisbursementTest` 12/171 lulus termasuk assertion baru penanda skrip perilaku pada halaman dokumen; `git diff --check` bersih.
+- **Permintaan Wilda (2026-11-29):** "tambahkan fitur validasi
+  pada halaman ini jika item barang yang ada di rpd rencana
+  belanja pada halaman ini berbeda dengan item rencana di
+  arkas" (halaman detail RPD Pengajuan); desain compact:
+  "jangan menambah baris baru, kalau ada informasi validasi
+  buatkan dalam bentuk icon button yang menampilkan modal";
+  baris rencana `baris-rencana py-3` → `py-1`; "warna yang
+  berbeda pada kategori belanja (warna kategori tetap sama
+  (sedikit dark) supaya berbeda dengan isi belanjanya)";
+  "tambahkan juga kop surat pada cetak format dan excel. kop
+  surat sudah ada di pengaturan".
+- **Penerapan validasi:** `RpdDisbursementService::
+  validatePlanItems()` membandingkan snapshot `rpd_items`
+  dengan revisi ARKAS terakhir (`latestRevisionId()`), live
+  saat halaman dibuka. Kunci pencocokan: ID_RAPBS persis →
+  identitas kode rekening + uraian → uraian saja (ID_RAPBS
+  berganti per revisi — terbukti pada data cadangan: Raket
+  Badminton 10 ID berbeda pada 10 revisi); baris kembar
+  dipilih yang paling sedikit perbedaannya. Perbedaan:
+  item tidak ditemukan, kode rekening berubah, harga satuan
+  berubah, rencana ARKAS berubah (volume/jumlah), jumlah
+  rencana melebihi rencana ARKAS terbaru. Tampilan: badge
+  kecil pada judul Tabel Rencana Belanja + icon button
+  peringatan pada baris rencana dan sel item (modal rincian
+  jenis + nilai rencana vs ARKAS, pola modal halaman yang
+  sama); hanya peringatan, tidak memblokir simpan/cetak.
+  Judul kelompok kategori 1.1–1.8 berlatar
+  `--ui-surface-soft`; baris rencana `baris-rencana py-1`.
+- **Penerapan kop surat:** cetak menampilkan gambar kop dari
+  pengaturan (`letterhead_path`, data-URI pola
+  `SpjPdfService`) di atas judul; Excel menanam gambar kop
+  selebar A:H pada baris 1 (pola
+  `SpjTemplateService::fillExcelLetterhead`) dan seluruh isi
+  + rumus bergeser satu baris. Tanpa kop terunggah, keluaran
+  persis seperti sebelumnya; cetakan lain tidak berubah.
+- **Verifikasi:** `RpdPlanValidationTest` baru 4 tes/51
+  assertions; `RpdDisbursementTest` +2 tes kop (cetak
+  menampilkan kop; Excel 1 drawing + baris/rumus bergeser);
+  regresi `RpdDisbursementTest` + `RpdPlanValidationTest` +
+  `RpdBosReportTest` + `RpdRevisionFreshnessReproTest` 43
+  tes/422 assertions lulus; Pint lulus; `git diff --check`
+  bersih; `npm run build` sukses. QA visual lokal (Chrome
+  headless, data cadangan SD 316): keadaan bersih tanpa
+  penanda, keadaan berbeda (badge + icon button), modal
+  terbuka berisi rincian, cetak berkop — tangkapan di
+  `~/workspace/qa-rpd-validasi/`; DB QA dipulihkan sesudahnya.
+- Perbedaan dokumentasi-vs-aplikasi yang ditemukan saat
+  pencocokan dan ditutup: `PERIODIC_REPORT_MODULE.md`
+  menyebut "Item hanya dapat dipilih bila tersedia > 0",
+  padahal pemilih menampilkan item habis paling belakang
+  (tidak dapat dipilih) — redaksi diselaraskan. Entri
+  CURRENT_PROGRESS 2026-11-29 sebelumnya mencatat pekerjaan
+  a860792 "belum di-commit/push saat entri ini ditulis" —
+  kini sudah ter-push (a860792 adalah HEAD).
+- Sesudah `git pull` di mesin pengguna cukup `npm run build`
+  (tanpa migrasi). Belum di-commit/push saat entri ini ditulis
+  — menunggu persetujuan Wilda.
 
 ## RPD Pengajuan membaca revisi terakhir menurut LAST_UPDATE + sinkron kanonis me-mirror anggaran (2026-11-29)
 

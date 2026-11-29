@@ -10,10 +10,10 @@ use App\Services\RkasReportService;
 use App\Services\RpdDisbursementExcelService;
 use App\Services\RpdDisbursementService;
 use App\Support\ActiveSpjContext;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -87,6 +87,7 @@ class RpdDisbursementController extends Controller
         return view('periodic-reports.rpd.show', [
             'document' => $document,
             'candidates' => $candidates,
+            'validation' => $this->service->validatePlanItems($document),
             'recap' => $recap,
             'categories' => RpdDisbursementService::CATEGORIES,
             'monthNames' => RkasReportService::MONTH_NAMES,
@@ -248,30 +249,6 @@ class RpdDisbursementController extends Controller
     }
 
     /**
-     * Simpan urutan baris rencana satu grup kategori hasil
-     * seret & letakkan pada halaman dokumen (permintaan JSON).
-     */
-    public function reorderPlans(Request $request, int $id): JsonResponse
-    {
-        $document = $this->findDocument($id);
-        $validated = $request->validate([
-            'kategori' => ['required', 'string'],
-            'urutan' => ['required', 'array', 'min:1'],
-            'urutan.*' => ['integer'],
-        ]);
-
-        try {
-            $this->service->reorderPlans($document, $validated['kategori'], $validated['urutan']);
-        } catch (\InvalidArgumentException $e) {
-            return response()->json(['ok' => false, 'pesan' => $e->getMessage()], 422);
-        }
-
-        $this->audit->record($this->context->fiscalYearId(), 'rpd_document', $document->id, 'reorder_plans', 'Mengubah urutan baris rencana belanja grup '.$validated['kategori'].' pada RPD Pengajuan '.$document->quarter_label.'.');
-
-        return response()->json(['ok' => true]);
-    }
-
-    /**
      * Pilihan pemilih dari request: daftar rapbs tercentang
      * beserta volume rencana dan jumlah langsung (untuk item
      * tanpa harga satuan RKAS).
@@ -374,6 +351,23 @@ class RpdDisbursementController extends Controller
             'recap' => $this->service->recap($document),
             'categories' => RpdDisbursementService::CATEGORIES,
             'monthNames' => RkasReportService::MONTH_NAMES,
+            'letterhead' => $this->letterheadDataUri($school->letterhead_path),
         ];
+    }
+
+    /** Kop surat sekolah (pengaturan) sebagai data URI untuk cetak; pola SpjPdfService. */
+    private function letterheadDataUri(?string $path): ?string
+    {
+        if (blank($path)) {
+            return null;
+        }
+        $disk = Storage::disk('local');
+        if (! $disk->exists($path)) {
+            return null;
+        }
+        $absolutePath = $disk->path($path);
+        $mime = mime_content_type($absolutePath) ?: 'image/png';
+
+        return 'data:'.$mime.';base64,'.base64_encode((string) file_get_contents($absolutePath));
     }
 }

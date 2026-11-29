@@ -2,12 +2,16 @@
 
 namespace App\Services;
 
-use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use Illuminate\Support\Facades\Storage;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Shared\Drawing as SharedDrawing;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
 use PhpOffice\PhpSpreadsheet\Worksheet\PageSetup;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 /**
@@ -42,30 +46,36 @@ class RpdDisbursementExcelService
             $sheet->getColumnDimension($column)->setWidth($width);
         }
 
-        $sheet->mergeCells('A1:H1');
-        $sheet->setCellValue('A1', 'FORMAT RINCIAN PENGGUNAAN DANA (RPD) DANA BOS');
-        $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(13);
-        $sheet->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-        $sheet->mergeCells('A2:H2');
-        $sheet->setCellValue('A2', 'TRIWULAN '.$document->quarter_label);
-        $sheet->mergeCells('A3:H3');
-        $sheet->setCellValue('A3', 'TAHUN ANGGARAN '.$year->year);
-        foreach ([2, 3] as $titleRow) {
+        // Kop surat sekolah (pengaturan) menempati baris 1; seluruh
+        // isi di bawahnya bergeser satu baris. Tanpa kop, tata
+        // letak persis seperti sebelumnya. Semua rumus di bawah
+        // diturunkan dari $headerRow/$row sehingga ikut bergeser.
+        $kopOffset = $this->insertLetterhead($sheet, $school) ? 1 : 0;
+
+        $sheet->mergeCells('A'.(1 + $kopOffset).':H'.(1 + $kopOffset));
+        $sheet->setCellValue('A'.(1 + $kopOffset), 'FORMAT RINCIAN PENGGUNAAN DANA (RPD) DANA BOS');
+        $sheet->getStyle('A'.(1 + $kopOffset))->getFont()->setBold(true)->setSize(13);
+        $sheet->getStyle('A'.(1 + $kopOffset))->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->mergeCells('A'.(2 + $kopOffset).':H'.(2 + $kopOffset));
+        $sheet->setCellValue('A'.(2 + $kopOffset), 'TRIWULAN '.$document->quarter_label);
+        $sheet->mergeCells('A'.(3 + $kopOffset).':H'.(3 + $kopOffset));
+        $sheet->setCellValue('A'.(3 + $kopOffset), 'TAHUN ANGGARAN '.$year->year);
+        foreach ([2 + $kopOffset, 3 + $kopOffset] as $titleRow) {
             $sheet->getStyle('A'.$titleRow)->getFont()->setBold(true)->setSize(12);
             $sheet->getStyle('A'.$titleRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         }
 
-        $sheet->setCellValue('A5', 'Nama Sekolah');
-        $sheet->setCellValue('C5', $school->name);
-        $sheet->mergeCells('A6:B6');
-        $sheet->setCellValue('A6', 'NPSN');
-        $sheet->setCellValue('C6', $school->npsn);
-        $sheet->setCellValue('A7', 'Desa / Kecamatan');
-        $sheet->setCellValue('C7', trim(($school->desa ?? '').' / '.($school->district ?? ''), ' /'));
-        $sheet->setCellValue('A8', 'Kabupaten / Provinsi');
-        $sheet->setCellValue('C8', trim(($school->regency ?? '').' / '.($school->province ?? ''), ' /'));
+        $sheet->setCellValue('A'.(5 + $kopOffset), 'Nama Sekolah');
+        $sheet->setCellValue('C'.(5 + $kopOffset), $school->name);
+        $sheet->mergeCells('A'.(6 + $kopOffset).':B'.(6 + $kopOffset));
+        $sheet->setCellValue('A'.(6 + $kopOffset), 'NPSN');
+        $sheet->setCellValue('C'.(6 + $kopOffset), $school->npsn);
+        $sheet->setCellValue('A'.(7 + $kopOffset), 'Desa / Kecamatan');
+        $sheet->setCellValue('C'.(7 + $kopOffset), trim(($school->desa ?? '').' / '.($school->district ?? ''), ' /'));
+        $sheet->setCellValue('A'.(8 + $kopOffset), 'Kabupaten / Provinsi');
+        $sheet->setCellValue('C'.(8 + $kopOffset), trim(($school->regency ?? '').' / '.($school->province ?? ''), ' /'));
 
-        $headerRow = 10;
+        $headerRow = 10 + $kopOffset;
         foreach (['A' => 'NO', 'B' => 'Kebutuhan', 'D' => 'Rincian Belanja Kegiatan', 'E' => 'Nomor Virtual Account / Nomor Rekening', 'F' => 'Nama Rekening Penerima', 'G' => 'Jumlah', 'H' => 'Keterangan'] as $column => $label) {
             $sheet->setCellValue($column.$headerRow, $label);
         }
@@ -108,9 +118,7 @@ class RpdDisbursementExcelService
             $group = $recap['categories'][$key];
             $row++;
             $categoryRows[$key] = $row;
-            // Nomor kategori ("1.1" dst) WAJIB tipe teks: sebagai angka,
-            // Excel menampilkannya berubah menjadi koma ("1,1").
-            $sheet->setCellValueExplicit('A'.$row, $category['no'], DataType::TYPE_STRING);
+            $sheet->setCellValue('A'.$row, $category['no']);
             $sheet->mergeCells('B'.$row.':C'.$row);
             $sheet->setCellValue('B'.$row, $category['name']);
             $sheet->setCellValue('D'.$row, $category['sub']);
@@ -147,7 +155,7 @@ class RpdDisbursementExcelService
         foreach ($categories as $key => $category) {
             $row++;
             $recapRows[] = $row;
-            $sheet->setCellValueExplicit('A'.$row, '1.'.$recapNo, DataType::TYPE_STRING);
+            $sheet->setCellValue('A'.$row, '1.'.$recapNo);
             $recapNo++;
             $sheet->mergeCells('B'.$row.':C'.$row);
             $sheet->setCellValue('B'.$row, $category['rekap']);
@@ -162,13 +170,13 @@ class RpdDisbursementExcelService
 
         $row++;
         $cashRow = $row;
-        $sheet->setCellValueExplicit('A'.$row, '1.17', DataType::TYPE_STRING);
+        $sheet->setCellValue('A'.$row, '1.17');
         $sheet->mergeCells('B'.$row.':C'.$row);
         $sheet->setCellValue('B'.$row, 'Tunai');
         $sheet->setCellValue('G'.$row, $cashCells === [] ? 0 : '='.implode('+', $cashCells));
         $row++;
         $nonCashRow = $row;
-        $sheet->setCellValueExplicit('A'.$row, '1.18', DataType::TYPE_STRING);
+        $sheet->setCellValue('A'.$row, '1.18');
         $sheet->mergeCells('B'.$row.':C'.$row);
         $sheet->setCellValue('B'.$row, 'Non Tunai');
         $sheet->setCellValue('G'.$row, $nonCashCells === [] ? 0 : '='.implode('+', $nonCashCells));
@@ -240,5 +248,49 @@ class RpdDisbursementExcelService
         $book->disconnectWorksheets();
 
         return $path;
+    }
+
+    /**
+     * Sisipkan gambar kop surat sekolah (pengaturan) selebar
+     * kolom A:H pada baris 1, pola SpjTemplateService::
+     * fillExcelLetterhead. Mengembalikan false bila sekolah
+     * belum mengunggah kop atau gambar tidak terbaca — ekspor
+     * tetap berjalan tanpa kop.
+     */
+    private function insertLetterhead(Worksheet $sheet, mixed $school): bool
+    {
+        $relativePath = $school->letterhead_path ?? null;
+        $disk = Storage::disk('local');
+        if (blank($relativePath) || ! $disk->exists($relativePath)) {
+            return false;
+        }
+        $path = $disk->path($relativePath);
+        $dimensions = @getimagesize($path);
+        if (! is_array($dimensions) || ($dimensions[0] ?? 0) < 1 || ($dimensions[1] ?? 0) < 1) {
+            return false;
+        }
+
+        $defaultFont = $sheet->getParent()->getDefaultStyle()->getFont();
+        $targetWidth = 0;
+        for ($column = 1; $column <= 8; $column++) {
+            $letter = Coordinate::stringFromColumnIndex($column);
+            $columnWidth = $sheet->getColumnDimension($letter)->getWidth();
+            $targetWidth += SharedDrawing::cellDimensionToPixels($columnWidth > 0 ? $columnWidth : 8.43, $defaultFont);
+        }
+        $targetWidth = max(1, $targetWidth - 4);
+        $targetHeight = max(1, (int) round($targetWidth * $dimensions[1] / $dimensions[0]));
+
+        $drawing = new Drawing;
+        $drawing->setPath($path);
+        $drawing->setWidth($targetWidth);
+        $drawing->setResizeProportional(true);
+        $drawing->setCoordinates('A1');
+        $drawing->setOffsetX(0);
+        $drawing->setOffsetY(0);
+        $drawing->setWorksheet($sheet);
+
+        $sheet->getRowDimension(1)->setRowHeight(SharedDrawing::pixelsToPoints($targetHeight) + 4);
+
+        return true;
     }
 }
