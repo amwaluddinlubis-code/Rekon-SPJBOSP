@@ -442,6 +442,9 @@ class RpdDisbursementTest extends TestCase
         // paginasi tabel global agar pencarian menyaring semua baris.
         $this->assertStringContainsString('id="cari-item-pemilih"', $pickerHtml);
         $this->assertStringContainsString('data-pagination="none"', $pickerHtml);
+        // Centang pemilih mengisi Jlh Rencana otomatis sebesar sisa item;
+        // skrip perilaku itu wajib ikut ter-render di halaman dokumen.
+        $this->assertStringContainsString('Jlh Rencana terisi otomatis seluruh sisa item', $pickerHtml);
 
         $this->storePlanViaFlow($document, ['R-ATK' => 100, 'R-KONSUMSI' => 80], [
             'description' => 'Pembelian ATK dan Konsumsi Rapat',

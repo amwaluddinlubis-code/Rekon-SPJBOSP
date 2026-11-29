@@ -1,5 +1,11 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Pemilih RPD: centang mengisi Jlh Rencana sebesar sisa (2026-11-29)
+
+- **Permintaan AMWAL:** (1) ketika checkbox item pada pemilih RPD dicentang, Jlh Rencana terisi otomatis sebesar sisa; (2) ketika centang dilepas, jumlah rencana kembali 0.
+- **Perubahan (JS saja, tanpa perubahan server):** pendengar `change` pada `.kotak-pilih-item` di `rpd/show.blade.php` (modal pemilih utama) dan pendengar delegasi `.kotak-tambah` di `rpd/plan-form.blade.php` (modal Tambah Item pada form rencana) kini: saat dicentang mengisi isian volume dengan `data-sisa-item` (item berharga satuan) atau isian jumlah dengan sisa rupiah `data-sisa`/`data-sisa-rp` (item tanpa harga satuan); saat dilepas mengembalikan isian ke 0 (perilaku lepas-centang ini sudah ada sebelumnya). Baris modal yang dibangun ulang lewat `buatBarisTambah()` ikut berperilaku sama karena membawa data-sisa yang sama. Hitung total tetap lewat `segarkanTotal()`/`segarkanJumlah()` yang ada; sinkronisasi centang dari ketikan manual tidak diubah.
+- **QA:** Playwright lokal pada dump halaman dokumen + halaman ubah rencana — 9/9 lulus (centang Buku terisi 40 dan total Rp 2.000.000; lepas centang kembali 0; centang Listrik tanpa harga satuan terisi sisa rupiah 300.000; perilaku sama pada modal tambah). Tes `RpdDisbursementTest` 12/171 lulus termasuk assertion baru penanda skrip perilaku pada halaman dokumen; `git diff --check` bersih.
+
 ## RPD Pengajuan membaca revisi terakhir menurut LAST_UPDATE + sinkron kanonis me-mirror anggaran (2026-11-29)
 
 - **Laporan Wilda (2026-11-29):** qty item diubah di ARKAS (raket

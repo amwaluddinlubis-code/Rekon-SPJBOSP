@@ -457,10 +457,17 @@
         });
         document.addEventListener('change', function (e) {
             if (!e.target.matches('.kotak-tambah')) { return; }
-            if (!e.target.checked) {
-                var row = e.target.closest('tr');
-                var v = row.querySelector('.isian-volume');
-                var j = row.querySelector('.isian-jumlah');
+            var row = e.target.closest('tr');
+            var v = row.querySelector('.isian-volume');
+            var j = row.querySelector('.isian-jumlah');
+            if (e.target.checked) {
+                // Centang = Jlh Rencana terisi otomatis seluruh sisa item
+                // (volume bagi item berharga satuan; jumlah rupiah bagi
+                // item tanpa harga satuan).
+                if (v && row.dataset.sisaItem) { v.value = row.dataset.sisaItem; }
+                if (j) { j.value = row.dataset.sisaRp || 0; }
+            } else {
+                // Lepas centang = Jlh Rencana kembali 0.
                 if (v) { v.value = 0; }
                 if (j) { j.value = 0; }
             }
