@@ -1,5 +1,39 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Teks rincian di daftar Persiapan menjadi link modal rincian barang (2026-12-04)
+
+- **Permintaan AMWAL (2026-12-04):** pada kolom Kategori/Rincian di
+  daftar Persiapan (`/spj` tab Persiapan), tulisan rincian dijadikan
+  link yang menampilkan modal berisi rincian barang dari paket SPJ.
+- Teks "N rincian" kini berupa tombol bergaya link (aksen tema, garis
+  bawah titik) selama transaksi punya rincian; klik membuka modal
+  "Rincian Barang" (pola visual panel Rincian Paket: nomor urut,
+  deskripsi dengan fallback SiPlah yang sama, Volume/Satuan/Harga/Rek,
+  jumlah per baris, total di kaki modal). Tutup lewat tombol ✕/Tutup,
+  klik backdrop, atau Esc. Transaksi tanpa rincian tetap teks biasa.
+- Implementasi: `SpjPreparationFilter::openItems()/closeItems()`
+  menyimpan snapshot array di properti `itemsModal`;
+  `SpjWorkspaceUseCase::preparationTransactionWithItems()` memuat satu
+  transaksi pada konteks aktif (`forSpjContext` + join kas umum +
+  `preloadMirrorSource`), jadi modal tidak bisa membaca transaksi di
+  luar tahun ajaran/sumber dana aktif.
+- **Perbaikan akar terkait:** `items_count` pada daftar Persiapan
+  selama ini selalu kosong — `withCount('items')` di
+  `preparationData()` tertimpa `select('transactions.*')` yang dipanggil
+  sesudahnya. Urutan dibalik (select dulu, lalu withCount) sehingga
+  angka jumlah rincian kini tampil dan syarat tombol "Aksi"
+  (`spjPackage || items_count`) bekerja untuk transaksi belum berpaket
+  yang sudah punya rincian.
+- Bukti: `SpjPreparationItemsModalTest` 2/10 hijau (link ter-render,
+  isi modal, total, tutup modal, dan transaksi luar konteks ditolak);
+  `SpjPreparationFilterTest` + `SpjTabFiltersLivewireTest` hijau
+  dijalankan per berkas. QA visual dump HTML komponen (daftar + modal
+  terbuka) terverifikasi. Catatan lingkungan sandbox: menjalankan
+  `SpjPreparationFilterTest` dan `SpjTabFiltersLivewireTest` dalam satu
+  proses membangkitkan `database is locked` pada `testing.sqlite` —
+  terkonfirmasi pra-ada di basis bersih `57b7c64`, bukan dari perubahan
+  ini.
+
 ## Kolom NO dan TANGGAL Laporan BPK rata tengah (2026-12-04)
 
 - **Permintaan AMWAL (2026-12-04):** kolom NO dan TANGGAL pada tabel

@@ -96,6 +96,57 @@ class SpjPreparationFilter extends Component
         $this->resetPage();
     }
 
+    /**
+     * Isi modal rincian barang; null selama modal tertutup. Nilai uang dan
+     * volume disimpan mentah lalu diformat di Blade, sama seperti panel
+     * Rincian Paket di halaman paket.
+     *
+     * @var array{no_bukti: string, tanggal: string, kategori: string, uraian: string, penerima: string, items: list<array{deskripsi: string, volume: mixed, satuan: string, harga: mixed, rek: string, jumlah: mixed}>, total: float}|null
+     */
+    public ?array $itemsModal = null;
+
+    public function openItems(int $transactionId): void
+    {
+        $transaction = app(SpjWorkspaceUseCase::class)->preparationTransactionWithItems($transactionId);
+
+        if ($transaction === null) {
+            $this->itemsModal = null;
+
+            return;
+        }
+
+        $items = $transaction->items->map(function ($item) use ($transaction): array {
+            $description = $item->item_description
+                ?: ($transaction->is_siplah
+                    ? ($item->siplah_item_name ?: $item->sourceValue('description'))
+                    : $item->sourceValue('description'));
+
+            return [
+                'deskripsi' => (string) ($description ?: 'Tanpa uraian'),
+                'volume' => $item->sourceValue('quantity'),
+                'satuan' => (string) ($item->sourceValue('unit') ?: '—'),
+                'harga' => $item->sourceValue('unit_price'),
+                'rek' => (string) ($item->sourceValue('account_code') ?: $transaction->sourceValue('account_code') ?: '—'),
+                'jumlah' => $item->sourceValue('amount'),
+            ];
+        })->all();
+
+        $this->itemsModal = [
+            'no_bukti' => (string) ($transaction->sourceValue('no_bukti') ?: '-'),
+            'tanggal' => $transaction->sourceCarbon()?->translatedFormat('d F Y') ?? '',
+            'kategori' => SpjDisplay::typeLabel($transaction->spj_category),
+            'uraian' => (string) ($transaction->payment_description ?: $transaction->sourceValue('description') ?: 'Tanpa uraian'),
+            'penerima' => (string) ($transaction->sourceValue('recipient_name') ?: 'Penerima belum diisi'),
+            'items' => $items,
+            'total' => (float) collect($items)->sum('jumlah'),
+        ];
+    }
+
+    public function closeItems(): void
+    {
+        $this->itemsModal = null;
+    }
+
     public function render(): View
     {
         $data = app(SpjWorkspaceUseCase::class)->preparationData($this->filters(), $this->resolvedPerPage());

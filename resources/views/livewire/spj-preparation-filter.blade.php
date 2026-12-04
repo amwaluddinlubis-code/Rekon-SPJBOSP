@@ -162,8 +162,15 @@
                         <td class="px-4 py-2.5">
                             <p class="text-xs font-bold text-[var(--theme-content-accent)]">
                                 {{ \App\Support\SpjDisplay::typeLabel($transaction->spj_category) }}</p>
-                            <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">{{ $transaction->items_count }} rincian
-                            </p>
+                            @if ($transaction->items_count > 0)
+                                <button type="button" wire:click="openItems({{ $transaction->id }})"
+                                    wire:loading.attr="disabled" wire:target="openItems"
+                                    class="mt-1 text-xs font-semibold text-[var(--theme-content-accent)] underline decoration-dotted underline-offset-2 hover:decoration-solid"
+                                    title="Lihat rincian barang paket ini">{{ $transaction->items_count }} rincian</button>
+                            @else
+                                <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">{{ $transaction->items_count }} rincian
+                                </p>
+                            @endif
                         </td>
                         <td class="whitespace-nowrap px-4 py-2.5 text-right font-semibold text-[var(--ui-fg-strong)]">
                             {{ \App\Support\SpjDisplay::rupiah($transaction->sourceValue('gross_amount')) }}</td>
@@ -198,5 +205,57 @@
     </div>
     @if($transactions->hasPages())
         <x-ui.server-pagination :paginator="$transactions" noun="transaksi" />
+    @endif
+    @if ($itemsModal)
+        <div class="ui-modal-backdrop" role="dialog" aria-modal="true" aria-label="Rincian barang paket SPJ"
+            x-data @keydown.escape.window="$wire.closeItems()" wire:click="closeItems">
+            <div class="ui-modal" style="width: min(100%, 44rem)" wire:click.stop>
+                <div class="ui-modal-header flex items-start justify-between gap-3">
+                    <div>
+                        <h2 class="ui-modal-title">Rincian Barang</h2>
+                        <p class="mt-0.5 text-xs text-[var(--ui-fg-muted)]">
+                            {{ $itemsModal['no_bukti'] }}@if ($itemsModal['tanggal']) · {{ $itemsModal['tanggal'] }}@endif · {{ $itemsModal['kategori'] }}
+                        </p>
+                    </div>
+                    <button type="button" wire:click="closeItems" class="ui-btn ui-btn-secondary !min-h-0 !px-2 !py-1 text-xs" aria-label="Tutup rincian">✕</button>
+                </div>
+                <div class="ui-modal-body">
+                    <p class="text-sm font-semibold text-[var(--ui-fg-strong)]">{{ $itemsModal['uraian'] }}</p>
+                    <p class="mt-0.5 text-xs text-[var(--ui-fg-muted)]">{{ $itemsModal['penerima'] }}</p>
+                    <div class="mt-3 divide-y divide-[var(--ui-line)] border-t border-[var(--ui-line)]">
+                        @forelse ($itemsModal['items'] as $index => $modalItem)
+                            <div class="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 py-2">
+                                <div class="flex min-w-0 items-center gap-2.5">
+                                    <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--ui-surface-muted)] text-[11px] font-bold text-[var(--ui-fg-muted)]">{{ $index + 1 }}</span>
+                                    <p class="text-sm font-medium leading-snug text-[var(--ui-fg-strong)]">{{ $modalItem['deskripsi'] }}</p>
+                                </div>
+                                <div class="shrink-0 space-y-0.5 border-l border-[var(--ui-line)] pl-3 text-xs text-[var(--ui-fg-muted)]">
+                                    <p class="truncate">
+                                        <span class="font-semibold text-[var(--ui-fg)]">Volume</span>
+                                        {{ $modalItem['volume'] }}
+                                        <span class="font-semibold text-[var(--ui-fg)]">Satuan</span>
+                                        {{ $modalItem['satuan'] }}
+                                        <span class="font-semibold text-[var(--ui-fg)]">Harga</span>
+                                        {{ \App\Support\SpjDisplay::rupiah($modalItem['harga']) }}
+                                        <span class="font-semibold text-[var(--ui-fg)]">Rek</span>
+                                        {{ $modalItem['rek'] }}
+                                    </p>
+                                </div>
+                                <p class="shrink-0 border-l border-[var(--ui-line)] pl-3 text-right text-sm font-semibold text-[var(--ui-fg-strong)]">
+                                    {{ \App\Support\SpjDisplay::rupiah($modalItem['jumlah']) }}</p>
+                            </div>
+                        @empty
+                            <p class="py-8 text-center text-base text-[var(--ui-fg-muted)]">Tidak ada rincian barang/jasa.</p>
+                        @endforelse
+                    </div>
+                </div>
+                <div class="ui-modal-actions">
+                    <p class="mr-auto text-sm text-[var(--ui-fg-muted)]">Total
+                        <b class="text-[var(--ui-fg-strong)]">{{ \App\Support\SpjDisplay::rupiah($itemsModal['total']) }}</b>
+                    </p>
+                    <button type="button" wire:click="closeItems" class="ui-btn ui-btn-secondary">Tutup</button>
+                </div>
+            </div>
+        </div>
     @endif
 </div>

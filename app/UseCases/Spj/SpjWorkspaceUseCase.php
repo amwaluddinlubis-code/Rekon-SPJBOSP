@@ -120,8 +120,8 @@ class SpjWorkspaceUseCase
         $this->workflowFilters->apply($query, $filters['state'] ?? 'all');
 
         $transactions = $query
-            ->with(['spjPackage', 'items:id,transaction_id,source_item_id'])->withCount('items')
             ->select('transactions.*')
+            ->with(['spjPackage', 'items:id,transaction_id,source_item_id'])->withCount('items')
             ->orderByRaw("CASE WHEN source_status = 'SOURCE_MISSING' OR requires_reconciliation = 1 THEN 0 ELSE 1 END")
             ->orderByRaw("COALESCE((SELECT CASE status WHEN 'DRAFT' THEN 0 WHEN 'READY' THEN 2 WHEN 'NUMBERED' THEN 3 WHEN 'FINAL' THEN 4 ELSE 5 END FROM spj_packages WHERE spj_packages.transaction_id = transactions.id LIMIT 1), 1)")
             ->orderByRaw(ArkasMirrorResolver::mirrorDate())
@@ -137,6 +137,30 @@ class SpjWorkspaceUseCase
             'workQueueCounts' => $workQueueCounts,
             'spjTypes' => Transaction::query()->forSpjContext($this->context)->whereNotNull('spj_category')->where('spj_category', '!=', '')->distinct()->orderBy('spj_category')->pluck('spj_category'),
         ];
+    }
+
+    /**
+     * Satu transaksi pada konteks aktif beserta seluruh rincian barangnya,
+     * untuk modal rincian di daftar Persiapan. Mengikuti pola query
+     * preparationData() (konteks tenant + join kas umum) supaya nilai sumber
+     * transaksi terbaca sama seperti di tabel; null bila transaksi tidak
+     * berada pada konteks aktif.
+     */
+    public function preparationTransactionWithItems(int $transactionId): ?Transaction
+    {
+        $query = Transaction::query()->forSpjContext($this->context);
+        ArkasMirrorResolver::joinKasUmum($query);
+
+        $transaction = $query
+            ->with(['items', 'spjPackage'])
+            ->select('transactions.*')
+            ->find($transactionId);
+
+        if ($transaction !== null) {
+            Transaction::preloadMirrorSource(collect([$transaction]));
+        }
+
+        return $transaction;
     }
 
     /**
