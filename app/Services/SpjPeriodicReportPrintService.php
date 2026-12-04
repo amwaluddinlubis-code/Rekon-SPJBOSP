@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\FiscalYear;
+use App\Models\FundSource;
 use App\Models\School;
 use App\Models\Transaction;
 use App\Support\ActiveSpjContext;
@@ -100,6 +101,7 @@ final class SpjPeriodicReportPrintService
             $extra['bpkTitle'] = $this->bpkTitle($summary, (int) ($year->year ?: now()->year));
             $extra['bpkSchoolName'] = $this->bpkSchoolName($school->name ?? '');
             $extra['bpkSchoolAddress'] = mb_strtoupper(trim('DESA '.(string) $school->desa.' KECAMATAN '.(string) $school->district));
+            $extra['bpkAccountNumber'] = trim((string) data_get($profile, 'bank_account_number', ''));
         }
         if ($presentation === 'bos_a1') {
             $extra['bosA1'] = $this->bosA1Data($transactions);
@@ -202,16 +204,31 @@ final class SpjPeriodicReportPrintService
     }
 
     /**
-     * Laporan BPK Dinas (REKAP REALISASI PENGGUNAAN DANA BOS): DATA SEKOLAH +
+     * Laporan BPK Dinas (REKAP REALISASI PENGGUNAAN DANA BOSP): DATA SEKOLAH +
      * DATA REALISASI KEUANGAN (saldo awal, pendapatan operasional, belanja
      * operasional a–g, belanja modal KIB A–F, saldo akhir) + tanda tangan.
      *
-     * Aturan nilai (diverifikasi terhadap 6 contoh resmi 2025):
+     * Aturan nilai (diverifikasi terhadap contoh resmi SDN 316 Ranto
+     * Panjang TA 2026 — sheet triwulan, semester, dan tahunan):
+     * - seluruh baris kas periode diagregat tanpa saringan sumber dana;
+     *   rincian per dana mengikuti klasifikasi nama sumber dana baris
+     *   (Reguler/Kinerja/Afirmasi) agar rincian selalu menjumlah ke total;
      * - belanja per kategori dari KODE_REKENING (bukan uraian);
-     * - Terima Dana BOS distinct (bukti+tanggal+nominal) karena ARKAS
-     *   menduplikasi baris terima per revisi anggaran;
-     * - Beban Bunga Bank = total bunga bank periode (pass-through);
-     * - Setor Tunai ikut penerimaan bila datanya ada.
+     * - Terima Dana BOS distinct (dana+bukti+tanggal+nominal) karena ARKAS
+     *   menduplikasi baris terima per revisi anggaran; baris Reguler
+     *   berlabel semester pencairan, baris Kinerja/Afirmasi berlabel dana;
+     * - Bunga Bank diagregat per bulan (bulanan/triwulan), per triwulan
+     *   (semester), atau per semester (tahunan); semua sub-periode dalam
+     *   rentang tampil walau nol; Beban Bunga Bank = total bunga bank
+     *   periode (pass-through);
+     * - Setor Tunai adalah pergeseran tunai ke bank, bukan pendapatan
+     *   (konsisten dengan BKU/A1), sehingga barisnya tampil kosong;
+     * - pemeliharaan tidak mempunyai penanda kapitalisasi pada data
+     *   mirror, sehingga seluruhnya dilaporkan pada jenis "tidak menambah
+     *   nilai" dan jenis "menambah nilai" tampil "-";
+     * - tanggal saldo akhir adalah akhir periode (bukan tanggal transaksi
+     *   terakhir); saldo akhir tanpa baris Saldo Awal periode berikutnya
+     *   dianggap seluruhnya di bank (pola resmi: Kas Bank = total).
      *
      * @return array<string,mixed>
      */
@@ -219,24 +236,38 @@ final class SpjPeriodicReportPrintService
     {
         $months = $this->scopeMonths($scope, $period);
         $year = (int) (FiscalYear::query()->find($this->context->fiscalYearId())?->year ?: now()->year);
-        $fundSourceId = $this->context->fundSourceId() ?? 0;
+        $fundNames = FundSource::query()->pluck('name', 'id')->all();
+
+        $fundZeros = ['reguler' => 0.0, 'kinerja' => 0.0, 'afirmasi' => 0.0];
+        $opZeros = ['persediaan' => 0.0, 'perjalanan' => 0.0, 'pemeliharaan' => 0.0, 'koran' => 0.0, 'makan' => 0.0, 'jasa' => 0.0];
+        $modalZeros = ['A' => 0.0, 'B' => 0.0, 'C' => 0.0, 'D' => 0.0, 'E' => 0.0, 'F' => 0.0];
 
         $data = [
-            'openingBank' => 0.0, 'openingCash' => 0.0, 'openingDate' => '',
-            'terimaRows' => [], 'terimaTotal' => 0.0, 'terimaReguler' => 0.0, 'terimaKinerja' => 0.0,
+            'openingBank' => 0.0, 'openingCash' => 0.0, 'openingBankByFund' => $fundZeros,
+            'openingDate' => '', 'openingLabel' => '',
+            'terimaRows' => [], 'terimaTotal' => 0.0,
+            'terimaReguler' => 0.0, 'terimaKinerja' => 0.0, 'terimaAfirmasi' => 0.0,
             'bungaRows' => [], 'bungaTotal' => 0.0,
             'setorTotal' => 0.0,
-            'op' => ['persediaan' => 0.0, 'perjalanan' => 0.0, 'pemeliharaan' => 0.0, 'koran' => 0.0, 'makan' => 0.0, 'jasa' => 0.0],
-            'opReguler' => ['persediaan' => 0.0, 'perjalanan' => 0.0, 'pemeliharaan' => 0.0, 'koran' => 0.0, 'makan' => 0.0, 'jasa' => 0.0],
-            'modal' => ['A' => 0.0, 'B' => 0.0, 'C' => 0.0, 'D' => 0.0, 'E' => 0.0, 'F' => 0.0],
-            'modalReguler' => ['A' => 0.0, 'B' => 0.0, 'C' => 0.0, 'D' => 0.0, 'E' => 0.0, 'F' => 0.0],
+            'op' => $opZeros,
+            'opByFund' => ['reguler' => $opZeros, 'kinerja' => $opZeros, 'afirmasi' => $opZeros],
+            'opReguler' => $opZeros,
+            'modal' => $modalZeros,
+            'modalByFund' => ['reguler' => $modalZeros, 'kinerja' => $modalZeros, 'afirmasi' => $modalZeros],
+            'modalReguler' => $modalZeros,
+            'pemeliharaanMenambah' => 0.0, 'pemeliharaanTidakMenambah' => 0.0,
             'bebanBunga' => 0.0,
-            'finalDate' => '',
+            'finalDate' => '', 'closingLabel' => '',
         ];
 
         if ($months !== []) {
             $firstMonth = min($months);
-            $data['openingDate'] = sprintf('%02d-%02d-%04d', 1, $firstMonth, $year);
+            $firstDate = Carbon::create($year, $firstMonth, 1);
+            $endDate = Carbon::create($year, max($months), 1)->endOfMonth();
+            $data['openingDate'] = $firstDate->format('d-m-Y');
+            $data['openingLabel'] = 'SALDO AWAL '.mb_strtoupper($firstDate->translatedFormat('d F')).' (Saldo Bank + Saldo Kas Tunai)';
+            $data['finalDate'] = $endDate->format('d-m-Y');
+            $data['closingLabel'] = 'SALDO AKHIR '.mb_strtoupper($endDate->translatedFormat('d F Y')).' (TOTAL)';
 
             $placeholders = implode(',', array_fill(0, count($months), '?'));
             $records = DB::connection('school')->table('arkas_mirror_kas_umum')
@@ -248,15 +279,13 @@ final class SpjPeriodicReportPrintService
                 ->map(fn ($row): array => array_change_key_case(json_decode((string) $row->payload, true) ?? [], CASE_UPPER));
 
             $receivedKeys = [];
-            $lastDate = '';
+            $terimaByBucket = ['reguler' => [], 'kinerja' => [], 'afirmasi' => []];
+            $bungaByMonth = [];
             foreach ($records as $payload) {
                 $rek = (string) ($payload['REK_BKU'] ?? '');
                 $amount = (float) ($payload['JUMLAH'] ?? 0);
                 $date = (string) ($payload['TANGGAL_TRANSAKSI'] ?? '');
-                if ($date !== '') {
-                    $lastDate = max($lastDate, $date);
-                }
-                $isReguler = $this->bpkIsReguler($payload);
+                $bucket = $this->bpkFundBucket($payload, $fundNames);
 
                 // Varian "Sisa" ARKAS (mis. "Saldo Awal Bank Sisa")
                 // diperlakukan sama dengan bentuk dasarnya, mengikuti
@@ -265,6 +294,7 @@ final class SpjPeriodicReportPrintService
                 if (in_array($baseRek, ['Saldo Awal Bank', 'Saldo Awal Tunai'], true) && (int) substr($date, 5, 2) === $firstMonth) {
                     if ($baseRek === 'Saldo Awal Bank') {
                         $data['openingBank'] += $amount;
+                        $data['openingBankByFund'][$bucket] += $amount;
                     } else {
                         $data['openingCash'] += $amount;
                     }
@@ -272,16 +302,12 @@ final class SpjPeriodicReportPrintService
                     continue;
                 }
                 if ($rek === 'Terima Dana BOS') {
-                    $key = (string) ($payload['NO_BUKTI'] ?? '').'|'.$date.'|'.$amount;
+                    $key = $bucket.'|'.(string) ($payload['NO_BUKTI'] ?? '').'|'.$date.'|'.$amount;
                     if (! isset($receivedKeys[$key])) {
                         $receivedKeys[$key] = true;
                         $data['terimaTotal'] += $amount;
-                        if ($isReguler) {
-                            $data['terimaReguler'] += $amount;
-                        } else {
-                            $data['terimaKinerja'] += $amount;
-                        }
-                        $data['terimaRows'][] = ['date' => $date, 'uraian' => (string) ($payload['URAIAN'] ?? ''), 'amount' => $amount, 'reguler' => $isReguler];
+                        $data['terima'.ucfirst($bucket)] += $amount;
+                        $terimaByBucket[$bucket][] = ['date' => $date, 'amount' => $amount];
                     }
 
                     continue;
@@ -289,16 +315,9 @@ final class SpjPeriodicReportPrintService
                 if ($rek === 'Bunga Bank') {
                     $data['bungaTotal'] += $amount;
                     $month = (int) substr($date, 5, 2);
-                    $data['bungaRows'][] = [
-                        'date' => $date,
-                        'amount' => $amount,
-                        'label' => $month >= 1 && $month <= 12
-                            ? 'Bulan '.Carbon::create($year, $month, 1)->translatedFormat('F Y')
-                            : $date,
-                        'endDate' => $month >= 1 && $month <= 12
-                            ? Carbon::create($year, $month, 1)->endOfMonth()->format('d-m-Y')
-                            : $date,
-                    ];
+                    if ($month >= 1 && $month <= 12) {
+                        $bungaByMonth[$month] = ($bungaByMonth[$month] ?? 0.0) + $amount;
+                    }
 
                     continue;
                 }
@@ -311,20 +330,23 @@ final class SpjPeriodicReportPrintService
                 }
                 [$group, $key] = $category;
                 $data[$group][$key] += $amount;
-                if ($isReguler) {
-                    $data[$group.'Reguler'][$key] += $amount;
-                }
+                $data[$group.'ByFund'][$bucket][$key] += $amount;
             }
 
+            $data['terimaRows'] = $this->bpkTerimaRows($terimaByBucket, $firstMonth);
+            $data['bungaRows'] = $this->bpkBungaRows($scope, $months, $bungaByMonth, $year);
             $data['bebanBunga'] = $data['bungaTotal'];
-            $data['finalDate'] = $lastDate !== '' ? Carbon::parse($lastDate)->format('d-m-Y') : '';
+            $data['pemeliharaanTidakMenambah'] = $data['op']['pemeliharaan'];
         }
 
+        $data['opReguler'] = $data['opByFund']['reguler'];
+        $data['modalReguler'] = $data['modalByFund']['reguler'];
         $data = $this->bpkTotals($data);
         $data['closingBank'] = 0.0;
         $data['closingCash'] = 0.0;
         if ($months !== []) {
             $nextStart = Carbon::create($year, max($months), 1)->addMonth()->format('Y-m-d');
+            $foundClosing = false;
             foreach (DB::connection('school')->table('arkas_mirror_kas_umum')
                 ->whereRaw("json_extract(payload, '\$.TANGGAL_TRANSAKSI') = ?", [$nextStart])
                 ->get(['payload']) as $row) {
@@ -333,13 +355,127 @@ final class SpjPeriodicReportPrintService
                 $closingBaseRek = $this->bkuBaseRek((string) ($payload['REK_BKU'] ?? ''));
                 if ($closingBaseRek === 'Saldo Awal Bank') {
                     $data['closingBank'] += (float) ($payload['JUMLAH'] ?? 0);
+                    $foundClosing = true;
                 } elseif ($closingBaseRek === 'Saldo Awal Tunai') {
                     $data['closingCash'] += (float) ($payload['JUMLAH'] ?? 0);
+                    $foundClosing = true;
                 }
+            }
+            if (! $foundClosing) {
+                $data['closingBank'] = $data['closing'];
+                $data['closingCash'] = 0.0;
             }
         }
 
         return $data;
+    }
+
+    /**
+     * Klasifikasi sumber dana baris kas untuk rincian BPK, mengikuti nama
+     * sumber dana (pola RkasReportService::fundColumnIndex). Baris tanpa
+     * ID_REF_SUMBER_DANA atau dana di luar Kinerja/Afirmasi dianggap
+     * Reguler agar rincian selalu menjumlah ke total kategori.
+     *
+     * @param  array<int|string,string>  $fundNames
+     */
+    private function bpkFundBucket(array $payload, array $fundNames): string
+    {
+        $name = mb_strtoupper((string) ($fundNames[(int) ($payload['ID_REF_SUMBER_DANA'] ?? 0)] ?? ''));
+
+        if (str_contains($name, 'AFIRMASI')) {
+            return 'afirmasi';
+        }
+        if (str_contains($name, 'KINERJA')) {
+            return 'kinerja';
+        }
+
+        return 'reguler';
+    }
+
+    /**
+     * Baris pencairan Dana BOSP mengikuti tata letak resmi: pencairan
+     * Reguler berlabel semester pencairannya, pencairan Kinerja/Afirmasi
+     * berlabel sumber dananya; dana tanpa pencairan tetap tampil satu
+     * baris (kosong untuk Reguler, "-" untuk Kinerja/Afirmasi).
+     *
+     * @param  array{reguler:list<array{date:string,amount:float}>,kinerja:list<array{date:string,amount:float}>,afirmasi:list<array{date:string,amount:float}>}  $byBucket
+     * @return list<array{label:string,date:string,amount:float|null}>
+     */
+    private function bpkTerimaRows(array $byBucket, int $firstMonth): array
+    {
+        $rows = [];
+        foreach ($byBucket['reguler'] as $row) {
+            $month = (int) substr($row['date'], 5, 2);
+            $rows[] = [
+                'label' => 'SEMESTER '.($month >= 1 && $month <= 6 ? 'I' : 'II'),
+                'date' => $row['date'] !== '' ? Carbon::parse($row['date'])->format('d-m-Y') : '',
+                'amount' => $row['amount'],
+            ];
+        }
+        if ($byBucket['reguler'] === []) {
+            $rows[] = ['label' => 'SEMESTER '.($firstMonth <= 6 ? 'I' : 'II'), 'date' => '', 'amount' => null];
+        }
+        foreach (['kinerja' => 'BOSP Kinerja', 'afirmasi' => 'BOSP Afirmasi'] as $bucket => $label) {
+            if ($byBucket[$bucket] === []) {
+                $rows[] = ['label' => $label, 'date' => '', 'amount' => 0.0];
+
+                continue;
+            }
+            foreach ($byBucket[$bucket] as $row) {
+                $rows[] = [
+                    'label' => $label,
+                    'date' => $row['date'] !== '' ? Carbon::parse($row['date'])->format('d-m-Y') : '',
+                    'amount' => $row['amount'],
+                ];
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Baris bunga bank diagregat per sub-periode resmi: per bulan untuk
+     * cakupan bulanan/triwulan, per triwulan untuk semester, per semester
+     * untuk tahunan. Semua sub-periode dalam rentang tampil walau nol.
+     *
+     * @param  list<int>  $months
+     * @param  array<int,float>  $byMonth
+     * @return list<array{label:string,endDate:string,amount:float}>
+     */
+    private function bpkBungaRows(string $scope, array $months, array $byMonth, int $year): array
+    {
+        $roman = [1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV'];
+        $groups = [];
+        if ($scope === SpjPeriodicReportRegistry::SCOPE_SEMESTER) {
+            $quarters = [];
+            foreach ($months as $month) {
+                $quarters[(int) ceil($month / 3)] = true;
+            }
+            foreach (array_keys($quarters) as $quarter) {
+                $groups[] = ['label' => 'Triwulan '.$roman[$quarter], 'months' => range((($quarter - 1) * 3) + 1, $quarter * 3)];
+            }
+        } elseif ($scope === SpjPeriodicReportRegistry::SCOPE_ANNUAL) {
+            foreach ([1, 2] as $semester) {
+                $groups[] = ['label' => 'Semester '.$roman[$semester], 'months' => range((($semester - 1) * 6) + 1, $semester * 6)];
+            }
+        } else {
+            foreach ($months as $month) {
+                $groups[] = ['label' => 'Bulan '.Carbon::create($year, $month, 1)->translatedFormat('F Y'), 'months' => [$month]];
+            }
+        }
+
+        return array_map(function (array $group) use ($byMonth, $year): array {
+            $amount = 0.0;
+            foreach ($group['months'] as $month) {
+                $amount += $byMonth[$month] ?? 0.0;
+            }
+
+            return [
+                'label' => $group['label'],
+                'endDate' => Carbon::create($year, max($group['months']), 1)->endOfMonth()->format('d-m-Y'),
+                'amount' => $amount,
+            ];
+        }, $groups);
     }
 
     /** @return array<string,mixed> */
@@ -433,11 +569,6 @@ final class SpjPeriodicReportPrintService
         }
 
         return $rows;
-    }
-
-    private function bpkIsReguler(array $payload): bool
-    {
-        return $this->kasMatchesFunds($payload);
     }
 
     /** @return list<array{key:string,label:string,type:string}> */
@@ -3771,7 +3902,7 @@ final class SpjPeriodicReportPrintService
             $label = 'TAHUN '.$year;
         }
 
-        return ['title' => 'REKAP REALISASI PENGGUNAAN DANA BOS '.$label];
+        return ['title' => 'REKAP REALISASI PENGGUNAAN DANA BOSP '.$label];
     }
 
     /**

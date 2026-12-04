@@ -80,6 +80,7 @@ class SchoolConfigurationController extends Controller
             'treasurer_nip' => ['nullable', 'string', 'max:40'],
             'treasurer_email' => ['nullable', 'email', 'max:180'],
             'treasurer_phone' => ['nullable', 'string', 'max:40'],
+            'bank_account_number' => ['nullable', 'string', 'max:80'],
             'committee_name' => ['nullable', 'string', 'max:180'],
             'committee_signature' => ['nullable', 'image', 'max:1024'],
             'principal_signature' => ['nullable', 'image', 'max:1024'],
@@ -108,6 +109,7 @@ class SchoolConfigurationController extends Controller
             $profileData = collect($data)->only([
                 'principal_name', 'principal_nip', 'principal_email', 'principal_phone',
                 'treasurer_name', 'treasurer_nip', 'treasurer_email', 'treasurer_phone',
+                'bank_account_number',
                 'committee_name', 'inventory_manager_name', 'inventory_manager_nip',
             ])->toArray();
             $newSignaturePaths = [];

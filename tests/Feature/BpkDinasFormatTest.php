@@ -109,7 +109,176 @@ class BpkDinasFormatTest extends TestCase
         $this->assertSame(49850000.0, $data['closing']);
         $this->assertSame(48000000.0, $data['closingBank']);
         $this->assertSame(800000.0, $data['closingCash']);
-        $this->assertSame('REKAP REALISASI PENGGUNAAN DANA BOS TRIWULAN I TAHUN 2026', $payload['bpkTitle']['title']);
+        $this->assertSame('REKAP REALISASI PENGGUNAAN DANA BOSP TRIWULAN I TAHUN 2026', $payload['bpkTitle']['title']);
+    }
+
+    /**
+     * Fixture multi-dana bergaya SDN 316: pencairan Kinerja + Afirmasi,
+     * bunga beberapa entri per bulan (termasuk nol dan lintas dana),
+     * belanja modal KIB B dari Kinerja dan KIB E dari Afirmasi.
+     */
+    private function seedMultiFundMirror(): void
+    {
+        FundSource::query()->create(['id' => 2, 'code' => 'BOSP-KIN', 'name' => 'BOS Kinerja']);
+        FundSource::query()->create(['id' => 3, 'code' => 'BOSP-AFI', 'name' => 'BOS Afirmasi']);
+
+        $this->seedMirrorRow('TRM-K', ['ID_KAS_UMUM' => 'TRM-K', 'KATEGORI_BKU' => 'PENERIMAAN', 'REK_BKU' => 'Terima Dana BOS', 'NO_BUKTI' => 'BBU02', 'TANGGAL_TRANSAKSI' => '2026-02-10', 'URAIAN' => 'Terima Dana BOSP Tahap 1 2026', 'JUMLAH' => 10000000, 'ID_REF_SUMBER_DANA' => 2]);
+        $this->seedMirrorRow('TRM-A', ['ID_KAS_UMUM' => 'TRM-A', 'KATEGORI_BKU' => 'PENERIMAAN', 'REK_BKU' => 'Terima Dana BOS', 'NO_BUKTI' => 'BBU03', 'TANGGAL_TRANSAKSI' => '2026-03-15', 'URAIAN' => 'Terima Dana BOSP', 'JUMLAH' => 5000000, 'ID_REF_SUMBER_DANA' => 3]);
+        $this->seedMirrorRow('BNG-1', ['ID_KAS_UMUM' => 'BNG-1', 'KATEGORI_BKU' => 'PENERIMAAN', 'REK_BKU' => 'Bunga Bank', 'TANGGAL_TRANSAKSI' => '2026-01-31', 'URAIAN' => 'Bunga Bank', 'JUMLAH' => 100000, 'ID_REF_SUMBER_DANA' => 1]);
+        $this->seedMirrorRow('BNG-2', ['ID_KAS_UMUM' => 'BNG-2', 'KATEGORI_BKU' => 'PENERIMAAN', 'REK_BKU' => 'Bunga Bank', 'TANGGAL_TRANSAKSI' => '2026-01-31', 'URAIAN' => 'Bunga Bank', 'JUMLAH' => 50000, 'ID_REF_SUMBER_DANA' => 2]);
+        $this->seedMirrorRow('BNG-3', ['ID_KAS_UMUM' => 'BNG-3', 'KATEGORI_BKU' => 'PENERIMAAN', 'REK_BKU' => 'Bunga Bank', 'TANGGAL_TRANSAKSI' => '2026-01-15', 'URAIAN' => 'Bunga Bank', 'JUMLAH' => 0, 'ID_REF_SUMBER_DANA' => 3]);
+        $this->seedMirrorRow('BNG-4', ['ID_KAS_UMUM' => 'BNG-4', 'KATEGORI_BKU' => 'PENERIMAAN', 'REK_BKU' => 'Bunga Bank', 'TANGGAL_TRANSAKSI' => '2026-02-28', 'URAIAN' => 'Bunga Bank', 'JUMLAH' => 165698, 'ID_REF_SUMBER_DANA' => 1]);
+        $this->seedMirrorRow('BLJ-K1', ['ID_KAS_UMUM' => 'BLJ-K1', 'KATEGORI_BKU' => 'BELANJA', 'REK_BKU' => 'Kas Keluar Non Tunai', 'NO_BUKTI' => 'BPU04', 'TANGGAL_TRANSAKSI' => '2026-03-10', 'URAIAN' => 'Laptop', 'KODE_REKENING' => '5.2.02.05.02.0001', 'JUMLAH' => 5000000, 'ID_REF_SUMBER_DANA' => 2]);
+        $this->seedMirrorRow('BLJ-A1', ['ID_KAS_UMUM' => 'BLJ-A1', 'KATEGORI_BKU' => 'BELANJA', 'REK_BKU' => 'Kas Keluar Non Tunai', 'NO_BUKTI' => 'BPU05', 'TANGGAL_TRANSAKSI' => '2026-03-12', 'URAIAN' => 'Buku', 'KODE_REKENING' => '5.2.05.01.01.0001', 'JUMLAH' => 25000000, 'ID_REF_SUMBER_DANA' => 3]);
+        $this->seedMirrorRow('BLJ-A2', ['ID_KAS_UMUM' => 'BLJ-A2', 'KATEGORI_BKU' => 'BELANJA', 'REK_BKU' => 'Kas Keluar', 'NO_BUKTI' => 'BPU06', 'TANGGAL_TRANSAKSI' => '2026-03-13', 'URAIAN' => 'ATK Afirmasi', 'KODE_REKENING' => '5.1.02.01.01.0024', 'JUMLAH' => 1000000, 'ID_REF_SUMBER_DANA' => 3]);
+    }
+
+    public function test_bpk_fund_breakdowns_sum_to_totals_and_labels_follow_official_format(): void
+    {
+        $this->seedMultiFundMirror();
+
+        $payload = app(SpjPeriodicReportPrintService::class)->build('triwulan', 'bpk_bos', 1);
+        $this->assertNotNull($payload);
+        $data = $payload['bpkData'];
+
+        // Pencairan terpisah per dana dan menjumlah ke total.
+        $this->assertSame(73050000.0, $data['terimaTotal']);
+        $this->assertSame(58050000.0, $data['terimaReguler']);
+        $this->assertSame(10000000.0, $data['terimaKinerja']);
+        $this->assertSame(5000000.0, $data['terimaAfirmasi']);
+        $this->assertSame(
+            $data['terimaTotal'],
+            $data['terimaReguler'] + $data['terimaKinerja'] + $data['terimaAfirmasi']
+        );
+
+        // Label pencairan resmi: semester untuk Reguler, nama dana untuk
+        // Kinerja/Afirmasi; tanggal DD-MM-YYYY (bukan teks BKU mentah).
+        $this->assertSame(
+            [
+                ['label' => 'SEMESTER I', 'date' => '21-02-2026', 'amount' => 58050000.0],
+                ['label' => 'BOSP Kinerja', 'date' => '10-02-2026', 'amount' => 10000000.0],
+                ['label' => 'BOSP Afirmasi', 'date' => '15-03-2026', 'amount' => 5000000.0],
+            ],
+            $data['terimaRows']
+        );
+
+        // Bunga diagregat satu baris per bulan walau banyak entri/dana.
+        $this->assertSame(315698.0, $data['bungaTotal']);
+        $this->assertSame(315698.0, $data['bebanBunga']);
+        $this->assertSame(
+            [
+                ['label' => 'Bulan Januari 2026', 'endDate' => '31-01-2026', 'amount' => 150000.0],
+                ['label' => 'Bulan Februari 2026', 'endDate' => '28-02-2026', 'amount' => 165698.0],
+                ['label' => 'Bulan Maret 2026', 'endDate' => '31-03-2026', 'amount' => 0.0],
+            ],
+            $data['bungaRows']
+        );
+
+        // Rincian belanja per dana menjumlah ke total kategori.
+        $this->assertSame(8200000.0, $data['modal']['B']);
+        $this->assertSame(3200000.0, $data['modalByFund']['reguler']['B']);
+        $this->assertSame(5000000.0, $data['modalByFund']['kinerja']['B']);
+        $this->assertSame(0.0, $data['modalByFund']['afirmasi']['B']);
+        $this->assertSame(25000000.0, $data['modal']['E']);
+        $this->assertSame(25000000.0, $data['modalByFund']['afirmasi']['E']);
+        $this->assertSame(3000000.0, $data['op']['persediaan']);
+        $this->assertSame(1000000.0, $data['opByFund']['afirmasi']['persediaan']);
+        foreach (['persediaan', 'perjalanan', 'pemeliharaan', 'koran', 'makan', 'jasa'] as $key) {
+            $this->assertSame(
+                $data['op'][$key],
+                $data['opByFund']['reguler'][$key] + $data['opByFund']['kinerja'][$key] + $data['opByFund']['afirmasi'][$key],
+                'Rincian dana belanja operasional '.$key.' harus menjumlah ke total.'
+            );
+        }
+
+        // Saldo awal per dana + label/tanggal resmi.
+        $this->assertSame(1000000.0, $data['openingBankByFund']['reguler']);
+        $this->assertSame(0.0, $data['openingBankByFund']['kinerja']);
+        $this->assertSame(0.0, $data['openingBankByFund']['afirmasi']);
+        $this->assertSame('SALDO AWAL 01 JANUARI (Saldo Bank + Saldo Kas Tunai)', $data['openingLabel']);
+        $this->assertSame('31-03-2026', $data['finalDate']);
+        $this->assertSame('SALDO AKHIR 31 MARET 2026 (TOTAL)', $data['closingLabel']);
+    }
+
+    public function test_bpk_interest_aggregation_and_dates_follow_scope(): void
+    {
+        $this->seedMultiFundMirror();
+
+        $semester = app(SpjPeriodicReportPrintService::class)->build('semester', 'bpk_bos', 1);
+        $this->assertNotNull($semester);
+        $this->assertSame(
+            [
+                ['label' => 'Triwulan I', 'endDate' => '31-03-2026', 'amount' => 315698.0],
+                ['label' => 'Triwulan II', 'endDate' => '30-06-2026', 'amount' => 0.0],
+            ],
+            $semester['bpkData']['bungaRows']
+        );
+        $this->assertSame('30-06-2026', $semester['bpkData']['finalDate']);
+        $this->assertSame('REKAP REALISASI PENGGUNAAN DANA BOSP SEMESTER I TAHUN 2026', $semester['bpkTitle']['title']);
+
+        $annual = app(SpjPeriodicReportPrintService::class)->build('tahunan', 'bpk_bos', null);
+        $this->assertNotNull($annual);
+        $this->assertSame(
+            [
+                ['label' => 'Semester I', 'endDate' => '30-06-2026', 'amount' => 315698.0],
+                ['label' => 'Semester II', 'endDate' => '31-12-2026', 'amount' => 0.0],
+            ],
+            $annual['bpkData']['bungaRows']
+        );
+        $this->assertSame('31-12-2026', $annual['bpkData']['finalDate']);
+        $this->assertSame('SALDO AKHIR 31 DESEMBER 2026 (TOTAL)', $annual['bpkData']['closingLabel']);
+        // Tanpa baris Saldo Awal Januari 2027, saldo akhir seluruhnya di bank.
+        $this->assertSame($annual['bpkData']['closing'], $annual['bpkData']['closingBank']);
+        $this->assertSame(0.0, $annual['bpkData']['closingCash']);
+
+        // Periode sisa merender dengan tanggal akhir periode masing-masing.
+        $service = app(SpjPeriodicReportPrintService::class);
+        $this->assertSame('30-09-2026', $service->build('triwulan', 'bpk_bos', 3)['bpkData']['finalDate']);
+        $this->assertSame('31-12-2026', $service->build('triwulan', 'bpk_bos', 4)['bpkData']['finalDate']);
+        $semesterDua = $service->build('semester', 'bpk_bos', 2);
+        $this->assertSame('31-12-2026', $semesterDua['bpkData']['finalDate']);
+        $this->assertSame(
+            ['Triwulan III', 'Triwulan IV'],
+            array_column($semesterDua['bpkData']['bungaRows'], 'label')
+        );
+        $this->assertSame('REKAP REALISASI PENGGUNAAN DANA BOSP SEMESTER II TAHUN 2026', $semesterDua['bpkTitle']['title']);
+    }
+
+    public function test_bpk_opening_balance_chains_from_previous_quarter_closing(): void
+    {
+        $service = app(SpjPeriodicReportPrintService::class);
+
+        $first = $service->build('triwulan', 'bpk_bos', 1);
+        $second = $service->build('triwulan', 'bpk_bos', 2);
+        $this->assertNotNull($first);
+        $this->assertNotNull($second);
+
+        $this->assertSame($first['bpkData']['closingBank'], $second['bpkData']['openingBank']);
+        $this->assertSame($first['bpkData']['closingCash'], $second['bpkData']['openingCash']);
+        $this->assertSame(48000000.0, $second['bpkData']['openingBank']);
+        $this->assertSame('SALDO AWAL 01 APRIL (Saldo Bank + Saldo Kas Tunai)', $second['bpkData']['openingLabel']);
+        $this->assertSame('30-06-2026', $second['bpkData']['finalDate']);
+    }
+
+    public function test_bpk_print_renders_afirmasi_rows_and_official_labels(): void
+    {
+        $this->seedMultiFundMirror();
+
+        $response = $this->get('/laporan-periode/triwulan/bpk_bos/cetak?periode_laporan=1');
+        $response->assertOk();
+        $html = (string) $response->getContent();
+
+        $response->assertSee('REKAP REALISASI PENGGUNAAN DANA BOSP TRIWULAN I TAHUN 2026', false);
+        $response->assertSee('BOSP Afirmasi', false);
+        $response->assertSee('SEMESTER I', false);
+        $response->assertSee('21-02-2026', false);
+        $response->assertSee('SALDO AKHIR 31 MARET 2026 (TOTAL)', false);
+        $response->assertSee('Bendahara BOSP', false);
+        $response->assertDontSee('Terima Dana BOSP Tahap 1 2026', false);
+        $response->assertDontSee('Bos Reguler', false);
+        // Satu baris bunga per bulan di pendapatan + satu di beban bunga.
+        $this->assertSame(2, substr_count($html, 'Bulan Januari 2026'));
+        $this->assertSame(2, substr_count($html, 'Bulan Februari 2026'));
     }
 
     public function test_bpk_print_route_renders_dinas_layout(): void

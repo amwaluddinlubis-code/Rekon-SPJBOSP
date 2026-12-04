@@ -1,5 +1,77 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Perbaikan Laporan BPK (bpk_bos) mengikuti format dinas + Nomor Rekening Sekolah (2026-12-04)
+
+- **Permintaan AMWAL (2026-12-04):** periksa dan perbaiki Laporan
+  Periode > BPK untuk triwulan, semester, dan tahunan mengikuti format
+  resmi `316_FORMAT_BPK_2026` (SDN 316 Ranto Panjang), lalu tambahkan
+  kolom nomor rekening pada panel Pengaturan Identitas Sekolah.
+  Basis `origin/main@38fd92b` (fetch sebelum mulai), branch
+  `fix/bpk-laporan-periode`. Total aritmetika lama sudah benar; yang
+  diperbaiki adalah tanggal, agregasi, kelengkapan rincian per dana,
+  dan label resmi.
+- **Tanggal saldo akhir = akhir periode** (tahunan 31-12, semester
+  30-06/31-12, triwulan akhir triwulan), bukan lagi tanggal transaksi
+  terakhir. Label seksi memakai redaksi resmi: "SALDO AWAL 01 <BULAN
+  AWAL PERIODE>" dan "SALDO AKHIR <DD BULAN YYYY> (TOTAL)"; judul
+  menjadi "REKAP REALISASI PENGGUNAAN DANA BOSP ...".
+- **Bunga bank diagregat per sub-periode** (dulu satu baris per record
+  mirror sehingga berduplikat dan banyak nol): triwulan/bulanan per
+  bulan ("Bulan X YYYY", tanggal akhir bulan), semester per triwulan,
+  tahunan per semester; semua sub-periode tampil, nol tampil "-".
+  Seksi 3g Beban Bunga Bank memakai baris agregat yang sama.
+- **Rincian per dana lengkap tiga bucket** — Reguler/Kinerja/Afirmasi —
+  diklasifikasikan dari nama FundSource baris kas (mengandung
+  AFIRMASI/KINERJA; selain itu Reguler), menggantikan saringan pilihan
+  dana lama yang menyembunyikan Afirmasi dari rincian walau terhitung
+  di total (kasus lapangan: KIB B selisih Rp 5.000.000 dan KIB E
+  Rp 25.000.000 Afirmasi tak terrincikan). Berlaku untuk saldo awal
+  bank, pencairan, semua kategori belanja operasional, dan KIB B/C/E;
+  KIB C kini dirender dengan rincian dana (sebelumnya tanpa rincian).
+  BPK selalu merekap semua dana sekolah (format rekap utuh), tidak
+  lagi dibatasi pilihan dana hub.
+- **Baris pencairan berlabel resmi:** Reguler berlabel semester
+  pencairannya (SEMESTER I/II per tanggal cair), Kinerja/Afirmasi
+  berlabel sumber dana; semua tanggal DD-MM-YYYY (teks uraian BKU
+  mentah dan tanggal ISO tidak lagi tercetak). Dana tanpa pencairan
+  tetap tampil satu baris.
+- **Saldo akhir:** rincian Kas Bank/Kas Tunai dari record Saldo Awal
+  periode berikutnya bila ada; bila tidak ada, Kas Bank = total saldo
+  akhir dan Kas Tunai kosong (sesuai format resmi). Rantai saldo awal
+  antarperiode diverifikasi tes (awal TW II = akhir TW I).
+- **Setor Tunai bukan pendapatan** (pergeseran tunai ke bank): baris
+  tampil kosong; docblock lama yang mengklaim sebaliknya dikoreksi.
+- **Keterbatasan data yang dipertahankan:** pemisahan Pemeliharaan
+  "menambah nilai" vs "tidak menambah nilai" tidak punya penanda di
+  data kas/mirror mana pun, jadi seluruh pemeliharaan tetap di jenis
+  2 dan jenis 1 tampil "-" (konvensi lama yang disengaja), dengan
+  enam sub-baris jenis 1 terrender "-".
+- **Nomor Rekening Sekolah (perintah AMWAL 2026-12-04):** kolom baru
+  `school_profiles.bank_account_number` (migrasi sekolah
+  `2026_12_04_000001`, berjalan otomatis via SchoolDatabaseManager —
+  PC cukup `git pull`). Isian "Nomor Rekening Sekolah" ditambahkan di
+  panel Pengaturan Sekolah (seksi Penandatangan Dokumen, dekat data
+  bendahara), disimpan lewat `SchoolConfigurationController::
+  updateProfile` bersama field profil lain. Cetak BPK baris DATA
+  SEKOLAH no. 7 menampilkan nilainya; kosong → placeholder titik-titik
+  resmi seperti sebelumnya. Excel BPK tidak punya blok DATA SEKOLAH
+  (hanya total), jadi tidak berubah.
+- **422 triwulan/semester tanpa `periode_laporan` adalah perilaku
+  global by-design** (semua laporan berkala; tautan hub dan halaman
+  cetak selalu membawa parameter) — tidak diubah. Render BPK
+  triwulan periode 1–4, semester 1–2, dan tahunan diverifikasi lokal
+  dengan parameter sah.
+- **Tes:** `BpkDinasFormatTest` diperluas (fixture multi-dana:
+  pencairan Kinerja + Afirmasi, bunga multi-entri per bulan termasuk
+  nol, KIB B Kinerja, KIB E Afirmasi) — 7 tes/96 assertion; tes baru
+  `SchoolBankAccountSettingsTest` (alur simpan dari panel pengaturan →
+  tercetak di BPK; 1 tes/11 assertion). Paket terkait Laporan Periode
+  hijau: 89 tes/836 assertion + UI/route/sidebar 37 tes. QA visual
+  lokal (dump HTML + Playwright) untuk tahunan, TW I, TW IV, semester
+  I: struktur, label, dan angka sesuai format resmi. Satu kegagalan
+  pra-ada tidak terkait: `GuiAudit09To13SourceReadinessTest` soal CSS
+  workspace — gagal identik di basis `38fd92b` tanpa perubahan ini.
+
 ## Lupa kata sandi dari halaman login (2026-11-29)
 
 - **Permintaan Wilda (2026-11-29):** proses lupa kata sandi dari halaman
