@@ -744,8 +744,8 @@ final class SpjPeriodicReportPrintService
      * barang: `0052` Makanan dan Minuman Rapat, `0053` Jamuan Tamu, `0055`
      * pada Fasilitas Pelayanan Urusan Pendidikan, `0056` Urusan Kesehatan,
      * `0057` Urusan Sosial, `0058` Aktivitas Lapangan (Bagan Akun Standar;
-     * kategori `makan` pada BPK Dinas memakai pembeda yang sama untuk
-     * `0052`). Rincian `0054` Penambah Daya Tahan Tubuh bukan
+     * kategori `makan` pada BPK Dinas memakai pembeda yang sama persis —
+     * `bpkBelanjaCategory()` memanggil method ini). Rincian `0054` Penambah Daya Tahan Tubuh bukan
      * makanan/minuman dan tetap diperlakukan sebagai barang.
      */
     private function itemRecapIsKonsumsi(string $account): bool
@@ -1306,12 +1306,16 @@ final class SpjPeriodicReportPrintService
         if ($code === '5.1.02.02.01.0063') {
             return ['op', 'koran'];
         }
-        // Konsumsi = 0052 (Makanan dan Minuman Rapat) + 0055 (Makanan
-        // dan Minuman pada Fasilitas Pelayanan Urusan Pendidikan) —
-        // ketetapan pengguna yang sama dengan grup Konsumsi Kertas
-        // Kerja dan RpdDisbursementService::CONSUMPTION_CODES. 0055
-        // sebelumnya jatuh ke tangkapan umum Persediaan.
-        if (in_array($code, ['5.1.02.01.01.0052', '5.1.02.01.01.0055'], true)) {
+        // Konsumsi memakai pembeda yang sama dengan Laporan BHP
+        // (itemRecapIsKonsumsi): 0052 Mamin Rapat, 0053 Jamuan Tamu,
+        // 0055 Mamin Fasilitas Pelayanan Urusan Pendidikan, 0056
+        // Urusan Kesehatan, 0057 Urusan Sosial, 0058 Aktivitas
+        // Lapangan. Pasangan 0052 + 0055 juga ketetapan pengguna pada
+        // grup Konsumsi Kertas Kerja dan
+        // RpdDisbursementService::CONSUMPTION_CODES; keluarga lengkap
+        // disamakan atas keputusan pengguna 2026-12-05. 0054 (Penambah
+        // Daya Tahan Tubuh) bukan makanan/minuman dan tetap barang.
+        if ($this->itemRecapIsKonsumsi($code)) {
             return ['op', 'makan'];
         }
         // Seluruh keluarga 5.1.02.02 adalah Belanja Jasa (aturan AMWAL

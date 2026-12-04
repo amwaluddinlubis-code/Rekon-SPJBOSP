@@ -36,13 +36,17 @@
   Kini keduanya masuk `makan`. Tes baru
   `test_bpk_konsumsi_codes_0052_and_0055_count_as_makan`;
   `BpkDinasFormatTest` 9 tes/107 assertion hijau, Pint lulus.
-  **Belum diputuskan pengguna:** kode makanan/minuman Bagan Akun
-  Standar lain — 0053 (Jamuan Tamu), 0056 (Urusan Kesehatan), 0057
-  (Urusan Sosial), 0058 (Aktivitas Lapangan) — di Laporan BHP sudah
-  dikeluarkan dari Persediaan (`itemRecapIsKonsumsi`), tetapi di BPK
-  masih jatuh ke Persediaan; menyamakannya ke seksi Makan dan Minum
-  menunggu kata pengguna. (0054 Penambah Daya Tahan Tubuh bukan
-  makanan/minuman dan tetap barang.)
+  **Disamakan sekalian atas keputusan pengguna (2026-12-05):** kode
+  makanan/minuman Bagan Akun Standar lain — 0053 (Jamuan Tamu), 0056
+  (Urusan Kesehatan), 0057 (Urusan Sosial), 0058 (Aktivitas Lapangan)
+  — kini juga masuk seksi Makan dan Minum di BPK, memakai pembeda
+  tunggal `itemRecapIsKonsumsi()` yang sama dengan Laporan BHP
+  (satu-satunya daftar kode konsumsi di PrintService, agar tidak
+  menyimpang lagi). 0054 (Penambah Daya Tahan Tubuh) bukan makanan/
+  minuman dan tetap Persediaan. Tes konsumsi diperluas mencakup
+  keenam kode + pengecualian 0054; `BpkDinasFormatTest` 9 tes/107
+  assertion hijau, paket terkait 37 tes/244 assertion hijau, Pint
+  lulus.
 
 ## Teks rincian di daftar Persiapan menjadi link modal rincian barang (2026-12-04)
 

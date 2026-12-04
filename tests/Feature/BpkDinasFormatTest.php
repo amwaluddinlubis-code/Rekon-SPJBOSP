@@ -143,23 +143,29 @@ class BpkDinasFormatTest extends TestCase
     }
 
     /**
-     * Konsumsi BPK mengikuti ketetapan pengguna yang sama dengan grup
-     * Konsumsi Kertas Kerja dan RPD: 0052 (Mamin Rapat) DAN 0055
-     * (Mamin Fasilitas Pelayanan Urusan Pendidikan) masuk seksi Makan
-     * dan Minum. 0055 sebelumnya jatuh ke tangkapan umum Persediaan.
+     * Konsumsi BPK memakai pembeda yang sama dengan Laporan BHP:
+     * seluruh keluarga makanan/minuman (0052, 0053, 0055, 0056, 0057,
+     * 0058) masuk seksi Makan dan Minum — disamakan atas keputusan
+     * pengguna 2026-12-05; 0052 + 0055 juga ketetapan grup Konsumsi
+     * Kertas Kerja dan RPD. 0054 bukan makanan/minuman, tetap barang.
      */
-    public function test_bpk_konsumsi_codes_0052_and_0055_count_as_makan(): void
+    public function test_bpk_konsumsi_family_counts_as_makan_except_0054(): void
     {
         $this->seedMirrorRow('BLJ-M1', ['ID_KAS_UMUM' => 'BLJ-M1', 'KATEGORI_BKU' => 'BELANJA', 'REK_BKU' => 'Kas Keluar', 'NO_BUKTI' => 'BPU10', 'TANGGAL_TRANSAKSI' => '2026-03-18', 'URAIAN' => 'Makanan dan Minuman Rapat', 'KODE_REKENING' => '5.1.02.01.01.0052', 'JUMLAH' => 500000, 'ID_REF_SUMBER_DANA' => 1]);
         $this->seedMirrorRow('BLJ-M2', ['ID_KAS_UMUM' => 'BLJ-M2', 'KATEGORI_BKU' => 'BELANJA', 'REK_BKU' => 'Kas Keluar', 'NO_BUKTI' => 'BPU11', 'TANGGAL_TRANSAKSI' => '2026-03-19', 'URAIAN' => 'Makanan dan Minuman Fasilitas Pelayanan', 'KODE_REKENING' => '5.1.02.01.01.0055', 'JUMLAH' => 750000, 'ID_REF_SUMBER_DANA' => 1]);
+        $this->seedMirrorRow('BLJ-M3', ['ID_KAS_UMUM' => 'BLJ-M3', 'KATEGORI_BKU' => 'BELANJA', 'REK_BKU' => 'Kas Keluar', 'NO_BUKTI' => 'BPU12', 'TANGGAL_TRANSAKSI' => '2026-03-20', 'URAIAN' => 'Jamuan Tamu', 'KODE_REKENING' => '5.1.02.01.01.0053', 'JUMLAH' => 300000, 'ID_REF_SUMBER_DANA' => 1]);
+        $this->seedMirrorRow('BLJ-M4', ['ID_KAS_UMUM' => 'BLJ-M4', 'KATEGORI_BKU' => 'BELANJA', 'REK_BKU' => 'Kas Keluar', 'NO_BUKTI' => 'BPU13', 'TANGGAL_TRANSAKSI' => '2026-03-20', 'URAIAN' => 'Makanan dan Minuman Urusan Kesehatan', 'KODE_REKENING' => '5.1.02.01.01.0056', 'JUMLAH' => 200000, 'ID_REF_SUMBER_DANA' => 1]);
+        $this->seedMirrorRow('BLJ-M5', ['ID_KAS_UMUM' => 'BLJ-M5', 'KATEGORI_BKU' => 'BELANJA', 'REK_BKU' => 'Kas Keluar', 'NO_BUKTI' => 'BPU14', 'TANGGAL_TRANSAKSI' => '2026-03-21', 'URAIAN' => 'Makanan dan Minuman Urusan Sosial', 'KODE_REKENING' => '5.1.02.01.01.0057', 'JUMLAH' => 150000, 'ID_REF_SUMBER_DANA' => 1]);
+        $this->seedMirrorRow('BLJ-M6', ['ID_KAS_UMUM' => 'BLJ-M6', 'KATEGORI_BKU' => 'BELANJA', 'REK_BKU' => 'Kas Keluar', 'NO_BUKTI' => 'BPU15', 'TANGGAL_TRANSAKSI' => '2026-03-21', 'URAIAN' => 'Makanan dan Minuman Aktivitas Lapangan', 'KODE_REKENING' => '5.1.02.01.01.0058', 'JUMLAH' => 100000, 'ID_REF_SUMBER_DANA' => 1]);
+        $this->seedMirrorRow('BLJ-M7', ['ID_KAS_UMUM' => 'BLJ-M7', 'KATEGORI_BKU' => 'BELANJA', 'REK_BKU' => 'Kas Keluar', 'NO_BUKTI' => 'BPU16', 'TANGGAL_TRANSAKSI' => '2026-03-22', 'URAIAN' => 'Penambah Daya Tahan Tubuh', 'KODE_REKENING' => '5.1.02.01.01.0054', 'JUMLAH' => 250000, 'ID_REF_SUMBER_DANA' => 1]);
 
         $payload = app(SpjPeriodicReportPrintService::class)->build('triwulan', 'bpk_bos', 1);
         $data = $payload['bpkData'];
 
-        $this->assertSame(1250000.0, $data['op']['makan']);
-        $this->assertSame(1250000.0, $data['opReguler']['makan']);
-        // Persediaan tidak menelan konsumsi: tetap ATK 0024 saja.
-        $this->assertSame(2000000.0, $data['op']['persediaan']);
+        $this->assertSame(2000000.0, $data['op']['makan']);
+        $this->assertSame(2000000.0, $data['opReguler']['makan']);
+        // Persediaan = ATK 0024 2.000.000 + 0054 250.000 (bukan konsumsi).
+        $this->assertSame(2250000.0, $data['op']['persediaan']);
     }
 
     /**
