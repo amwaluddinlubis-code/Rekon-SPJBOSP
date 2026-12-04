@@ -294,6 +294,9 @@ class BpkDinasFormatTest extends TestCase
         $response->assertSee('pengembalian sisa uang', false);
         // Partial BPK membawa bloknya sendiri; blok generik tidak boleh ganda.
         $this->assertSame(1, substr_count((string) $response->getContent(), '<table class="signature-table'));
+        // Kolom NO (1) dan TANGGAL (3) tabel realisasi rata tengah.
+        $response->assertSee('.report-table.bpk-dinas-table tbody td:nth-child(1)', false);
+        $response->assertSee('.report-table.bpk-dinas-table tbody td:nth-child(3)', false);
     }
 
     public function test_bpk_column_widths_use_configurable_array(): void

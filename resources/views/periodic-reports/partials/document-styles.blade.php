@@ -220,6 +220,14 @@
         font-weight: 700;
     }
 
+    /* Laporan BPK format dinas: kolom NO dan TANGGAL rata tengah. */
+    .report-table.bpk-dinas-table thead th:nth-child(1),
+    .report-table.bpk-dinas-table thead th:nth-child(3),
+    .report-table.bpk-dinas-table tbody td:nth-child(1),
+    .report-table.bpk-dinas-table tbody td:nth-child(3) {
+        text-align: center;
+    }
+
     /* Formulir BOS-K7 resmi: kop + tabel berwarna sesuai formulir. */
     .k7-title {
         text-align: center;

@@ -1,5 +1,23 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Kolom NO dan TANGGAL Laporan BPK rata tengah (2026-12-04)
+
+- **Permintaan AMWAL (2026-12-04):** kolom NO dan TANGGAL pada tabel
+  DATA REALISASI KEUANGAN Laporan BPK (bpk_bos) dibuat rata tengah.
+- Aturan CSS terlingkup `.report-table.bpk-dinas-table` ditambahkan di
+  `document-styles.blade.php` mengikuti pola per-tabel yang sudah ada
+  (bku-table/k7-table): `td/th:nth-child(1)` dan `:nth-child(3)`
+  menjadi `text-align: center` — header dan semua sel isi, termasuk
+  baris seksi bernomor yang sebelumnya rata kanan lewat kelas
+  `integer`. Kolom KETERANGAN, MASUK, KELUAR, dan SALDO tidak berubah;
+  lebar kolom, urutan, isi, dan logika data tidak berubah.
+- Excel BPK (`writeBpk`) hanya menulis ringkasan Uraian/Jumlah tanpa
+  kolom NO/TANGGAL, jadi tidak ada perubahan di Excel.
+- Bukti: `BpkDinasFormatTest` ditambah assertion bahwa aturan rata
+  tengah kolom 1 dan 3 termuat di halaman cetak; QA visual dump HTML
+  cetak tahunan terverifikasi kolom NO/TANGGAL rata tengah dan kolom
+  angka tetap rata kanan.
+
 ## Perbaikan Laporan BPK (bpk_bos) mengikuti format dinas + Nomor Rekening Sekolah (2026-12-04)
 
 - **Permintaan AMWAL (2026-12-04):** periksa dan perbaiki Laporan
