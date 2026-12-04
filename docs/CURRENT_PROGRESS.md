@@ -27,6 +27,22 @@
   yang meniru pola bukti SDN 309 (0026/0027/0030/02.04/0063); paket
   terkait (PeriodicReport/KertasKerja/SchoolBankAccount) 38 tes/255
   assertion hijau; Pint lulus.
+- **Lanjutan (2026-12-05): Konsumsi 0055 ikut bocor ke Persediaan.**
+  `bpkBelanjaCategory()` hanya memetakan `5.1.02.01.01.0052` ke seksi
+  Makan dan Minum, sedangkan `...0055` (Makanan dan Minuman pada
+  Fasilitas Pelayanan Urusan Pendidikan) jatuh ke Persediaan — padahal
+  ketetapan pengguna untuk Konsumsi (grup Kertas Kerja dan
+  `RpdDisbursementService::CONSUMPTION_CODES`) adalah 0052 + 0055.
+  Kini keduanya masuk `makan`. Tes baru
+  `test_bpk_konsumsi_codes_0052_and_0055_count_as_makan`;
+  `BpkDinasFormatTest` 9 tes/107 assertion hijau, Pint lulus.
+  **Belum diputuskan pengguna:** kode makanan/minuman Bagan Akun
+  Standar lain — 0053 (Jamuan Tamu), 0056 (Urusan Kesehatan), 0057
+  (Urusan Sosial), 0058 (Aktivitas Lapangan) — di Laporan BHP sudah
+  dikeluarkan dari Persediaan (`itemRecapIsKonsumsi`), tetapi di BPK
+  masih jatuh ke Persediaan; menyamakannya ke seksi Makan dan Minum
+  menunggu kata pengguna. (0054 Penambah Daya Tahan Tubuh bukan
+  makanan/minuman dan tetap barang.)
 
 ## Teks rincian di daftar Persiapan menjadi link modal rincian barang (2026-12-04)
 

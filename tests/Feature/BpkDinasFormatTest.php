@@ -143,6 +143,26 @@ class BpkDinasFormatTest extends TestCase
     }
 
     /**
+     * Konsumsi BPK mengikuti ketetapan pengguna yang sama dengan grup
+     * Konsumsi Kertas Kerja dan RPD: 0052 (Mamin Rapat) DAN 0055
+     * (Mamin Fasilitas Pelayanan Urusan Pendidikan) masuk seksi Makan
+     * dan Minum. 0055 sebelumnya jatuh ke tangkapan umum Persediaan.
+     */
+    public function test_bpk_konsumsi_codes_0052_and_0055_count_as_makan(): void
+    {
+        $this->seedMirrorRow('BLJ-M1', ['ID_KAS_UMUM' => 'BLJ-M1', 'KATEGORI_BKU' => 'BELANJA', 'REK_BKU' => 'Kas Keluar', 'NO_BUKTI' => 'BPU10', 'TANGGAL_TRANSAKSI' => '2026-03-18', 'URAIAN' => 'Makanan dan Minuman Rapat', 'KODE_REKENING' => '5.1.02.01.01.0052', 'JUMLAH' => 500000, 'ID_REF_SUMBER_DANA' => 1]);
+        $this->seedMirrorRow('BLJ-M2', ['ID_KAS_UMUM' => 'BLJ-M2', 'KATEGORI_BKU' => 'BELANJA', 'REK_BKU' => 'Kas Keluar', 'NO_BUKTI' => 'BPU11', 'TANGGAL_TRANSAKSI' => '2026-03-19', 'URAIAN' => 'Makanan dan Minuman Fasilitas Pelayanan', 'KODE_REKENING' => '5.1.02.01.01.0055', 'JUMLAH' => 750000, 'ID_REF_SUMBER_DANA' => 1]);
+
+        $payload = app(SpjPeriodicReportPrintService::class)->build('triwulan', 'bpk_bos', 1);
+        $data = $payload['bpkData'];
+
+        $this->assertSame(1250000.0, $data['op']['makan']);
+        $this->assertSame(1250000.0, $data['opReguler']['makan']);
+        // Persediaan tidak menelan konsumsi: tetap ATK 0024 saja.
+        $this->assertSame(2000000.0, $data['op']['persediaan']);
+    }
+
+    /**
      * Fixture multi-dana bergaya SDN 316: pencairan Kinerja + Afirmasi,
      * bunga beberapa entri per bulan (termasuk nol dan lintas dana),
      * belanja modal KIB B dari Kinerja dan KIB E dari Afirmasi.

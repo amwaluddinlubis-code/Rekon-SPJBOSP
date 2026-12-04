@@ -1306,7 +1306,12 @@ final class SpjPeriodicReportPrintService
         if ($code === '5.1.02.02.01.0063') {
             return ['op', 'koran'];
         }
-        if ($code === '5.1.02.01.01.0052') {
+        // Konsumsi = 0052 (Makanan dan Minuman Rapat) + 0055 (Makanan
+        // dan Minuman pada Fasilitas Pelayanan Urusan Pendidikan) —
+        // ketetapan pengguna yang sama dengan grup Konsumsi Kertas
+        // Kerja dan RpdDisbursementService::CONSUMPTION_CODES. 0055
+        // sebelumnya jatuh ke tangkapan umum Persediaan.
+        if (in_array($code, ['5.1.02.01.01.0052', '5.1.02.01.01.0055'], true)) {
             return ['op', 'makan'];
         }
         // Seluruh keluarga 5.1.02.02 adalah Belanja Jasa (aturan AMWAL
