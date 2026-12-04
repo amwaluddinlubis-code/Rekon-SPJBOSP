@@ -1,5 +1,33 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Perbaikan klasifikasi Belanja Jasa di Laporan BPK: seluruh 5.1.02.02 adalah Jasa (2026-12-05)
+
+- **Temuan AMWAL (2026-12-05) dari BPK Triwulan III SDN 309 Manisak:**
+  Belanja Jasa tercetak hanya Rp 4.050.000 dan Persediaan membengkak
+  Rp 22.620.000. Penelusuran BKU TW III sekolah itu membuktikan total
+  kelompok rekening 5.1.02.02 sebesar Rp 12.660.000 (8 bukti), dengan
+  rincian: 0031 Rp 2.250.000 + sub 02.04 Rp 1.800.000 (sudah masuk
+  Jasa), 0063 telepon Rp 1.560.000 (sudah masuk seksi Koran/Listrik/
+  Air/Telepon, cocok persis), dan **0026 Rp 2.400.000 + 0027
+  Rp 2.400.000 + 0030 Rp 2.250.000 = Rp 7.050.000 yang hilang dari
+  Jasa**.
+- **Akar masalah:** `SpjPeriodicReportPrintService::bpkBelanjaCategory()`
+  hanya mengakui kode `5.1.02.02.01.0013`, `...0031`, dan sub
+  `5.1.02.02.04` sebagai Jasa; kode 5.1.02.02 lain jatuh ke tangkapan
+  umum `5.1.*` → Persediaan.
+- **Perbaikan:** seluruh awalan `5.1.02.02` kini masuk Jasa; pengecualian
+  hanya `5.1.02.02.01.0063` (jasa telepon) yang tetap di seksi Koran/
+  Listrik/Air/Telepon sesuai format dinas. Dampak terverifikasi pada
+  angka SDN 309 TW III: Jasa Rp 4.050.000 → **Rp 11.100.000**,
+  Persediaan Rp 22.620.000 → **Rp 15.570.000**; total Belanja
+  Operasional dan saldo akhir tidak berubah. Payload yang sama dipakai
+  ekspor Excel BPK, jadi keduanya ikut terkoreksi.
+- **Tes:** `BpkDinasFormatTest` 8 tes/104 assertion hijau, termasuk tes
+  baru `test_bpk_all_510202_codes_count_as_jasa_except_0063_telepon`
+  yang meniru pola bukti SDN 309 (0026/0027/0030/02.04/0063); paket
+  terkait (PeriodicReport/KertasKerja/SchoolBankAccount) 38 tes/255
+  assertion hijau; Pint lulus.
+
 ## Teks rincian di daftar Persiapan menjadi link modal rincian barang (2026-12-04)
 
 - **Permintaan AMWAL (2026-12-04):** pada kolom Kategori/Rincian di

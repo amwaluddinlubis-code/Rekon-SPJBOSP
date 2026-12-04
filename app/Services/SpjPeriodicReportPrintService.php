@@ -1309,7 +1309,13 @@ final class SpjPeriodicReportPrintService
         if ($code === '5.1.02.01.01.0052') {
             return ['op', 'makan'];
         }
-        if (in_array($code, ['5.1.02.02.01.0013', '5.1.02.02.01.0031'], true) || str_starts_with($code, '5.1.02.02.04')) {
+        // Seluruh keluarga 5.1.02.02 adalah Belanja Jasa (aturan AMWAL
+        // 2026-12-05), kecuali 0063 (telepon) yang masuk seksi Koran/
+        // Listrik/Air/Telepon di atas. Sebelumnya hanya 0013/0031 dan
+        // sub 02.04 yang diakui sebagai jasa sehingga kode jasa lain
+        // (mis. 0026/0027/0030 di SDN 309 TW III 2026, Rp 7.050.000)
+        // jatuh ke tangkapan umum Persediaan.
+        if (str_starts_with($code, '5.1.02.02')) {
             return ['op', 'jasa'];
         }
         if (str_starts_with($code, '5.1.02.03')) {

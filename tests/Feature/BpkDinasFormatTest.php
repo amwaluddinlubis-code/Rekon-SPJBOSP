@@ -113,6 +113,36 @@ class BpkDinasFormatTest extends TestCase
     }
 
     /**
+     * Pola lapangan SDN 309 Manisak TW III 2026 (dibaca dari BKU
+     * 2026-12-05): belanja jasa berkode 5.1.02.02.01.0026/0027/0030
+     * sebelumnya jatuh ke Persediaan karena hanya 0013/0031 dan sub
+     * 02.04 yang diakui sebagai jasa. Seluruh keluarga 5.1.02.02 harus
+     * masuk Jasa, kecuali 0063 (telepon) yang masuk seksi Koran.
+     */
+    public function test_bpk_all_510202_codes_count_as_jasa_except_0063_telepon(): void
+    {
+        $this->seedMirrorRow('BLJ-J1', ['ID_KAS_UMUM' => 'BLJ-J1', 'KATEGORI_BKU' => 'BELANJA', 'REK_BKU' => 'Kas Keluar', 'NO_BUKTI' => 'BNU41', 'TANGGAL_TRANSAKSI' => '2026-03-15', 'URAIAN' => 'Jasa narasumber 0026', 'KODE_REKENING' => '5.1.02.02.01.0026', 'JUMLAH' => 2400000, 'ID_REF_SUMBER_DANA' => 1]);
+        $this->seedMirrorRow('BLJ-J2', ['ID_KAS_UMUM' => 'BLJ-J2', 'KATEGORI_BKU' => 'BELANJA', 'REK_BKU' => 'Kas Keluar', 'NO_BUKTI' => 'BNU42', 'TANGGAL_TRANSAKSI' => '2026-03-15', 'URAIAN' => 'Jasa narasumber 0027', 'KODE_REKENING' => '5.1.02.02.01.0027', 'JUMLAH' => 2400000, 'ID_REF_SUMBER_DANA' => 1]);
+        $this->seedMirrorRow('BLJ-J3', ['ID_KAS_UMUM' => 'BLJ-J3', 'KATEGORI_BKU' => 'BELANJA', 'REK_BKU' => 'Kas Keluar', 'NO_BUKTI' => 'BNU43', 'TANGGAL_TRANSAKSI' => '2026-03-16', 'URAIAN' => 'Jasa narasumber 0030', 'KODE_REKENING' => '5.1.02.02.01.0030', 'JUMLAH' => 2250000, 'ID_REF_SUMBER_DANA' => 1]);
+        $this->seedMirrorRow('BLJ-J4', ['ID_KAS_UMUM' => 'BLJ-J4', 'KATEGORI_BKU' => 'BELANJA', 'REK_BKU' => 'Kas Keluar', 'NO_BUKTI' => 'BNU45', 'TANGGAL_TRANSAKSI' => '2026-03-16', 'URAIAN' => 'Sewa kendaraan', 'KODE_REKENING' => '5.1.02.02.04.0036', 'JUMLAH' => 1800000, 'ID_REF_SUMBER_DANA' => 1]);
+        $this->seedMirrorRow('BLJ-T1', ['ID_KAS_UMUM' => 'BLJ-T1', 'KATEGORI_BKU' => 'BELANJA', 'REK_BKU' => 'Kas Keluar', 'NO_BUKTI' => 'BNU48', 'TANGGAL_TRANSAKSI' => '2026-03-17', 'URAIAN' => 'Biaya Pulsa / Paket Nelpon Bulanan', 'KODE_REKENING' => '5.1.02.02.01.0063', 'JUMLAH' => 330000, 'ID_REF_SUMBER_DANA' => 1]);
+        $this->seedMirrorRow('BLJ-T2', ['ID_KAS_UMUM' => 'BLJ-T2', 'KATEGORI_BKU' => 'BELANJA', 'REK_BKU' => 'Kas Keluar', 'NO_BUKTI' => 'BNU50', 'TANGGAL_TRANSAKSI' => '2026-03-17', 'URAIAN' => 'Internet Bandwidht 10 Mbps', 'KODE_REKENING' => '5.1.02.02.01.0063', 'JUMLAH' => 900000, 'ID_REF_SUMBER_DANA' => 1]);
+
+        $payload = app(SpjPeriodicReportPrintService::class)->build('triwulan', 'bpk_bos', 1);
+        $data = $payload['bpkData'];
+
+        // Jasa = 0031 bawaan 4.500.000 + 0026/0027/0030 7.050.000 + sewa 02.04 1.800.000.
+        $this->assertSame(13350000.0, $data['op']['jasa']);
+        $this->assertSame(13350000.0, $data['opReguler']['jasa']);
+        // Telepon 0063 tetap di seksi Koran, bukan Jasa.
+        $this->assertSame(1230000.0, $data['op']['koran']);
+        // Persediaan tidak lagi menelan belanja jasa: tetap ATK 0024 saja.
+        $this->assertSame(2000000.0, $data['op']['persediaan']);
+        $this->assertSame(16580000.0, $data['opTotal']);
+        $this->assertSame(19780000.0, $data['keluarTotal']);
+    }
+
+    /**
      * Fixture multi-dana bergaya SDN 316: pencairan Kinerja + Afirmasi,
      * bunga beberapa entri per bulan (termasuk nol dan lintas dana),
      * belanja modal KIB B dari Kinerja dan KIB E dari Afirmasi.
