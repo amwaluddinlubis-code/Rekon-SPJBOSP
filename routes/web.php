@@ -23,6 +23,7 @@ use App\Http\Controllers\ProductivityDashboardController;
 use App\Http\Controllers\ReconciliationController;
 use App\Http\Controllers\ReferenceController;
 use App\Http\Controllers\RkasBudgetController;
+use App\Http\Controllers\RkasPlanController;
 use App\Http\Controllers\RkasPlanningSuggestionController;
 use App\Http\Controllers\RkasReportController;
 use App\Http\Controllers\RkasRevisionComparisonController;
@@ -235,6 +236,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/penganggaran-rkas/perbandingan-revisi', RkasRevisionComparisonController::class)->name('rkas-budget.revisions.compare');
         Route::get('/penganggaran-rkas/audit-mirror', ArkasMirrorAuditController::class)->name('rkas-budget.audit');
         Route::view('/penganggaran-rkas/simulasi', 'rkas-budget.simulate')->name('rkas-budget.simulate');
+        Route::get('/perencanaan-rkas', RkasPlanController::class)->name('rkas-plan.index');
         Route::get('/penganggaran-rkas/saran', RkasPlanningSuggestionController::class)->name('rkas-planning.index');
         Route::get('/penganggaran-rkas/saran/unduh/{modul}', [RkasPlanningSuggestionController::class, 'export'])->name('rkas-planning.export');
         Route::get('/penganggaran-rkas/laporan/{scope}/preview', [RkasReportController::class, 'preview'])->name('rkas-reports.preview');

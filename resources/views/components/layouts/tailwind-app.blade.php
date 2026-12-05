@@ -125,6 +125,9 @@
                         <a class="app-nav {{ request()->routeIs('rkas-planning.*') ? 'app-nav-active' : '' }}"
                             href="{{ route('rkas-planning.index') }}"><x-ui.icon name="report" /><span
                                 class="nav-label">Saran Perencanaan</span></a>
+                        <a class="app-nav {{ request()->routeIs('rkas-plan.*') ? 'app-nav-active' : '' }}"
+                            href="{{ route('rkas-plan.index') }}"><x-ui.icon name="calendar" /><span
+                                class="nav-label">Perencanaan RKAS</span></a>
                         <a class="app-nav {{ request()->routeIs('transactions.*') ? 'app-nav-active' : '' }}"
                             href="{{ route('transactions.index') }}"><x-ui.icon name="transaction" /><span
                                 class="nav-label">Transaksi</span></a>

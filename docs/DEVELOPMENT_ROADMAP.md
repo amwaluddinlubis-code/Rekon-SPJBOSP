@@ -12,6 +12,19 @@ integration gate hijau -> operator flow -> temukan bug nyata -> perbaiki -> regr
 
 Jangan menambah smoke/regression hanya untuk memperbesar coverage setelah contract inti cukup dibuktikan. Exception: mutation boundary baru wajib mempunyai negative authorization/tenant regression bila permission tidak dapat dibuktikan tanpa test tersebut.
 
+## Perencanaan RKAS tahun berikutnya (2026-12-05)
+
+Fitur baru atas instruksi Wilda: menyusun rencana RKAS tahun berikutnya
+sebelum diinput ke ARKAS Online — pagu manual per sekolah + sumber dana
+(wajib habis dibagi 4), perencanaan per bulan dengan akumulasi triwulan
+sama rata, rekomendasi dari data tahun sebelumnya, validasi juknis
+20/20/20 yang memblokir finalisasi, rekomendasi Rapor Pendidikan hanya
+sebagai rekomendasi. **Tahap 1 (fondasi data + pagu) selesai** dengan
+focused verification (`RkasPlanTest` 8/26); tahap berikutnya: rekomendasi
+tahun lalu, editor + distribusi sama rata, validasi juknis, ekspor
+Excel, prioritas Rapor Pendidikan, SSH (menyusul menunggu dinas).
+Detail status/evidence di `CURRENT_PROGRESS.md`.
+
 ## RKAS — perbandingan revisi, kesegaran mirror, dan ekspor paket (2026-09-28)
 
 Scope fitur mencakup diff dua snapshot RKAS dalam konteks aktif, umur operasi

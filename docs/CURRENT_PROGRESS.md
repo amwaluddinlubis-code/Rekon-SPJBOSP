@@ -1,5 +1,40 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Perencanaan RKAS tahun berikutnya — Tahap 1: fondasi data + pagu (2026-12-05)
+
+- **Fitur baru (instruksi Wilda 2026-12-05)**: halaman **Perencanaan RKAS**
+  (`/perencanaan-rkas`, menu di bawah Saran Perencanaan) untuk menyusun
+  rencana RKAS tahun berikutnya sebelum diinput manual ke ARKAS Online.
+  Rancangan lengkap disepakati Wilda (pagu manual per sekolah + sumber
+  dana, wajib habis dibagi 4; perencanaan per bulan dengan akumulasi
+  triwulan sama rata; rekomendasi dari data tahun sebelumnya; juknis
+  20/20/20 memblokir finalisasi; rekomendasi Rapor Pendidikan hanya
+  rekomendasi) dan dikerjakan bertahap.
+- **Tahap 1 selesai**: migrasi sekolah `rkas_plans` + `rkas_plan_items`
+  (volume per bulan `vol_b01..vol_b12`, status draft/final, jejak audit
+  `created_by`/`updated_by`/`finalized_at`), model `RkasPlan`/
+  `RkasPlanItem`, service `RkasPlanService` (CRUD, validasi pagu wajib
+  habis dibagi 4, finalisasi terblokir sampai selisih akumulasi
+  keempat triwulan tepat 0, hanya satu rencana final per tahun +
+  sumber dana, buka kembali teraudit lewat `OperationalAuditService`),
+  komponen Livewire `RkasPlanManager` (daftar + form buat/ubah rencana:
+  tahun target + sumber dana, pagu pola ribuan id-ID, faktor kenaikan
+  harga, judul, catatan). Rencana adalah draf milik Rekon; tidak
+  menulis ke mirror ARKAS.
+- **Tes**: `RkasPlanTest` 8 tes/26 assertion hijau (CRUD, isolasi
+  konteks tahun + sumber dana, pagu tidak kelipatan 4 ditolak,
+  finalisasi seimbang + kunci + buka kembali, satu final per konteks,
+  Livewire buat rencana, halaman render); regresi terkait
+  `RkasPlanningSuggestionTest` + `RkasPlanningUiTest` 5/24 dan
+  `WebRouteSmokeTest` 6/8 hijau; Pint + `git diff --check` bersih;
+  `view:cache` bersih. QA di mesin P.A (salinan QA lokal).
+- **Berikutnya**: Tahap 2 rekomendasi tahun lalu (penyalinan dari
+  `arkas_rkas_items`), Tahap 3 editor + distribusi sama rata, Tahap 4
+  validasi juknis, Tahap 5 ekspor Excel, Tahap 6 prioritas Rapor
+  Pendidikan, Tahap 7 SSH (menyusul, menunggu dinas). Di mesin
+  pengguna sesudah push: `git pull` (migrasi sekolah berjalan otomatis
+  saat sekolah aktif dibuka).
+
 ## Perbaikan klasifikasi Belanja Jasa di Laporan BPK: seluruh 5.1.02.02 adalah Jasa (2026-12-05)
 
 - **Temuan AMWAL (2026-12-05) dari BPK Triwulan III SDN 309 Manisak:**

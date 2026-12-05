@@ -186,6 +186,21 @@ dan/atau Excel menjadi satu ZIP. Bulanan meminta bulan, sedangkan Triwulan per
 Bulan meminta triwulan; semua file dalam paket memakai konteks sekolah, tahun,
 sumber dana, dan revisi yang sama. ZIP menyertakan manifest `INFO-PAKET.txt`.
 
+### Perencanaan RKAS tahun berikutnya
+
+Menu **Perencanaan RKAS** (di bawah Saran Perencanaan) dipakai operator
+menyusun rencana RKAS tahun berikutnya sebelum diinput manual ke ARKAS
+Online. Operator memilih tahun target + sumber dana, menetapkan total pagu
+manual (**wajib habis dibagi 4** — aplikasi menolak pagu yang tidak habis
+dibagi 4, karena akumulasi belanja tiap triwulan harus tepat sama menurut
+ketentuan dinas), faktor kenaikan harga, judul, dan catatan. Rencana
+tersimpan sebagai draf milik Rekon per sumber dana dan **tidak mengubah data
+ARKAS**. Rencana draf dapat diubah/dihapus; rencana yang difinalkan
+terkunci dan hanya dapat dibuka kembali secara eksplisit (tercatat audit).
+Finalisasi terblokir sampai akumulasi keempat triwulan tepat Pagu/4.
+Rekomendasi item dari data tahun sebelumnya, editor item per bulan,
+validasi juknis, dan ekspor Excel menyusul pada tahap berikutnya.
+
 ---
 
 ## 6. Detail Transaksi

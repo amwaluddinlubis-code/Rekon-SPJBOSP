@@ -5,6 +5,25 @@
 > Dipecah dari `CURRENT_PROGRESS.md` pada 2026-10-11 agar tiap file di bawah batas 128KB konektor GitHub.
 > Urutan kronologis terbalik (terbaru di atas), sesuai file induk. Status terbaru selalu di `CURRENT_PROGRESS.md`.
 
+## Perencanaan RKAS tahun berikutnya — Tahap 1 (2026-12-05)
+
+Status: **FUNCTIONAL PASS (focused)**.
+
+Halaman baru `/perencanaan-rkas` (menu "Perencanaan RKAS" di bawah
+Saran Perencanaan): operator menetapkan pagu manual per tahun target
++ sumber dana (wajib habis dibagi 4) dan mengelola kepala rencana
+(draf/final). Data tersimpan pada tabel sekolah `rkas_plans` +
+`rkas_plan_items` (volume per bulan); finalisasi terblokir sampai
+akumulasi keempat triwulan tepat Pagu/4. Rencana tidak menulis ke
+mirror ARKAS — hasil akhir nantinya diekspor untuk diinput manual ke
+ARKAS Online. Tahap berikutnya: rekomendasi tahun lalu, editor item,
+validasi juknis, ekspor.
+
+Evidence: `tests/Feature/RkasPlanTest.php` 8 passed / 26 assertions;
+regresi `RkasPlanningSuggestionTest` + `RkasPlanningUiTest` 5/24 dan
+`WebRouteSmokeTest` 6/8 hijau; Pint + `git diff --check` bersih.
+Detail status di `CURRENT_PROGRESS.md`.
+
 ## Simulasi what-if pagu RKAS (2026-10-04)
 
 Status: **FUNCTIONAL PASS (focused)**.
