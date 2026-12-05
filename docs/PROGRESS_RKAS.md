@@ -5,6 +5,35 @@
 > Dipecah dari `CURRENT_PROGRESS.md` pada 2026-10-11 agar tiap file di bawah batas 128KB konektor GitHub.
 > Urutan kronologis terbalik (terbaru di atas), sesuai file induk. Status terbaru selalu di `CURRENT_PROGRESS.md`.
 
+## Perencanaan RKAS tahun berikutnya — Tahap 3 (2026-12-05)
+
+Status: **FUNCTIONAL PASS (focused)**.
+
+Editor item pada halaman Perencanaan RKAS (Livewire
+`RkasPlanEditor`, dibuka dari daftar rencana): pohon
+Program → Sub Program → Kegiatan → item dengan edit volume
+per bulan + harga satuan (simpan saat blur), tambah item
+manual dari master tahun basis, hapus item — lewat
+`RkasPlanItemService` (draft saja, teraudit). Panel
+akumulasi TW1–TW4 vs target Pagu/4 selalu terlihat.
+`RkasPlanBalancerService` menyediakan saran pindah item
+utuh dan saran pecah item (volume kebutuhan/harga, 2
+desimal; total item tidak berubah) sebagai pratinjau yang
+dikonfirmasi operator. Finalisasi kini juga menolak
+rencana belum lengkap (item tanpa rekening/satuan/harga,
+triwulan kosong) selain akumulasi tidak seimbang; rencana
+final baca-saja. Akses relasi service fitur ini diperbaiki
+ke eager-load eksplisit (lazy loading nonaktif di luar
+production).
+
+Evidence: `tests/Feature/RkasPlanEditorTest.php` 8 passed /
+58 assertions; regresi `RkasPlanTest` 8/26,
+`RkasPlanRecommendationTest` 7/58, RkasPlanning 5/24,
+WebRouteSmoke 6/8 — gabungan 34/174 hijau; QA data asli
+salinan lokal: saran pecah diterapkan, total item tetap,
+finalisasi tak seimbang ditolak, rencana QA dihapus
+kembali. Detail status di `CURRENT_PROGRESS.md`.
+
 ## Perencanaan RKAS tahun berikutnya — Tahap 2 (2026-12-05)
 
 Status: **FUNCTIONAL PASS (focused)**.

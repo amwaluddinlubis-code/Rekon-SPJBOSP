@@ -150,6 +150,7 @@ class RkasPlanTest extends TestCase
         // triwulan, tepat sama dengan target Pagu/4.
         RkasPlanItem::query()->create([
             'rkas_plan_id' => $plan->id,
+            'account_code' => '5.1.02.01.01.0024',
             'description' => 'ATK',
             'unit' => 'paket',
             'unit_price' => 10000000,
@@ -182,6 +183,7 @@ class RkasPlanTest extends TestCase
             $plan = $service->create(['fiscal_year_id' => $this->year2027->id, 'pagu' => 4000000, 'title' => $title], $this->actor->id);
             RkasPlanItem::query()->create([
                 'rkas_plan_id' => $plan->id,
+                'account_code' => '5.1.02.01.01.0024',
                 'description' => 'Item',
                 'unit' => 'paket',
                 'unit_price' => 1000000,

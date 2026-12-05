@@ -199,6 +199,7 @@ class RkasPlanRecommendationService
      */
     private function resolveBaseYear(RkasPlan $plan): array
     {
+        $plan->loadMissing('fiscalYear');
         $target = $plan->fiscalYear;
         $fundSourceId = (int) $plan->fund_source_id;
         $candidates = FiscalYear::query()

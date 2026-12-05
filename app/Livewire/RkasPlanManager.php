@@ -8,6 +8,7 @@ use App\Services\RkasPlanService;
 use App\Support\SpjDisplay;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 /**
@@ -15,7 +16,8 @@ use Livewire\Component;
  * aktif. Rencana dipilih per tahun target + sumber dana;
  * pagu wajib habis dibagi 4 (target akumulasi triwulan sama
  * rata). Rekomendasi item disalin dari data tahun sebelumnya
- * (Tahap 2); editor item menyusul pada tahap berikutnya.
+ * (Tahap 2); editor item per bulan + penyeimbang triwulan
+ * dibuka lewat komponen RkasPlanEditor (Tahap 3).
  */
 class RkasPlanManager extends Component
 {
@@ -30,6 +32,8 @@ class RkasPlanManager extends Component
     public string $title = '';
 
     public string $notes = '';
+
+    public ?int $editorPlanId = null;
 
     public ?int $increasePlanId = null;
 
@@ -52,6 +56,25 @@ class RkasPlanManager extends Component
     public function startCreate(): void
     {
         $this->resetForm();
+    }
+
+    public function openEditor(int $id): void
+    {
+        if ($this->planQuery()->find($id) !== null) {
+            $this->editorPlanId = $id;
+        }
+    }
+
+    #[On('close-rkas-editor')]
+    public function closeEditor(): void
+    {
+        $this->editorPlanId = null;
+    }
+
+    #[On('rkas-plan-changed')]
+    public function refreshPlans(): void
+    {
+        // Render ulang daftar rencana sesudah perubahan di editor.
     }
 
     public function edit(int $id): void
@@ -114,6 +137,7 @@ class RkasPlanManager extends Component
         }
 
         $this->resetForm();
+        $this->dispatch('rkas-plan-changed');
     }
 
     public function delete(int $id, RkasPlanService $plans): void
@@ -125,6 +149,10 @@ class RkasPlanManager extends Component
         try {
             $plans->delete($plan, (int) auth()->id());
             session()->flash('success', 'Rencana RKAS berhasil dihapus.');
+            if ($this->editorPlanId === $id) {
+                $this->editorPlanId = null;
+            }
+            $this->dispatch('rkas-plan-changed');
         } catch (ValidationException $exception) {
             session()->flash('error', $exception->errors()['plan'][0] ?? 'Rencana tidak dapat dihapus.');
         }
@@ -142,6 +170,7 @@ class RkasPlanManager extends Component
         try {
             $plans->finalize($plan, (int) auth()->id());
             session()->flash('success', 'Rencana RKAS difinalkan dan terkunci.');
+            $this->dispatch('rkas-plan-changed');
         } catch (ValidationException $exception) {
             session()->flash('error', $exception->errors()['plan'][0] ?? 'Rencana belum dapat difinalkan.');
         }
@@ -156,6 +185,7 @@ class RkasPlanManager extends Component
         try {
             $plans->reopen($plan, (int) auth()->id());
             session()->flash('success', 'Rencana RKAS dibuka kembali menjadi draf.');
+            $this->dispatch('rkas-plan-changed');
         } catch (ValidationException $exception) {
             session()->flash('error', $exception->errors()['plan'][0] ?? 'Rencana tidak dapat dibuka kembali.');
         }
@@ -177,6 +207,7 @@ class RkasPlanManager extends Component
             session()->flash('success', $result['items'].' item rekomendasi disalin dari tahun '.$result['base_year'].
                 ' (total '.SpjDisplay::rupiah($result['total']).
                 ($result['zero_absorption'] > 0 ? '; '.$result['zero_absorption'].' item serapan 0% tahun lalu' : '').').');
+            $this->dispatch('rkas-plan-changed');
         } catch (ValidationException $exception) {
             session()->flash('error', $exception->errors()['plan'][0] ?? 'Rekomendasi tidak dapat disalin.');
         }
@@ -216,6 +247,7 @@ class RkasPlanManager extends Component
             session()->flash('success', 'Faktor kenaikan diterapkan ke '.$result['items'].' item tahun lalu (total '.
                 SpjDisplay::rupiah($result['before']).' menjadi '.SpjDisplay::rupiah($result['after']).').');
             $this->cancelIncrease();
+            $this->dispatch('rkas-plan-changed');
         } catch (ValidationException $exception) {
             session()->flash('error', $exception->errors()['plan'][0] ?? 'Faktor kenaikan tidak dapat diterapkan.');
         }

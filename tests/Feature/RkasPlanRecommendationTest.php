@@ -380,7 +380,7 @@ class RkasPlanRecommendationTest extends TestCase
         $plans = app(RkasPlanService::class);
         $balanced = $plans->create(['fiscal_year_id' => $this->year2027->id, 'pagu' => 12000000], $this->actor->id);
         RkasPlanItem::query()->create([
-            'rkas_plan_id' => $balanced->id, 'description' => 'Rata', 'unit' => 'paket', 'unit_price' => 1000000,
+            'rkas_plan_id' => $balanced->id, 'account_code' => '5.1.02.01.01.0024', 'description' => 'Rata', 'unit' => 'paket', 'unit_price' => 1000000,
             'vol_b01' => 1, 'vol_b02' => 1, 'vol_b03' => 1, 'vol_b04' => 1, 'vol_b05' => 1, 'vol_b06' => 1,
             'vol_b07' => 1, 'vol_b08' => 1, 'vol_b09' => 1, 'vol_b10' => 1, 'vol_b11' => 1, 'vol_b12' => 1,
             'source' => 'manual',

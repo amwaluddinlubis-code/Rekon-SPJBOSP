@@ -207,8 +207,22 @@ pada ringkasan rencana (tidak otomatis dibuang). Menyalin ulang
 mengganti item hasil salinan sebelumnya; item manual tidak disentuh.
 Tombol **"Faktor Kenaikan"** menampilkan pratinjau total sebelum/
 sesudah lalu menerapkan persen kenaikan hanya ke item hasil salinan.
-Editor item per bulan, validasi juknis, dan ekspor Excel menyusul
-pada tahap berikutnya.
+Tombol **"Buka Editor"** membuka editor item berbentuk pohon
+Program → Sub Program → Kegiatan → item: operator mengedit volume
+per bulan dan harga satuan langsung pada tabel (tersimpan saat
+kursor meninggalkan kolom), menambah item manual (kegiatan +
+rekening dari master tahun sebelumnya, uraian/satuan/harga bebas),
+dan menghapus item. Panel akumulasi selalu menampilkan total
+berjalan tiap triwulan vs target Pagu/4 (kelebihan merah,
+kekurangan kuning). Panel **Penyeimbang Triwulan** memberi saran
+pindah item utuh atau pecah item dari triwulan kelebihan ke
+triwulan kekurangan — saran hanya pratinjau; perubahan diterapkan
+sesudah operator menekan Terapkan dan tercatat audit; total item
+tidak berubah oleh pindah/pecah. Tombol **Finalkan** di editor
+hanya aktif bila kelengkapan lulus (semua item punya rekening,
+satuan, harga; tidak ada triwulan kosong) dan akumulasi keempat
+triwulan tepat sama; rencana final tampil baca-saja. Validasi
+juknis dan ekspor Excel menyusul pada tahap berikutnya.
 
 ---
 

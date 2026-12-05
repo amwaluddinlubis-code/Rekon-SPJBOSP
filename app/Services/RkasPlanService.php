@@ -17,7 +17,10 @@ use Illuminate\Validation\ValidationException;
  */
 class RkasPlanService
 {
-    public function __construct(private readonly OperationalAuditService $audit) {}
+    public function __construct(
+        private readonly OperationalAuditService $audit,
+        private readonly RkasPlanItemService $items,
+    ) {}
 
     /**
      * Daftar rencana pada satu tahun target + sumber dana
@@ -133,8 +136,10 @@ class RkasPlanService
     }
 
     /**
-     * Finalkan rencana: akumulasi keempat triwulan wajib tepat
-     * pagu/4 dan hanya satu rencana final per tahun + sumber dana.
+     * Finalkan rencana: kelengkapan wajib lulus (item memiliki
+     * rekening/satuan/harga, tidak ada triwulan kosong),
+     * akumulasi keempat triwulan wajib tepat pagu/4, dan hanya
+     * satu rencana final per tahun + sumber dana.
      *
      * @throws ValidationException
      */
@@ -142,6 +147,13 @@ class RkasPlanService
     {
         $this->assertDraft($plan, 'difinalkan');
         $plan->load('items');
+
+        $issues = $this->items->completenessIssues($plan);
+        if ($issues !== []) {
+            throw ValidationException::withMessages([
+                'plan' => 'Rencana belum lengkap: '.implode(' ', $issues),
+            ]);
+        }
 
         if (! $plan->quartersBalanced()) {
             throw ValidationException::withMessages([
@@ -224,6 +236,7 @@ class RkasPlanService
 
     private function label(RkasPlan $plan): string
     {
+        $plan->loadMissing('fiscalYear');
         $year = $plan->fiscalYear?->year;
 
         return trim(($plan->title ?: 'tanpa judul').($year !== null ? ' ('.$year.')' : ''));

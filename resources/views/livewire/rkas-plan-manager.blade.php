@@ -69,6 +69,7 @@
                         @endif
                     </div>
                     <div class="flex flex-wrap gap-2">
+                        <x-ui.button type="button" wire:click="openEditor({{ $plan->id }})">Buka Editor</x-ui.button>
                         @if ($plan->isDraft())
                             <x-ui.button type="button" variant="secondary" wire:click="copyRecommendation({{ $plan->id }})" wire:confirm="Salin rekomendasi item dari tahun sebelumnya? Item tahun lalu yang sudah tersalin akan diganti; item manual tidak disentuh.">
                                 Salin dari tahun {{ $plan->baseFiscalYear?->year ?? 'sebelumnya' }}
@@ -89,6 +90,10 @@
             @endforelse
         </div>
     </x-ui.form-section>
+
+    @if ($editorPlanId)
+        <livewire:rkas-plan-editor :plan-id="$editorPlanId" :key="'rkas-plan-editor-' . $editorPlanId" />
+    @endif
 
     @if ($increasePlan)
         <x-ui.form-section

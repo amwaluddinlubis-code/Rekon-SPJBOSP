@@ -1,5 +1,71 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Perencanaan RKAS tahun berikutnya — Tahap 3: editor + distribusi sama rata (2026-12-05)
+
+- **Tahap 3 selesai**: tombol **"Buka Editor"** pada daftar rencana
+  membuka komponen Livewire baru `RkasPlanEditor` — pohon
+  Program → Sub Program → Kegiatan → item (pola
+  `RkasBudgetWorkspace`) dengan edit volume per bulan
+  (`vol_b01..b12`) dan harga satuan langsung pada tabel
+  (tersimpan saat blur), tambah item manual (kegiatan +
+  rekening dari master tahun basis: normalisasi
+  `arkas_rkas_items` + referensi mirror, dilengkapi item yang
+  sudah ada pada rencana), dan hapus item. Service baru
+  `RkasPlanItemService` (CRUD item + master + kelengkapan)
+  dan `RkasPlanBalancerService` (ringkasan triwulan, saran
+  pindah/pecah, terapkan); semua mutasi hanya pada rencana
+  draft dan tercatat audit (`item_add`, `item_update`,
+  `item_delete`, `item_move`, `item_split`).
+- **Panel akumulasi per triwulan** selalu terlihat di editor:
+  total berjalan TW1–TW4 vs target Pagu/4 (kelebihan merah,
+  kekurangan kuning, pas hijau) + total keseluruhan vs pagu.
+- **Alat penyeimbang sebagai saran** (tidak ada perubahan
+  diam-diam): peringatan kelebihan/kekurangan + item terbesar
+  pada triwulan kelebihan; saran pindah item utuh (jumlah
+  paling dekat ≤ kelebihan dan ≤ kekurangan); saran pecah
+  item (volume = kebutuhan/harga, dibulatkan 2 desimal, dari
+  item terbesar triwulan sumber; total item tidak berubah).
+  Pratinjau menampilkan akumulasi sesudah diterapkan sebelum
+  operator menekan Terapkan.
+- **Finalisasi diperketat**: selain kesamaan akumulasi
+  triwulan, `RkasPlanService::finalize()` kini menolak
+  rencana yang belum lengkap (item tanpa rekening/satuan/
+  harga, triwulan kosong, rencana tanpa item) lewat
+  `RkasPlanItemService::completenessIssues()`. Tombol
+  Finalkan di editor hanya aktif bila kelengkapan lulus dan
+  keempat triwulan tepat sama; rencana final tampil
+  baca-saja, buka kembali tercatat audit.
+- **Perbaikan lazy loading**: aplikasi menonaktifkan lazy
+  loading di luar production; akses relasi pada service
+  fitur ini kini eager-load eksplisit (`loadMissing`) —
+  termasuk satu titik lama di
+  `RkasPlanRecommendationService::resolveBaseYear()` yang
+  ditemukan saat QA Tahap 3.
+- **Tes**: `RkasPlanEditorTest` 8 tes/58 assertion hijau
+  (edit volume mengubah akumulasi; tambah/hapus item manual
+  + master; saran+terapkan pindah; saran+terapkan pecah
+  termasuk pembulatan 2 desimal — total item tetap;
+  finalisasi menolak tidak seimbang dan tidak lengkap;
+  rencana final terkunci dari semua perubahan item; alur
+  Livewire editor penuh). Regresi `RkasPlanTest` 8/26,
+  `RkasPlanRecommendationTest` 7/58 (fixture item dilengkapi
+  `account_code` mengikuti aturan kelengkapan baru),
+  `RkasPlanningSuggestionTest` + `RkasPlanningUiTest` 5/24,
+  `WebRouteSmokeTest` 6/8 hijau — gabungan 34 passed/174
+  assertions; Pint + `git diff --check` + `view:cache`
+  bersih. QA data asli salinan lokal (128 item hasil salinan
+  2026, pagu Rp 216.000.000): ketidakseimbangan buatan
+  TW1 +Rp3.500/TW2 −Rp2.000 terdeteksi, saran pecah
+  Teralis Jendela 0,01 unit (Rp3.500) diterapkan dengan
+  total item tetap Rp6.303.500 dan TW1 kembali pas;
+  finalisasi yang belum seimbang ditolak; rencana QA
+  dihapus kembali. QA visual browser tidak ditempuh —
+  verifikasi lewat feature test Livewire + QA service +
+  smoke server (route terproteksi login).
+- **Berikutnya**: Tahap 4 validasi juknis 20/20/20. Di mesin
+  pengguna sesudah push: `git pull` (tidak ada migrasi baru
+  pada tahap ini).
+
 ## Perencanaan RKAS tahun berikutnya — Tahap 2: rekomendasi tahun lalu (2026-12-05)
 
 - **Tahap 2 selesai**: tombol **"Salin dari tahun {basis}"** pada
