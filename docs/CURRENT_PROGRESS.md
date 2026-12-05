@@ -1,5 +1,53 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Perencanaan RKAS tahun berikutnya — Tahap 6: prioritas Rapor Pendidikan (2026-12-05)
+
+- **Tahap 6 selesai**: penanda prioritas Rapor Pendidikan pada
+  editor Perencanaan RKAS lewat service baru
+  `RkasPlanRaporService`. Impor file Excel hasil aplikasi
+  rekomendasi RKT/RKJP/ARKAS (sheet **ARKAS**): parser
+  toleran mendeteksi baris header (label "Uraian Kegiatan
+  ARKAS" + kolom kegiatan/jumlah/harga) pada 15 baris
+  pertama, melewati baris TOTAL dan uraian kosong, membaca
+  angka format id-ID. Baris rekomendasi dicocokkan ke item
+  draf memakai kemiripan teks (Jaccard token) nama kegiatan
+  + uraian — file rekomendasi tidak membawa kode
+  kegiatan/rekening, jadi pencocokan kode hanya dipakai
+  bila kolom kode ada di file; item cocok ditandai
+  `priority_flag` (sumber item tidak berubah) dan tercatat
+  audit `rapor_import`. Baris yang belum ada di draf tampil
+  sebagai **daftar usulan dari rapor**; tombol Pakai mengisi
+  formulir Tambah Item Manual (uraian, satuan, harga, volume
+  bulan dari file) dengan `source=rapor` — kegiatan +
+  rekening tetap dipilih operator dari master tahun
+  sebelumnya, harga/volume dapat disesuaikan sebelum
+  disimpan. Toggle penanda manual per item pada kolom Aksi
+  (audit `item_priority`) menjadi cadangan untuk sekolah
+  tanpa aplikasi rekomendasi.
+- **Murni informatif**: penanda tampil sebagai badge
+  "Prioritas Rapor" pada baris item + ringkasan "N item
+  prioritas rapor senilai Rp X (Y% pagu)" pada kepala editor
+  dan panel Prioritas Rapor Pendidikan. Penanda tidak
+  memengaruhi validasi triwulan/juknis, tidak memblokir
+  finalisasi, dan tidak mengubah volume/harga otomatis.
+  Rencana final menolak impor dan toggle penanda.
+- **Tes**: `RkasPlanRaporTest` 9 tes/44 asersi hijau (parser
+  membaca sheet ARKAS + melewati TOTAL; tiga fixture sekolah
+  SD 316/SD 318/SMPN 2 Ranto Baek; file tanpa header ARKAS
+  ditolak; impor menandai item cocok tanpa mengubah angka;
+  toggle manual; ringkasan prioritas; rencana final menolak
+  impor + toggle; alur Livewire impor → Pakai usulan → item
+  `source=rapor` berpenanda; toggle lewat editor); regresi
+  gabungan `RkasPlan*` 45/292 + RkasPlanning 5/24 hijau;
+  Pint + diff-check bersih. QA data asli salinan lokal
+  (salinan 2026 → rencana 2027, 128 item, total tepat
+  Rp 216.000.000): fixture dari 3 nama item nyata + 2 baris
+  fiktif → 3 cocok & ditandai, 2 tampil usulan, ringkasan
+  3 item Rp 650.000 (0,30% pagu), total draf tidak berubah;
+  rencana QA dihapus kembali. QA visual browser tidak
+  ditempuh (verifikasi lewat feature test + QA service pada
+  data asli).
+
 ## Perencanaan RKAS tahun berikutnya — Tahap 5: ekspor Excel (2026-12-05)
 
 - **Tahap 5 selesai**: ekspor Excel rencana RKAS lewat

@@ -230,7 +230,19 @@ aktif bila kelengkapan lulus (semua item punya rekening,
 satuan, harga; tidak ada triwulan kosong), akumulasi keempat
 triwulan tepat sama, dan ketiga batas juknis terpenuhi —
 finalisasi terblokir selama ada pelanggaran juknis; rencana
-final tampil baca-saja. Tombol **"Unduh Excel"** (pada daftar
+final tampil baca-saja. Panel **Prioritas Rapor Pendidikan**
+mengimpor file Excel hasil aplikasi rekomendasi RKT/RKJP/ARKAS
+(sheet ARKAS): item draf yang cocok dengan baris rekomendasi
+diberi badge **"Prioritas Rapor"**, dan baris rekomendasi yang
+belum ada di draf tampil sebagai daftar **usulan dari rapor**
+yang dapat dipakai operator menjadi item baru (kegiatan dan
+rekening tetap dipilih dari master; harga dan volume dari file
+dapat disesuaikan). Penanda per item juga dapat diubah manual
+lewat tombol pada kolom Aksi. Ringkasan "N item prioritas rapor
+senilai Rp X (Y% pagu)" tampil pada kepala editor; penanda
+hanya rekomendasi — tidak mengubah angka, tidak memengaruhi
+validasi triwulan/juknis, dan tidak memblokir finalisasi.
+Tombol **"Unduh Excel"** (pada daftar
 rencana dan editor) mengunduh satu berkas XLSX dua sheet:
 sheet **"Rencana RKAS {tahun}"** bentuk Kertas Kerja (kop
 sekolah, tabel hierarkis dengan kolom per bulan dan akumulasi

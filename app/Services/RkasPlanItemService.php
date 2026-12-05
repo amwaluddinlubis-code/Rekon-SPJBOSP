@@ -27,9 +27,13 @@ class RkasPlanItemService
     ) {}
 
     /**
-     * Tambah item manual ke rencana draft.
+     * Tambah item manual ke rencana draft. Item dari usulan
+     * Rapor Pendidikan memakai jalur yang sama dengan
+     * source 'rapor' dan langsung berpenanda prioritas;
+     * kegiatan + rekening tetap dipilih operator dari
+     * master tahun sebelumnya.
      *
-     * @param  array{activity_code:string, account_code:string, description:string, unit:string, unit_price:float, volumes?:array<int, float>}  $data
+     * @param  array{activity_code:string, account_code:string, description:string, unit:string, unit_price:float, volumes?:array<int, float>, source?:string}  $data
      *
      * @throws ValidationException
      */
@@ -42,6 +46,7 @@ class RkasPlanItemService
         $description = trim($data['description']);
         $unit = trim($data['unit']);
         $unitPrice = (float) $data['unit_price'];
+        $source = ($data['source'] ?? 'manual') === 'rapor' ? 'rapor' : 'manual';
 
         if ($activityCode === '' || $accountCode === '' || $description === '' || $unit === '' || $unitPrice <= 0) {
             throw ValidationException::withMessages([
@@ -87,7 +92,8 @@ class RkasPlanItemService
             'unit' => $unit,
             'unit_price' => round($unitPrice, 2),
             ...$volumes,
-            'source' => 'manual',
+            'source' => $source,
+            'priority_flag' => $source === 'rapor',
             'juknis_component' => $this->juknis->componentFor($account['code']),
             'sort_order' => (int) $plan->items()->max('sort_order') + 1,
         ]);
@@ -97,7 +103,7 @@ class RkasPlanItemService
             'rkas_plan',
             $plan->id,
             'item_add',
-            'Menambah item manual "'.$description.'" ('.$activity['code'].' · '.$account['code'].
+            'Menambah item '.($source === 'rapor' ? 'dari usulan Rapor Pendidikan' : 'manual').' "'.$description.'" ('.$activity['code'].' · '.$account['code'].
             ', total Rp '.number_format($item->totalAmount(), 0, ',', '.').') pada rencana RKAS.',
         );
 

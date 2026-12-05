@@ -23,6 +23,9 @@
                     Tahun {{ $plan->fiscalYear?->year }} · Pagu {{ \App\Support\SpjDisplay::rupiah((float) $plan->pagu) }}
                     · Target per triwulan {{ \App\Support\SpjDisplay::rupiah($plan->quarterTarget()) }}
                     · {{ $plan->items->count() }} item
+                    @if ($rapor !== null && $rapor['items'] > 0)
+                        · {{ $rapor['items'] }} item prioritas rapor senilai {{ \App\Support\SpjDisplay::rupiah($rapor['amount']) }} ({{ number_format($rapor['percent'], 2, ',', '.') }}% pagu)
+                    @endif
                 </span>
                 <span class="ml-auto flex flex-wrap gap-2">
                     <x-ui.button :href="route('rkas-plan.excel', $plan->id)" variant="secondary">Unduh Excel</x-ui.button>
@@ -135,11 +138,15 @@
                                         @foreach ($activity['items'] as $item)
                                             <tr x-show="open['p-{{ $program['code'] }}'] && open['s-{{ $sub['code'] }}'] && open['k-{{ $activity['code'] }}']" wire:key="rkas-plan-item-{{ $item->id }}">
                                                 <td class="px-3 py-1.5 pl-20">
-                                                    <p class="font-medium text-[var(--ui-fg-strong)]">{{ $item->description }}</p>
+                                                    <p class="font-medium text-[var(--ui-fg-strong)]">
+                                                        {{ $item->description }}
+                                                        @if ($item->priority_flag) <x-ui.badge>Prioritas Rapor</x-ui.badge> @endif
+                                                    </p>
                                                     <p class="text-xs text-[var(--ui-fg-muted)]">
                                                         <span class="font-mono">{{ $item->account_code }}</span>
                                                         @if ($item->account_name) · {{ $item->account_name }} @endif
                                                         @if ($item->source === 'manual') · <span class="font-semibold">manual</span> @endif
+                                                        @if ($item->source === 'rapor') · <span class="font-semibold">dari rapor</span> @endif
                                                         @if ($item->isZeroAbsorption()) · <span class="font-semibold text-amber-700">serapan 0% tahun lalu</span> @endif
                                                     </p>
                                                 </td>
@@ -155,7 +162,10 @@
                                                 <td class="whitespace-nowrap px-3 py-1.5 text-right text-xs font-semibold">{{ \App\Support\SpjDisplay::rupiah($item->totalAmount()) }}</td>
                                                 <td class="px-3 py-1.5">
                                                     @if ($plan->isDraft())
-                                                        <x-ui.button type="button" variant="danger" wire:click="deleteItem({{ $item->id }})" wire:confirm="Hapus item &quot;{{ $item->description }}&quot; dari rencana?">Hapus</x-ui.button>
+                                                        <span class="flex flex-wrap gap-1">
+                                                            <x-ui.button type="button" variant="secondary" wire:click="togglePriority({{ $item->id }})">{{ $item->priority_flag ? 'Hapus Penanda' : 'Tandai Prioritas' }}</x-ui.button>
+                                                            <x-ui.button type="button" variant="danger" wire:click="deleteItem({{ $item->id }})" wire:confirm="Hapus item &quot;{{ $item->description }}&quot; dari rencana?">Hapus</x-ui.button>
+                                                        </span>
                                                     @endif
                                                 </td>
                                             </tr>
@@ -218,6 +228,64 @@
                         <x-ui.button type="submit">Tambah Item</x-ui.button>
                     </form>
                 @endif
+            </x-ui.form-section>
+
+            <x-ui.form-section
+                title="Prioritas Rapor Pendidikan"
+                description="Impor file Excel hasil aplikasi rekomendasi RKT/RKJP/ARKAS (sheet ARKAS). Item draf yang cocok ditandai prioritas; baris yang belum ada di draf menjadi usulan. Penanda hanya rekomendasi — tidak mengubah angka dan tidak memblokir finalisasi.">
+                <div class="space-y-4">
+                    @if ($rapor !== null && $rapor['items'] > 0)
+                        <p class="text-sm font-semibold text-[var(--ui-fg-strong)]">{{ $rapor['items'] }} item prioritas rapor senilai {{ \App\Support\SpjDisplay::rupiah($rapor['amount']) }} ({{ number_format($rapor['percent'], 2, ',', '.') }}% pagu).</p>
+                    @else
+                        <p class="text-sm text-[var(--ui-fg-muted)]">Belum ada item prioritas rapor pada rencana ini.</p>
+                    @endif
+
+                    <form wire:submit="importRapor" class="flex flex-wrap items-end gap-3">
+                        <x-ui.field label="File Hasil Aplikasi Rekomendasi (.xlsx)" :error="$errors->first('raporFile')">
+                            <x-ui.file-input wire:model="raporFile" accept=".xlsx,.xls" />
+                        </x-ui.field>
+                        <x-ui.button type="submit" wire:loading.attr="disabled" wire:target="importRapor">Impor &amp; Tandai</x-ui.button>
+                        <span wire:loading wire:target="importRapor" class="text-sm text-[var(--ui-fg-muted)]">Membaca file…</span>
+                    </form>
+                    <p class="text-xs text-[var(--ui-fg-muted)]">Pencocokan memakai kemiripan nama kegiatan dan uraian (file rekomendasi tidak membawa kode kegiatan/rekening). Item yang cocok hanya diberi penanda — volume dan harga tidak berubah. Penanda per item juga dapat diubah manual lewat tombol pada kolom Aksi di tabel.</p>
+
+                    @if ($raporUsulan !== [])
+                        <div>
+                            <p class="text-sm font-semibold text-[var(--ui-fg-strong)]">Usulan dari Rapor ({{ count($raporUsulan) }} baris belum ada di draf)</p>
+                            <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">Tekan Pakai untuk mengisi formulir Tambah Item Manual di atas; kegiatan dan rekening tetap dipilih dari master, harga dan volume dapat disesuaikan sebelum disimpan.</p>
+                            <div class="mt-2 overflow-x-auto rounded-xl border" style="border-color: var(--ui-line)">
+                                <table class="w-full divide-y text-sm" style="border-color: var(--ui-line)" data-pagination="none">
+                                    <thead style="background: var(--ui-surface-soft)">
+                                        <tr>
+                                            <th class="px-3 py-1.5 text-left text-xs font-bold uppercase" style="color: var(--ui-fg-muted)">Kegiatan ARKAS</th>
+                                            <th class="px-3 py-1.5 text-left text-xs font-bold uppercase" style="color: var(--ui-fg-muted)">Uraian</th>
+                                            <th class="px-3 py-1.5 text-left text-xs font-bold uppercase" style="color: var(--ui-fg-muted)">Bulan</th>
+                                            <th class="px-3 py-1.5 text-right text-xs font-bold uppercase" style="color: var(--ui-fg-muted)">Jumlah</th>
+                                            <th class="px-3 py-1.5 text-left text-xs font-bold uppercase" style="color: var(--ui-fg-muted)">Satuan</th>
+                                            <th class="px-3 py-1.5 text-right text-xs font-bold uppercase" style="color: var(--ui-fg-muted)">Harga Satuan</th>
+                                            <th class="px-3 py-1.5 text-left text-xs font-bold uppercase" style="color: var(--ui-fg-muted)">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y" style="border-color: var(--ui-line)">
+                                        @foreach ($raporUsulan as $index => $usulan)
+                                            <tr wire:key="rapor-usulan-{{ $index }}">
+                                                <td class="px-3 py-1.5 text-xs">{{ $usulan['kegiatan'] ?? '—' }}</td>
+                                                <td class="px-3 py-1.5 font-medium text-[var(--ui-fg-strong)]">{{ $usulan['uraian'] }}</td>
+                                                <td class="px-3 py-1.5 text-xs">{{ $usulan['bulan'] ?? '—' }}</td>
+                                                <td class="px-3 py-1.5 text-right text-xs">{{ $usulan['jumlah'] !== null ? rtrim(rtrim(number_format($usulan['jumlah'], 2, ',', '.'), '0'), ',') : '—' }}</td>
+                                                <td class="px-3 py-1.5 text-xs">{{ $usulan['satuan'] ?? '—' }}</td>
+                                                <td class="px-3 py-1.5 text-right text-xs">{{ $usulan['harga'] !== null ? \App\Support\SpjDisplay::rupiah($usulan['harga']) : '—' }}</td>
+                                                <td class="px-3 py-1.5">
+                                                    <x-ui.button type="button" variant="secondary" wire:click="useUsulan({{ $index }})">Pakai</x-ui.button>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    @endif
+                </div>
             </x-ui.form-section>
 
             <x-ui.form-section

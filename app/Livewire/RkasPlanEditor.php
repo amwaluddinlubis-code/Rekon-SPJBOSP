@@ -7,6 +7,7 @@ use App\Models\RkasPlanItem;
 use App\Services\RkasPlanBalancerService;
 use App\Services\RkasPlanItemService;
 use App\Services\RkasPlanJuknisMapper;
+use App\Services\RkasPlanRaporService;
 use App\Services\RkasPlanService;
 use App\Support\SpjDisplay;
 use Illuminate\Contracts\View\View;
@@ -14,6 +15,8 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 
 /**
  * Editor item rencana RKAS (Tahap 3): pohon Program → Sub
@@ -22,9 +25,14 @@ use Livewire\Component;
  * triwulan vs target Pagu/4, alat penyeimbang (saran pindah/
  * pecah yang dikonfirmasi operator), dan finalisasi terkunci.
  * Rencana final tampil baca-saja sampai dibuka kembali.
+ * Tahap 6 menambahkan prioritas Rapor Pendidikan: impor
+ * hasil aplikasi rekomendasi, penanda prioritas per item,
+ * daftar usulan rapor, dan toggle penanda manual.
  */
 class RkasPlanEditor extends Component
 {
+    use WithFileUploads;
+
     #[Locked]
     public int $planId;
 
@@ -50,6 +58,23 @@ class RkasPlanEditor extends Component
     public ?int $balanceFrom = null;
 
     public ?int $balanceTo = null;
+
+    public ?TemporaryUploadedFile $raporFile = null;
+
+    /**
+     * Baris rekomendasi rapor yang belum ada di draf hasil
+     * impor terakhir (daftar usulan; hilang saat halaman
+     * dimuat ulang — impor ulang untuk memunculkannya lagi).
+     *
+     * @var array<int, array{benahi:?string, penjelasan:?string, kegiatan:?string, uraian:string, bulan:?string, jumlah:?float, satuan:?string, harga:?float, activity_code:?string, account_code:?string}>
+     */
+    public array $raporUsulan = [];
+
+    /** Sumber item pada formulir tambah item: manual/rapor. */
+    public string $newSource = 'manual';
+
+    /** Indeks usulan rapor yang sedang dipakai pada formulir. */
+    public ?int $pendingUsulanIndex = null;
 
     public function mount(int $planId, RkasPlanBalancerService $balancer): void
     {
@@ -174,13 +199,97 @@ class RkasPlanEditor extends Component
                 'unit' => $this->newUnit,
                 'unit_price' => $price,
                 'volumes' => $volumes,
+                'source' => $this->newSource,
             ], (int) auth()->id());
-            session()->flash('success', 'Item manual ditambahkan ke rencana.');
+            session()->flash('success', $this->newSource === 'rapor'
+                ? 'Item dari usulan Rapor Pendidikan ditambahkan ke rencana.'
+                : 'Item manual ditambahkan ke rencana.');
+            if ($this->pendingUsulanIndex !== null) {
+                unset($this->raporUsulan[$this->pendingUsulanIndex]);
+                $this->raporUsulan = array_values($this->raporUsulan);
+            }
             $this->resetNewItem();
             $this->syncItemState();
             $this->dispatch('rkas-plan-changed');
         } catch (ValidationException $exception) {
             session()->flash('error', $exception->errors()['item'][0] ?? $exception->errors()['plan'][0] ?? 'Item manual tidak dapat ditambahkan.');
+        }
+    }
+
+    /**
+     * Impor file hasil aplikasi rekomendasi Rapor
+     * Pendidikan: item draf yang cocok ditandai prioritas,
+     * baris yang belum ada di draf menjadi daftar usulan.
+     */
+    public function importRapor(RkasPlanRaporService $rapor): void
+    {
+        $plan = $this->plan();
+        if ($plan === null) {
+            return;
+        }
+
+        $this->validate([
+            'raporFile' => ['required', 'file', 'mimes:xlsx,xls', 'max:10240'],
+        ]);
+
+        try {
+            $result = $rapor->importAndFlag($plan, (string) $this->raporFile->getRealPath(), (int) auth()->id());
+            $this->raporUsulan = $result['unmatched'];
+            $this->pendingUsulanIndex = null;
+            $this->raporFile = null;
+            session()->flash('success', 'Impor Rapor Pendidikan selesai: '.$result['matched'].' dari '.$result['rows'].
+                ' baris rekomendasi cocok dengan item draf ('.$result['flagged'].' item baru ditandai prioritas); '.
+                count($result['unmatched']).' baris belum ada di draf dan tampil sebagai usulan.');
+            $this->syncItemState();
+            $this->dispatch('rkas-plan-changed');
+        } catch (ValidationException $exception) {
+            session()->flash('error', $exception->errors()['rapor'][0] ?? $exception->errors()['plan'][0] ?? 'File rekomendasi tidak dapat diimpor.');
+        }
+    }
+
+    /**
+     * Pakai satu usulan rapor pada formulir tambah item:
+     * uraian, satuan, harga, dan volume bulan terisi dari
+     * file; kegiatan + rekening tetap dipilih operator.
+     */
+    public function useUsulan(int $index, RkasPlanRaporService $rapor): void
+    {
+        $usulan = $this->raporUsulan[$index] ?? null;
+        if ($usulan === null) {
+            return;
+        }
+
+        $this->newDescription = mb_substr($usulan['uraian'], 0, 255);
+        $this->newUnit = $usulan['satuan'] !== null && $usulan['satuan'] !== '' ? mb_substr($usulan['satuan'], 0, 40) : '';
+        $this->newUnitPrice = $usulan['harga'] !== null && $usulan['harga'] > 0
+            ? number_format($usulan['harga'], 0, ',', '.')
+            : '';
+        $this->newVolumes = array_fill(1, 12, '');
+        $month = $rapor->monthNumber($usulan['bulan']);
+        if ($month !== null && $usulan['jumlah'] !== null && $usulan['jumlah'] > 0) {
+            $this->newVolumes[$month] = rtrim(rtrim(number_format($usulan['jumlah'], 2, ',', '.'), '0'), ',');
+        }
+        $this->newSource = 'rapor';
+        $this->pendingUsulanIndex = $index;
+        $this->resetValidation();
+        session()->flash('success', 'Usulan rapor terisi pada formulir Tambah Item Manual. Pilih kegiatan dan rekening, periksa harga serta volume, lalu tekan Tambah Item.');
+    }
+
+    /** Hidup/matikan penanda prioritas rapor satu item. */
+    public function togglePriority(int $id, RkasPlanRaporService $rapor): void
+    {
+        $item = $this->itemById($id);
+        if ($item === null) {
+            return;
+        }
+        try {
+            $updated = $rapor->togglePriority($item, (int) auth()->id());
+            session()->flash('success', $updated->priority_flag
+                ? 'Item "'.$updated->description.'" ditandai prioritas Rapor Pendidikan.'
+                : 'Penanda prioritas Rapor Pendidikan pada item "'.$updated->description.'" dihapus.');
+            $this->dispatch('rkas-plan-changed');
+        } catch (ValidationException $exception) {
+            session()->flash('error', $exception->errors()['plan'][0] ?? 'Penanda prioritas tidak dapat diubah.');
         }
     }
 
@@ -274,12 +383,13 @@ class RkasPlanEditor extends Component
         }
     }
 
-    public function render(RkasPlanBalancerService $balancer, RkasPlanItemService $items, RkasPlanJuknisMapper $juknis): View
+    public function render(RkasPlanBalancerService $balancer, RkasPlanItemService $items, RkasPlanJuknisMapper $juknis, RkasPlanRaporService $rapor): View
     {
         $plan = $this->plan();
         $summary = $plan !== null ? $balancer->quarterSummary($plan) : null;
         $issues = $plan !== null ? $items->completenessIssues($plan) : [];
         $juknisSummary = $plan !== null ? $juknis->summary($plan) : null;
+        $raporSummary = $plan !== null ? $rapor->prioritySummary($plan) : null;
         $master = $plan !== null ? $items->masterOptions($plan) : ['activities' => [], 'accounts' => []];
 
         $moveSuggestion = null;
@@ -297,6 +407,7 @@ class RkasPlanEditor extends Component
             'summary' => $summary,
             'issues' => $issues,
             'juknis' => $juknisSummary,
+            'rapor' => $raporSummary,
             'master' => $master,
             'moveSuggestion' => $moveSuggestion,
             'splitSuggestion' => $splitSuggestion,
@@ -377,6 +488,8 @@ class RkasPlanEditor extends Component
         $this->newUnit = '';
         $this->newUnitPrice = '';
         $this->newVolumes = array_fill(1, 12, '');
+        $this->newSource = 'manual';
+        $this->pendingUsulanIndex = null;
         $this->resetValidation();
     }
 

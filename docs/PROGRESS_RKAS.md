@@ -5,6 +5,28 @@
 > Dipecah dari `CURRENT_PROGRESS.md` pada 2026-10-11 agar tiap file di bawah batas 128KB konektor GitHub.
 > Urutan kronologis terbalik (terbaru di atas), sesuai file induk. Status terbaru selalu di `CURRENT_PROGRESS.md`.
 
+## Perencanaan RKAS tahun berikutnya — Tahap 6 (2026-12-05)
+
+Status: **FUNCTIONAL PASS (focused)**.
+
+Prioritas Rapor Pendidikan pada editor Perencanaan RKAS:
+`RkasPlanRaporService` mengimpor file Excel hasil aplikasi
+rekomendasi (sheet ARKAS, deteksi header toleran), mencocokkan
+baris ke item draf lewat kemiripan nama kegiatan + uraian
+(file rekomendasi tidak membawa kode kegiatan/rekening),
+menandai item cocok `priority_flag`, dan menyajikan baris
+yang belum ada di draf sebagai usulan yang dapat dipakai
+operator menjadi item baru (`source=rapor`) lewat formulir
+Tambah Item Manual. Toggle penanda manual per item tersedia.
+Badge "Prioritas Rapor" + ringkasan "N item prioritas rapor
+senilai Rp X (Y% pagu)"; murni informatif — tidak mengubah
+angka, tidak memengaruhi validasi triwulan/juknis, tidak
+memblokir finalisasi; rencana final menolak impor + toggle.
+`RkasPlanRaporTest` 9/44; regresi gabungan RkasPlan* 45/292.
+QA data asli salinan lokal: 128 item, 3 cocok ditandai,
+2 usulan, total draf tetap Rp 216.000.000; rencana QA
+dihapus. Detail di `CURRENT_PROGRESS.md`.
+
 ## Perencanaan RKAS tahun berikutnya — Tahap 5 (2026-12-05)
 
 Status: **FUNCTIONAL PASS (focused)**.

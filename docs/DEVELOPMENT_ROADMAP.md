@@ -22,13 +22,15 @@ sama rata, rekomendasi dari data tahun sebelumnya, validasi juknis
 sebagai rekomendasi. **Tahap 1 (fondasi data + pagu), Tahap 2
 (rekomendasi tahun lalu), Tahap 3 (editor + distribusi sama
 rata), Tahap 4 (validasi juknis 20/20/20 memblokir
-finalisasi), dan Tahap 5 (ekspor Excel Kertas Kerja +
-Input ARKAS) selesai** dengan focused verification
-(`RkasPlanTest` 8/26, `RkasPlanRecommendationTest` 7/58,
-`RkasPlanEditorTest` 8/58, `RkasPlanJuknisTest` 8/42,
-`RkasPlanExcelTest` 5 tes);
-tahap berikutnya: prioritas Rapor Pendidikan, SSH
-(menyusul menunggu dinas).
+finalisasi), Tahap 5 (ekspor Excel Kertas Kerja +
+Input ARKAS), dan Tahap 6 (prioritas Rapor Pendidikan:
+impor hasil aplikasi rekomendasi, penanda item, usulan
+rapor — murni informatif) selesai** dengan focused
+verification (`RkasPlanTest` 8/26,
+`RkasPlanRecommendationTest` 7/58, `RkasPlanEditorTest`
+8/58, `RkasPlanJuknisTest` 8/42, `RkasPlanExcelTest`
+5 tes, `RkasPlanRaporTest` 9/44);
+tahap berikutnya: SSH (menyusul menunggu dinas).
 Detail status/evidence di `CURRENT_PROGRESS.md`.
 
 ## RKAS — perbandingan revisi, kesegaran mirror, dan ekspor paket (2026-09-28)
