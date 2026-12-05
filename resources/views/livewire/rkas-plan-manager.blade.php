@@ -70,6 +70,7 @@
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <x-ui.button type="button" wire:click="openEditor({{ $plan->id }})">Buka Editor</x-ui.button>
+                        <x-ui.button :href="route('rkas-plan.excel', $plan->id)" variant="secondary">Unduh Excel</x-ui.button>
                         @if ($plan->isDraft())
                             <x-ui.button type="button" variant="secondary" wire:click="copyRecommendation({{ $plan->id }})" wire:confirm="Salin rekomendasi item dari tahun sebelumnya? Item tahun lalu yang sudah tersalin akan diganti; item manual tidak disentuh.">
                                 Salin dari tahun {{ $plan->baseFiscalYear?->year ?? 'sebelumnya' }}

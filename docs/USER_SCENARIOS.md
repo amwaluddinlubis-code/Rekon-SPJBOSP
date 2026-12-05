@@ -230,8 +230,19 @@ aktif bila kelengkapan lulus (semua item punya rekening,
 satuan, harga; tidak ada triwulan kosong), akumulasi keempat
 triwulan tepat sama, dan ketiga batas juknis terpenuhi —
 finalisasi terblokir selama ada pelanggaran juknis; rencana
-final tampil baca-saja. Ekspor Excel menyusul pada tahap
-berikutnya.
+final tampil baca-saja. Tombol **"Unduh Excel"** (pada daftar
+rencana dan editor) mengunduh satu berkas XLSX dua sheet:
+sheet **"Rencana RKAS {tahun}"** bentuk Kertas Kerja (kop
+sekolah, tabel hierarkis dengan kolom per bulan dan akumulasi
+triwulan, baris JUMLAH vs Target Pagu/4 beserta selisihnya,
+ringkasan juknis, dan blok tanda tangan) untuk bahan
+musyawarah/cetak, dan sheet **"Input ARKAS"** bentuk datar
+(satu baris per item-per-bulan yang volumenya > 0) sebagai
+bekal menyalin manual ke ARKAS Online. Rencana yang masih
+draf berpenanda "DRAF — BELUM FINAL" pada sheet Kertas Kerja
+dan angka selisih/juknisnya ditampilkan apa adanya; rencana
+final terunduh bersih tanpa penanda. Setiap unduhan tercatat
+audit.
 
 ---
 

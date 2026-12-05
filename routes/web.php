@@ -237,6 +237,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/penganggaran-rkas/audit-mirror', ArkasMirrorAuditController::class)->name('rkas-budget.audit');
         Route::view('/penganggaran-rkas/simulasi', 'rkas-budget.simulate')->name('rkas-budget.simulate');
         Route::get('/perencanaan-rkas', RkasPlanController::class)->name('rkas-plan.index');
+        Route::get('/perencanaan-rkas/{id}/excel', [RkasPlanController::class, 'excel'])->whereNumber('id')->name('rkas-plan.excel');
         Route::get('/penganggaran-rkas/saran', RkasPlanningSuggestionController::class)->name('rkas-planning.index');
         Route::get('/penganggaran-rkas/saran/unduh/{modul}', [RkasPlanningSuggestionController::class, 'export'])->name('rkas-planning.export');
         Route::get('/penganggaran-rkas/laporan/{scope}/preview', [RkasReportController::class, 'preview'])->name('rkas-reports.preview');

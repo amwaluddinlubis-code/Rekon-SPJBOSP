@@ -1,5 +1,57 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Perencanaan RKAS tahun berikutnya — Tahap 5: ekspor Excel (2026-12-05)
+
+- **Tahap 5 selesai**: ekspor Excel rencana RKAS lewat
+  service baru `RkasPlanExcelService` (pola
+  `RkasReportExcelService` + `RpdDisbursementExcelService`).
+  Satu berkas XLSX dua sheet: **"Rencana RKAS {tahun}"**
+  bentuk Kertas Kerja (kop surat dari Pengaturan Sekolah,
+  judul + tahun anggaran + sumber dana + pagu, tabel
+  hierarkis Program → Sub Program → Kegiatan → item dengan
+  kolom per bulan + akumulasi TW1–TW4, baris JUMLAH vs
+  Target Pagu/4 + Selisih, ringkasan juknis tiga persentase
+  vs batas, blok tanda tangan Komite/Kepala Sekolah/
+  Bendahara dari profil sekolah) dan **"Input ARKAS"**
+  bentuk datar siap salin manual ke ARKAS Online (satu
+  baris per item-per-bulan bervolume > 0: Program, Sub
+  Program, Kegiatan, Kode Rekening, Uraian, Volume, Satuan,
+  Harga Satuan, Jumlah, Bulan, Triwulan).
+- **Rumus Excel**: jumlah triwulan item = jumlah 3 bulan;
+  subtotal kelompok, JUMLAH, Selisih, jumlah + persentase
+  juknis semuanya rumus atas sel item (bukan angka mati).
+  Semua sel teks ditulis literal (`TYPE_STRING`) agar
+  uraian diawali `=` tidak menjadi formula dan kode
+  rekening tetap teks. File sementara dibersihkan saat
+  gagal; unduhan menghapus file sesudah terkirim.
+- **Penanda draf**: rencana berstatus draf berpenanda
+  "DRAF — BELUM FINAL" pada judul sheet Kertas Kerja dan
+  ringkasan selisih/juknis ditampilkan apa adanya; rencana
+  final ekspor bersih tanpa penanda.
+- **Jalur unduh**: route baru `GET /perencanaan-rkas/{id}/excel`
+  (`rkas-plan.excel`, `RkasPlanController::excel`) dengan
+  tombol **"Unduh Excel"** pada daftar rencana dan editor;
+  ekspor tercatat audit (`rkas_plan`/`export`). Rencana
+  hanya dapat diakses pada database sekolah aktif.
+- **Tes**: `RkasPlanExcelTest` 5 tes hijau (hierarki +
+  rumus + total seimbang = Pagu/4 per triwulan; ringkasan
+  juknis cocok dengan mapper; sheet Input ARKAS hanya
+  bulan bervolume > 0; penanda DRAF ada pada draf dan
+  tidak ada pada final + teks `=` tetap literal; route
+  mengunduh berkas + audit tercatat); regresi
+  `RkasPlanTest` 8/26, `RkasPlanRecommendationTest` 7/58,
+  `RkasPlanEditorTest` 8/58, `RkasPlanJuknisTest` 8/42,
+  RkasPlanning 5/24, WebRouteSmoke 6/8 — gabungan 47/280
+  hijau; Pint + diff-check bersih. QA data asli salinan
+  lokal (salinan 2026 → rencana 2027, pagu Rp 216.000.000,
+  128 item): JUMLAH Excel tepat Rp 216.000.000, akumulasi
+  TW1–TW4 masing-masing tepat Rp 54.000.000 (selisih 0),
+  juknis Excel = service (Honor 0,00%, Pemeliharaan
+  14,01%, Buku Modal 22,73%), sheet Input ARKAS 248 baris
+  = jumlah item-bulan bervolume > 0; rencana QA dihapus
+  kembali. QA visual browser tidak ditempuh (verifikasi
+  lewat feature test + QA service pada data asli).
+
 ## Perencanaan RKAS tahun berikutnya — Tahap 4: validasi juknis 20/20/20 (2026-12-05)
 
 - **Tahap 4 selesai**: validasi juknis pada editor Perencanaan

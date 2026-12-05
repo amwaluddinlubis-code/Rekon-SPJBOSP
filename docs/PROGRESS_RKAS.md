@@ -5,6 +5,35 @@
 > Dipecah dari `CURRENT_PROGRESS.md` pada 2026-10-11 agar tiap file di bawah batas 128KB konektor GitHub.
 > Urutan kronologis terbalik (terbaru di atas), sesuai file induk. Status terbaru selalu di `CURRENT_PROGRESS.md`.
 
+## Perencanaan RKAS tahun berikutnya — Tahap 5 (2026-12-05)
+
+Status: **FUNCTIONAL PASS (focused)**.
+
+Ekspor Excel rencana RKAS: `RkasPlanExcelService`
+menghasilkan satu XLSX dua sheet — "Rencana RKAS {tahun}"
+bentuk Kertas Kerja (kop surat, hierarki
+Program/Sub/Kegiatan/item, kolom bulan + akumulasi
+TW1–TW4, JUMLAH vs Target Pagu/4 + Selisih, ringkasan
+juknis, tanda tangan Komite/Kepala Sekolah/Bendahara) dan
+"Input ARKAS" datar per item-per-bulan bervolume > 0 siap
+salin manual ke ARKAS Online. Subtotal/total/selisih dan
+jumlah+persentase juknis adalah rumus Excel atas sel item;
+sel teks literal agar `=` tidak menjadi formula. Rencana
+draf berpenanda "DRAF — BELUM FINAL"; final bersih.
+Unduhan lewat route `rkas-plan.excel`
+(`RkasPlanController::excel`, tercatat audit `export`),
+tombol "Unduh Excel" pada daftar rencana dan editor.
+
+Evidence: `tests/Feature/RkasPlanExcelTest.php` 5 passed;
+regresi `RkasPlanTest` 8/26, `RkasPlanRecommendationTest`
+7/58, `RkasPlanEditorTest` 8/58, `RkasPlanJuknisTest`
+8/42, RkasPlanning 5/24, WebRouteSmoke 6/8 — gabungan
+47/280 hijau; Pint + diff-check bersih; QA data asli
+salinan lokal (128 item, Rp 216 jt): JUMLAH tepat
+Rp 216.000.000, TW1–TW4 tepat Rp 54.000.000, juknis Excel
+= service, Input ARKAS 248 baris, rencana QA dihapus
+kembali. Detail status di `CURRENT_PROGRESS.md`.
+
 ## Perencanaan RKAS tahun berikutnya — Tahap 4 (2026-12-05)
 
 Status: **FUNCTIONAL PASS (focused)**.

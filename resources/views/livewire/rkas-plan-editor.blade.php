@@ -24,7 +24,10 @@
                     · Target per triwulan {{ \App\Support\SpjDisplay::rupiah($plan->quarterTarget()) }}
                     · {{ $plan->items->count() }} item
                 </span>
-                <x-ui.button type="button" variant="secondary" class="ml-auto" wire:click="closeEditor">Tutup Editor</x-ui.button>
+                <span class="ml-auto flex flex-wrap gap-2">
+                    <x-ui.button :href="route('rkas-plan.excel', $plan->id)" variant="secondary">Unduh Excel</x-ui.button>
+                    <x-ui.button type="button" variant="secondary" wire:click="closeEditor">Tutup Editor</x-ui.button>
+                </span>
             </div>
         </x-ui.form-section>
 
