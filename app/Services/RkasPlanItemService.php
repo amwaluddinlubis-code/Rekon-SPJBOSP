@@ -23,6 +23,7 @@ class RkasPlanItemService
     public function __construct(
         private readonly OperationalAuditService $audit,
         private readonly ArkasActivityHierarchyResolver $hierarchy,
+        private readonly RkasPlanJuknisMapper $juknis,
     ) {}
 
     /**
@@ -87,6 +88,7 @@ class RkasPlanItemService
             'unit_price' => round($unitPrice, 2),
             ...$volumes,
             'source' => 'manual',
+            'juknis_component' => $this->juknis->componentFor($account['code']),
             'sort_order' => (int) $plan->items()->max('sort_order') + 1,
         ]);
 

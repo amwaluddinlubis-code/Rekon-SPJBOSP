@@ -146,14 +146,26 @@ class RkasPlanTest extends TestCase
             $this->assertTrue($plan->fresh()->isDraft());
         }
 
-        // Satu item: 10.000.000 per bulan x 3 bulan = 30.000.000 per
-        // triwulan, tepat sama dengan target Pagu/4.
+        // Dua item: 10.000.000 per bulan x 3 bulan = 30.000.000 per
+        // triwulan, tepat sama dengan target Pagu/4. Buku modal
+        // 30 jt (25% pagu) agar lulus juknis min 20%.
         RkasPlanItem::query()->create([
             'rkas_plan_id' => $plan->id,
             'account_code' => '5.1.02.01.01.0024',
             'description' => 'ATK',
             'unit' => 'paket',
-            'unit_price' => 10000000,
+            'unit_price' => 7500000,
+            'vol_b01' => 1, 'vol_b02' => 1, 'vol_b03' => 1, 'vol_b04' => 1,
+            'vol_b05' => 1, 'vol_b06' => 1, 'vol_b07' => 1, 'vol_b08' => 1,
+            'vol_b09' => 1, 'vol_b10' => 1, 'vol_b11' => 1, 'vol_b12' => 1,
+            'source' => 'manual',
+        ]);
+        RkasPlanItem::query()->create([
+            'rkas_plan_id' => $plan->id,
+            'account_code' => '5.2.05.01.01.0001',
+            'description' => 'Buku Perpustakaan',
+            'unit' => 'eksemplar',
+            'unit_price' => 2500000,
             'vol_b01' => 1, 'vol_b02' => 1, 'vol_b03' => 1, 'vol_b04' => 1,
             'vol_b05' => 1, 'vol_b06' => 1, 'vol_b07' => 1, 'vol_b08' => 1,
             'vol_b09' => 1, 'vol_b10' => 1, 'vol_b11' => 1, 'vol_b12' => 1,
@@ -186,7 +198,17 @@ class RkasPlanTest extends TestCase
                 'account_code' => '5.1.02.01.01.0024',
                 'description' => 'Item',
                 'unit' => 'paket',
-                'unit_price' => 1000000,
+                'unit_price' => 750000,
+                'vol_b01' => 1, 'vol_b04' => 1, 'vol_b07' => 1, 'vol_b10' => 1,
+                'source' => 'manual',
+            ]);
+            // Buku modal 1 jt (25% pagu) agar lulus juknis min 20%.
+            RkasPlanItem::query()->create([
+                'rkas_plan_id' => $plan->id,
+                'account_code' => '5.2.05.01.01.0001',
+                'description' => 'Buku',
+                'unit' => 'eksemplar',
+                'unit_price' => 250000,
                 'vol_b01' => 1, 'vol_b04' => 1, 'vol_b07' => 1, 'vol_b10' => 1,
                 'source' => 'manual',
             ]);

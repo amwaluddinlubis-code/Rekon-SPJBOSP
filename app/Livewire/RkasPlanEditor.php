@@ -6,6 +6,7 @@ use App\Models\RkasPlan;
 use App\Models\RkasPlanItem;
 use App\Services\RkasPlanBalancerService;
 use App\Services\RkasPlanItemService;
+use App\Services\RkasPlanJuknisMapper;
 use App\Services\RkasPlanService;
 use App\Support\SpjDisplay;
 use Illuminate\Contracts\View\View;
@@ -273,11 +274,12 @@ class RkasPlanEditor extends Component
         }
     }
 
-    public function render(RkasPlanBalancerService $balancer, RkasPlanItemService $items): View
+    public function render(RkasPlanBalancerService $balancer, RkasPlanItemService $items, RkasPlanJuknisMapper $juknis): View
     {
         $plan = $this->plan();
         $summary = $plan !== null ? $balancer->quarterSummary($plan) : null;
         $issues = $plan !== null ? $items->completenessIssues($plan) : [];
+        $juknisSummary = $plan !== null ? $juknis->summary($plan) : null;
         $master = $plan !== null ? $items->masterOptions($plan) : ['activities' => [], 'accounts' => []];
 
         $moveSuggestion = null;
@@ -294,11 +296,12 @@ class RkasPlanEditor extends Component
             'tree' => $plan !== null ? $this->buildTree($plan) : [],
             'summary' => $summary,
             'issues' => $issues,
+            'juknis' => $juknisSummary,
             'master' => $master,
             'moveSuggestion' => $moveSuggestion,
             'splitSuggestion' => $splitSuggestion,
             'largestItems' => $largestItems,
-            'canFinalize' => $plan !== null && $plan->isDraft() && $issues === [] && $plan->quartersBalanced(),
+            'canFinalize' => $plan !== null && $plan->isDraft() && $issues === [] && $plan->quartersBalanced() && ($juknisSummary['passes'] ?? false),
         ]);
     }
 

@@ -5,6 +5,33 @@
 > Dipecah dari `CURRENT_PROGRESS.md` pada 2026-10-11 agar tiap file di bawah batas 128KB konektor GitHub.
 > Urutan kronologis terbalik (terbaru di atas), sesuai file induk. Status terbaru selalu di `CURRENT_PROGRESS.md`.
 
+## Perencanaan RKAS tahun berikutnya — Tahap 4 (2026-12-05)
+
+Status: **FUNCTIONAL PASS (focused)**.
+
+Validasi juknis 20/20/20 pada Perencanaan RKAS:
+`RkasPlanJuknisMapper` memetakan kode rekening → komponen
+(Honor pola `5.1.02.02.01.002X` maks 20%, Pemeliharaan
+Sarpras `5.1.02.03.*` maks 20%, Penyediaan Buku Modal
+`5.2.05.XX.XX.XX` min 20%) dengan aturan tersimpan di
+tabel `rkas_plan_juknis_rules` (migrasi sekolah
+`2026_12_05_000003`, dapat diedit tanpa mengubah kode;
+UI edit belum dibuat). Snapshot `juknis_component` diisi
+saat salin rekomendasi dan tambah item manual; item lama
+di-backfill migrasi. Panel persentase tampil langsung di
+editor; finalisasi terblokir bila ada pelanggaran
+(`RkasPlanService::finalize()`). Fixture finalisasi pada
+test lama disesuaikan menjadi patuh juknis.
+
+Evidence: `tests/Feature/RkasPlanJuknisTest.php` 8 passed /
+42 assertions; regresi `RkasPlanTest` 8/26,
+`RkasPlanRecommendationTest` 7/58, `RkasPlanEditorTest`
+8/58, RkasPlanning 5/24, WebRouteSmoke 6/8 — gabungan
+42/216 hijau; Pint + diff-check bersih; QA data asli
+salinan lokal: Honor 0,00%, Pemeliharaan 14,01%, Buku
+Modal 22,73% (lulus), rencana QA dihapus kembali. Detail
+status di `CURRENT_PROGRESS.md`.
+
 ## Perencanaan RKAS tahun berikutnya — Tahap 3 (2026-12-05)
 
 Status: **FUNCTIONAL PASS (focused)**.

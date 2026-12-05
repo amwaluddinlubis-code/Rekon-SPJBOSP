@@ -375,12 +375,19 @@ class RkasPlanRecommendationTest extends TestCase
         $service = app(RkasPlanRecommendationService::class);
         $service->copyFromBaseYear($plan, $this->actor->id);
 
-        // Seimbangkan manual agar bisa difinalkan: kosongkan item lalu
-        // buat satu item rata 1.000.000/bulan pada pagu 12.000.000.
+        // Seimbangkan manual agar bisa difinalkan: dua item rata
+        // 750.000 + 250.000 per bulan pada pagu 12.000.000 (buku
+        // modal 25% agar lulus juknis min 20%).
         $plans = app(RkasPlanService::class);
         $balanced = $plans->create(['fiscal_year_id' => $this->year2027->id, 'pagu' => 12000000], $this->actor->id);
         RkasPlanItem::query()->create([
-            'rkas_plan_id' => $balanced->id, 'account_code' => '5.1.02.01.01.0024', 'description' => 'Rata', 'unit' => 'paket', 'unit_price' => 1000000,
+            'rkas_plan_id' => $balanced->id, 'account_code' => '5.1.02.01.01.0024', 'description' => 'Rata', 'unit' => 'paket', 'unit_price' => 750000,
+            'vol_b01' => 1, 'vol_b02' => 1, 'vol_b03' => 1, 'vol_b04' => 1, 'vol_b05' => 1, 'vol_b06' => 1,
+            'vol_b07' => 1, 'vol_b08' => 1, 'vol_b09' => 1, 'vol_b10' => 1, 'vol_b11' => 1, 'vol_b12' => 1,
+            'source' => 'manual',
+        ]);
+        RkasPlanItem::query()->create([
+            'rkas_plan_id' => $balanced->id, 'account_code' => '5.2.05.01.01.0001', 'description' => 'Buku', 'unit' => 'eksemplar', 'unit_price' => 250000,
             'vol_b01' => 1, 'vol_b02' => 1, 'vol_b03' => 1, 'vol_b04' => 1, 'vol_b05' => 1, 'vol_b06' => 1,
             'vol_b07' => 1, 'vol_b08' => 1, 'vol_b09' => 1, 'vol_b10' => 1, 'vol_b11' => 1, 'vol_b12' => 1,
             'source' => 'manual',

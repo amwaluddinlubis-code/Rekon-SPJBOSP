@@ -20,6 +20,7 @@ class RkasPlanService
     public function __construct(
         private readonly OperationalAuditService $audit,
         private readonly RkasPlanItemService $items,
+        private readonly RkasPlanJuknisMapper $juknis,
     ) {}
 
     /**
@@ -138,8 +139,11 @@ class RkasPlanService
     /**
      * Finalkan rencana: kelengkapan wajib lulus (item memiliki
      * rekening/satuan/harga, tidak ada triwulan kosong),
-     * akumulasi keempat triwulan wajib tepat pagu/4, dan hanya
-     * satu rencana final per tahun + sumber dana.
+     * akumulasi keempat triwulan wajib tepat pagu/4, batas
+     * juknis tidak boleh dilanggar (Honor maks 20%,
+     * Pemeliharaan Sarpras maks 20%, Penyediaan Buku Modal
+     * min 20% — keputusan Wilda), dan hanya satu rencana
+     * final per tahun + sumber dana.
      *
      * @throws ValidationException
      */
@@ -158,6 +162,13 @@ class RkasPlanService
         if (! $plan->quartersBalanced()) {
             throw ValidationException::withMessages([
                 'plan' => 'Akumulasi tiap triwulan belum sama dengan target Pagu/4; rencana belum dapat difinalkan.',
+            ]);
+        }
+
+        $violations = $this->juknis->violations($plan);
+        if ($violations !== []) {
+            throw ValidationException::withMessages([
+                'plan' => 'Rencana melanggar batas juknis: '.implode(' ', $violations),
             ]);
         }
 

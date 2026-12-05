@@ -1,5 +1,62 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Perencanaan RKAS tahun berikutnya — Tahap 4: validasi juknis 20/20/20 (2026-12-05)
+
+- **Tahap 4 selesai**: validasi juknis pada editor Perencanaan
+  RKAS. Service baru `RkasPlanJuknisMapper` memetakan kode
+  rekening → komponen (Honor pola `5.1.02.02.01.002X` maks
+  20%, Pemeliharaan Sarpras `5.1.02.03.*` maks 20%,
+  Penyediaan Buku Modal `5.2.05.XX.XX.XX` min 20% —
+  keputusan Wilda 2026-12-05) mengikuti pola klasifikasi
+  yang sudah terverifikasi (`bpkBelanjaCategory()`: awalan
+  kode + null untuk yang tak terpetakan). Aturan disimpan
+  pada tabel baru `rkas_plan_juknis_rules` (database sekolah,
+  migrasi `2026_12_05_000003`, model `RkasPlanJuknisRule`):
+  komponen, label, tipe cocok (awalan/kode persis), pola,
+  batas persen + arah maks/min, urutan periksa, aktif —
+  dapat diedit tanpa mengubah kode (pola
+  `account_hierarchies`); nilai bawaan diisi migrasi, dan
+  mapper jatuh ke aturan bawaan yang sama bila tabel
+  kosong. UI edit aturan belum dibuat (di luar lingkup
+  tahap ini; edit lewat database).
+- **Snapshot komponen per item**: kolom `juknis_component`
+  kini diisi saat item disalin dari rekomendasi
+  (`RkasPlanRecommendationService`) dan saat item manual
+  ditambah (`RkasPlanItemService`), agar angka validasi
+  stabil dan dapat diaudit; item lama di-backfill migrasi
+  yang sama, dan item tanpa snapshot dipetakan langsung
+  dari kode rekeningnya saat ringkasan dihitung.
+- **Panel juknis di editor** (bagian Validasi & Finalisasi):
+  persentase ketiga komponen terhadap pagu tampil langsung
+  saat mengedit (jumlah seluruh bulan item berkomponen ÷
+  pagu), beserta jumlah item tak terpetakan. Selama draf
+  pelanggaran tampil sebagai peringatan; **tombol Finalkan
+  terblokir dan `RkasPlanService::finalize()` menolak**
+  bila Honor > 20%, Pemeliharaan > 20%, atau Buku Modal
+  < 20% (juknis tidak boleh dilanggar).
+- **Fixture test lama disesuaikan**: finalisasi yang
+  seharusnya berhasil pada `RkasPlanTest`,
+  `RkasPlanRecommendationTest`, dan `RkasPlanEditorTest`
+  kini memakai campuran item yang patuh juknis (buku modal
+  ≥ 20%) — perilaku baru memang menolak finalisasi yang
+  melanggar.
+- **Tes**: `RkasPlanJuknisTest` 8 tes/42 assertion hijau
+  (batas pola 002X dan kode mirip bukan honor; 5.2.02
+  bukan buku modal; blokir final untuk ketiga pelanggaran;
+  final lulus saat patuh; persentase berubah saat
+  volume/harga diubah; snapshot terisi saat salin +
+  tambah manual; aturan dapat diedit lewat tabel);
+  regresi `RkasPlanTest` 8/26, `RkasPlanRecommendationTest`
+  7/58, `RkasPlanEditorTest` 8/58, RkasPlanning 5/24,
+  WebRouteSmoke 6/8 — gabungan 42/216 hijau; Pint +
+  diff-check bersih. QA data asli salinan lokal (salinan
+  2026 → rencana 2027, pagu Rp 216.000.000, 128 item):
+  Honor Rp 0 (0,00%), Pemeliharaan Sarpras Rp 30.265.000
+  (14,01%), Buku Modal Rp 49.098.000 (22,73%), tak
+  terpetakan 83 item Rp 136.637.000 — lulus juknis;
+  rencana QA dihapus kembali. QA visual browser tidak
+  ditempuh (verifikasi lewat feature test + QA service).
+
 ## Perencanaan RKAS tahun berikutnya — Tahap 3: editor + distribusi sama rata (2026-12-05)
 
 - **Tahap 3 selesai**: tombol **"Buka Editor"** pada daftar rencana

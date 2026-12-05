@@ -310,6 +310,33 @@
                     <p class="text-sm font-semibold text-amber-700">Akumulasi triwulan belum sama dengan target Pagu/4 — gunakan editor atau penyeimbang di atas.</p>
                 @endif
 
+                @if ($juknis !== null)
+                    <div>
+                        <p class="text-sm font-semibold text-[var(--ui-fg-strong)]">Validasi Juknis (dari pagu)</p>
+                        <ul class="mt-1 space-y-1 text-sm">
+                            @foreach ($juknis['components'] as $component)
+                                <li class="flex flex-wrap items-baseline gap-x-2">
+                                    <span class="font-medium text-[var(--ui-fg-strong)]">{{ $component['label'] }}:</span>
+                                    <span class="text-[var(--ui-fg-muted)]">{{ \App\Support\SpjDisplay::rupiah($component['amount']) }} ({{ number_format($component['percent'], 2, ',', '.') }}% · {{ $component['direction'] === 'min' ? 'min' : 'maks' }} {{ rtrim(rtrim(number_format($component['limit'], 2, ',', '.'), '0'), ',') }}%)</span>
+                                    @if ($component['violated'])
+                                        <span class="font-semibold text-rose-700">{{ $component['direction'] === 'min' ? 'Di bawah batas — finalisasi terblokir' : 'Melebihi batas — finalisasi terblokir' }}</span>
+                                    @else
+                                        <span class="font-semibold text-emerald-700">Sesuai</span>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                        @if ($juknis['unmapped']['items'] > 0)
+                            <p class="mt-1 text-sm text-[var(--ui-fg-muted)]">{{ $juknis['unmapped']['items'] }} item di luar tiga komponen juknis ({{ \App\Support\SpjDisplay::rupiah($juknis['unmapped']['amount']) }}) tidak dihitung ke batas mana pun.</p>
+                        @endif
+                        @if ($juknis['passes'])
+                            <p class="mt-1 text-sm font-semibold text-emerald-700">Juknis lulus: ketiga komponen dalam batas.</p>
+                        @else
+                            <p class="mt-1 text-sm font-semibold text-rose-700">Juknis dilanggar: {{ implode(' ', $juknis['violations']) }} Rencana tidak dapat difinalkan selama pelanggaran ini ada.</p>
+                        @endif
+                    </div>
+                @endif
+
                 <div class="flex flex-wrap gap-2">
                     @if ($plan->isDraft())
                         <x-ui.button type="button" wire:click="finalize" :disabled="! $canFinalize" wire:confirm="Finalkan rencana ini? Rencana final terkunci dari perubahan.">Finalkan Rencana</x-ui.button>

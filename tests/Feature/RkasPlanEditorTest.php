@@ -83,7 +83,7 @@ class RkasPlanEditorTest extends TestCase
         ], $this->actor->id);
     }
 
-    private function makeItem(RkasPlan $plan, string $description, float $price, array $volumes): RkasPlanItem
+    private function makeItem(RkasPlan $plan, string $description, float $price, array $volumes, ?string $accountCode = null): RkasPlanItem
     {
         $attributes = [
             'rkas_plan_id' => $plan->id,
@@ -93,8 +93,8 @@ class RkasPlanEditorTest extends TestCase
             'sub_program_name' => 'Sub Program Sarana',
             'activity_code' => '05.08.01',
             'activity_name' => 'Pemeliharaan Prasarana',
-            'account_code' => '5.1.02.03.03.0010',
-            'account_name' => 'Belanja Pemeliharaan',
+            'account_code' => $accountCode ?? '5.1.02.01.01.0024',
+            'account_name' => 'Belanja ATK',
             'description' => $description,
             'unit' => 'paket',
             'unit_price' => $price,
@@ -324,7 +324,8 @@ class RkasPlanEditorTest extends TestCase
             $this->assertStringContainsString('belum sama', $exception->errors()['plan'][0]);
         }
 
-        $incomplete->update(['vol_b01' => 30]);
+        // Seimbang + buku modal 100% (lulus juknis min 20%): final.
+        $incomplete->update(['vol_b01' => 30, 'account_code' => '5.2.05.01.01.0001']);
         $service->finalize($plan->fresh(), $this->actor->id);
         $this->assertTrue($plan->fresh()->isFinal());
     }
@@ -333,7 +334,7 @@ class RkasPlanEditorTest extends TestCase
     {
         $this->seedMasterBaseYear();
         $plan = $this->makePlan();
-        $item = $this->makeItem($plan, 'Item Final', 1000000, [1 => 30, 4 => 30, 7 => 30, 10 => 30]);
+        $item = $this->makeItem($plan, 'Item Final', 1000000, [1 => 30, 4 => 30, 7 => 30, 10 => 30], '5.2.05.01.01.0001');
         app(RkasPlanService::class)->finalize($plan, $this->actor->id);
 
         $items = app(RkasPlanItemService::class);
@@ -372,7 +373,8 @@ class RkasPlanEditorTest extends TestCase
         $plan = $this->makePlan();
         $big = $this->makeItem($plan, 'Item A', 1000000, [1 => 40]);
         $this->makeItem($plan, 'Item B', 1000000, [4 => 20]);
-        $this->makeItem($plan, 'Item C', 1000000, [7 => 30]);
+        // Item C buku modal 30 jt (25% pagu) agar finalisasi lulus juknis.
+        $this->makeItem($plan, 'Item C', 1000000, [7 => 30], '5.2.05.01.01.0001');
         $this->makeItem($plan, 'Item D', 1000000, [10 => 30]);
 
         // Manager membuka editor.

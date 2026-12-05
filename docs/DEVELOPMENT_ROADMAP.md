@@ -20,10 +20,12 @@ sebelum diinput ke ARKAS Online — pagu manual per sekolah + sumber dana
 sama rata, rekomendasi dari data tahun sebelumnya, validasi juknis
 20/20/20 yang memblokir finalisasi, rekomendasi Rapor Pendidikan hanya
 sebagai rekomendasi. **Tahap 1 (fondasi data + pagu), Tahap 2
-(rekomendasi tahun lalu), dan Tahap 3 (editor + distribusi sama
-rata) selesai** dengan focused verification (`RkasPlanTest` 8/26,
-`RkasPlanRecommendationTest` 7/58, `RkasPlanEditorTest` 8/58);
-tahap berikutnya: validasi juknis, ekspor Excel, prioritas Rapor
+(rekomendasi tahun lalu), Tahap 3 (editor + distribusi sama
+rata), dan Tahap 4 (validasi juknis 20/20/20 memblokir
+finalisasi) selesai** dengan focused verification
+(`RkasPlanTest` 8/26, `RkasPlanRecommendationTest` 7/58,
+`RkasPlanEditorTest` 8/58, `RkasPlanJuknisTest` 8/42);
+tahap berikutnya: ekspor Excel, prioritas Rapor
 Pendidikan, SSH (menyusul menunggu dinas).
 Detail status/evidence di `CURRENT_PROGRESS.md`.
 

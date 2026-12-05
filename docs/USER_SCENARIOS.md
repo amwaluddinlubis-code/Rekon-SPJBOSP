@@ -218,11 +218,20 @@ kekurangan kuning). Panel **Penyeimbang Triwulan** memberi saran
 pindah item utuh atau pecah item dari triwulan kelebihan ke
 triwulan kekurangan — saran hanya pratinjau; perubahan diterapkan
 sesudah operator menekan Terapkan dan tercatat audit; total item
-tidak berubah oleh pindah/pecah. Tombol **Finalkan** di editor
-hanya aktif bila kelengkapan lulus (semua item punya rekening,
-satuan, harga; tidak ada triwulan kosong) dan akumulasi keempat
-triwulan tepat sama; rencana final tampil baca-saja. Validasi
-juknis dan ekspor Excel menyusul pada tahap berikutnya.
+tidak berubah oleh pindah/pecah. Panel **Validasi Juknis**
+menampilkan persentase tiga komponen terhadap pagu secara
+langsung: Honor (kode `5.1.02.02.01.002X`) maks 20%,
+Pemeliharaan Sarpras (`5.1.02.03.*`) maks 20%, dan Penyediaan
+Buku bersifat Modal (`5.2.05.XX.XX.XX`) min 20%; item di luar
+ketiga komponen ditampilkan jumlahnya dan tidak dihitung ke
+batas mana pun. Selama draf, pelanggaran tampil sebagai
+peringatan pada panel. Tombol **Finalkan** di editor hanya
+aktif bila kelengkapan lulus (semua item punya rekening,
+satuan, harga; tidak ada triwulan kosong), akumulasi keempat
+triwulan tepat sama, dan ketiga batas juknis terpenuhi —
+finalisasi terblokir selama ada pelanggaran juknis; rencana
+final tampil baca-saja. Ekspor Excel menyusul pada tahap
+berikutnya.
 
 ---
 

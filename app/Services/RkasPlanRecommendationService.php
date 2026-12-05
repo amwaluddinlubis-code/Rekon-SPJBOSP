@@ -38,6 +38,7 @@ class RkasPlanRecommendationService
         private readonly OperationalAuditService $audit,
         private readonly ArkasMirrorBudgetService $mirrorBudget,
         private readonly ArkasActivityHierarchyResolver $hierarchy,
+        private readonly RkasPlanJuknisMapper $juknis,
     ) {}
 
     /**
@@ -92,6 +93,7 @@ class RkasPlanRecommendationService
                     'source_rapbs_id' => $row['source_rapbs_id'],
                     'source_unit_price' => $row['source_unit_price'],
                     'absorption_percent' => $row['absorption_percent'],
+                    'juknis_component' => $this->juknis->componentFor($row['account_code']),
                     'sort_order' => ++$sortOrder,
                 ]);
                 $total += $item->totalAmount();
