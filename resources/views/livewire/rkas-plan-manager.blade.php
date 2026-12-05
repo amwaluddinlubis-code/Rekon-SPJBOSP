@@ -56,6 +56,13 @@
                             · Target per triwulan {{ \App\Support\SpjDisplay::rupiah($plan->quarterTarget()) }}
                             · Kenaikan harga {{ rtrim(rtrim(number_format((float) $plan->price_increase_percent, 2, ',', '.'), '0'), ',') }}%
                             · {{ $plan->items_count }} item
+                            @if ($plan->items_count > 0)
+                                · Nilai item {{ \App\Support\SpjDisplay::rupiah($plan->items->sum(fn ($item) => $item->totalAmount())) }}
+                                @php($zeroAbsorption = $plan->items->filter(fn ($item) => $item->isZeroAbsorption())->count())
+                                @if ($zeroAbsorption > 0)
+                                    · <span class="font-semibold text-[var(--ui-warning-fg,var(--ui-fg-strong))]">{{ $zeroAbsorption }} item serapan 0% tahun lalu</span>
+                                @endif
+                            @endif
                         </p>
                         @if ($plan->notes)
                             <p class="mt-1 text-sm text-[var(--ui-fg-muted)]">{{ $plan->notes }}</p>
@@ -63,6 +70,12 @@
                     </div>
                     <div class="flex flex-wrap gap-2">
                         @if ($plan->isDraft())
+                            <x-ui.button type="button" variant="secondary" wire:click="copyRecommendation({{ $plan->id }})" wire:confirm="Salin rekomendasi item dari tahun sebelumnya? Item tahun lalu yang sudah tersalin akan diganti; item manual tidak disentuh.">
+                                Salin dari tahun {{ $plan->baseFiscalYear?->year ?? 'sebelumnya' }}
+                            </x-ui.button>
+                            @if ($plan->items->contains(fn ($item) => $item->source === 'tahun_lalu'))
+                                <x-ui.button type="button" variant="secondary" wire:click="startIncrease({{ $plan->id }})">Faktor Kenaikan</x-ui.button>
+                            @endif
                             <x-ui.button type="button" variant="secondary" wire:click="edit({{ $plan->id }})">Ubah</x-ui.button>
                             <x-ui.button type="button" variant="secondary" wire:click="finalize({{ $plan->id }})">Finalkan</x-ui.button>
                             <x-ui.button type="button" variant="danger" wire:click="delete({{ $plan->id }})" wire:confirm="Hapus rencana ini beserta itemnya?">Hapus</x-ui.button>
@@ -76,4 +89,30 @@
             @endforelse
         </div>
     </x-ui.form-section>
+
+    @if ($increasePlan)
+        <x-ui.form-section
+            title="Faktor Kenaikan Harga — {{ $increasePlan->title ?: 'Rencana tanpa judul' }}"
+            description="Diterapkan hanya ke item hasil salinan tahun lalu (dihitung ulang dari harga tahun lalu, dibulatkan ke rupiah penuh). Item manual tidak berubah.">
+            <div class="space-y-4">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <x-ui.field label="Faktor Kenaikan (%)" required :error="$errors->first('increasePercent')">
+                        <x-ui.input type="number" wire:model="increasePercent" min="0" max="100" step="0.01" />
+                    </x-ui.field>
+                    @if ($increasePreview)
+                        <div class="text-sm text-[var(--ui-fg-muted)]">
+                            <p>Pratinjau {{ $increasePreview['items'] }} item tahun lalu:</p>
+                            <p class="mt-1">Total sebelum: <span class="font-semibold text-[var(--ui-fg-strong)]">{{ \App\Support\SpjDisplay::rupiah($increasePreview['before']) }}</span></p>
+                            <p>Total sesudah: <span class="font-semibold text-[var(--ui-fg-strong)]">{{ \App\Support\SpjDisplay::rupiah($increasePreview['after']) }}</span></p>
+                        </div>
+                    @endif
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <x-ui.button type="button" variant="secondary" wire:click="previewIncrease">Pratinjau</x-ui.button>
+                    <x-ui.button type="button" wire:click="applyIncrease">Terapkan</x-ui.button>
+                    <x-ui.button type="button" variant="secondary" wire:click="cancelIncrease">Batal</x-ui.button>
+                </div>
+            </div>
+        </x-ui.form-section>
+    @endif
 </div>

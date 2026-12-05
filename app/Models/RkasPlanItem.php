@@ -43,6 +43,7 @@ class RkasPlanItem extends Model
         'source',
         'source_rapbs_id',
         'source_unit_price',
+        'absorption_percent',
         'priority_flag',
         'juknis_component',
         'sort_order',
@@ -53,6 +54,7 @@ class RkasPlanItem extends Model
         $casts = [
             'unit_price' => 'float',
             'source_unit_price' => 'float',
+            'absorption_percent' => 'float',
             'priority_flag' => 'boolean',
             'sort_order' => 'integer',
         ];
@@ -99,5 +101,15 @@ class RkasPlanItem extends Model
         }
 
         return $total;
+    }
+
+    /**
+     * Penanda visual serapan 0% tahun basis (snapshot saat
+     * rekomendasi disalin). Null berarti data serapan tidak
+     * tersedia — item seperti itu tidak diberi penanda.
+     */
+    public function isZeroAbsorption(): bool
+    {
+        return $this->absorption_percent !== null && abs((float) $this->absorption_percent) < 0.005;
     }
 }

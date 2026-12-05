@@ -1,5 +1,49 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Perencanaan RKAS tahun berikutnya — Tahap 2: rekomendasi tahun lalu (2026-12-05)
+
+- **Tahap 2 selesai**: tombol **"Salin dari tahun {basis}"** pada
+  halaman Perencanaan RKAS menyalin seluruh item tahun basis (tahun
+  terakhir sebelum tahun target pada sumber dana yang sama yang
+  memiliki data anggaran) menjadi baris rencana lewat service baru
+  `RkasPlanRecommendationService`. Prioritas sumber mengikuti pola
+  `RkasPlanningSuggestionService::build()`: tabel normalisasi
+  `arkas_rkas_items` utama; snapshot mirror tersaring revisi
+  (`ArkasMirrorBudgetService::snapshot()` + `latestRevisionId()`)
+  hanya fallback bila normalisasi kosong — mirror mentah tidak
+  pernah dijumlahkan tanpa filter revisi. Penyalinan menolak
+  berjalan (pesan jelas) bila tidak ada data tahun sebelumnya.
+- **Penempatan awal per bulan** mengikuti distribusi bulanan tahun
+  lalu (`rapbs_periode`, id_periode 81–92); bila rincian bulanan
+  tidak tersedia, volume triwulan payload dibagi rata ke 3
+  bulannya (bulan ketiga menampung sisa pembulatan). Salinan ulang
+  mengganti item bersumber tahun lalu; item manual tidak disentuh.
+- **Penanda serapan**: migrasi sekolah baru menambah kolom snapshot
+  `absorption_percent` pada `rkas_plan_items` (persen realisasi BKU
+  tahun basis per item; null bila data realisasi tidak tersedia —
+  tanpa penanda). Item serapan 0% ditandai visual pada ringkasan
+  rencana, tidak otomatis dibuang.
+- **Faktor kenaikan harga**: panel pratinjau total sebelum/sesudah
+  + terapkan; hanya item tahun lalu (dihitung ulang dari
+  `source_unit_price`, rupiah penuh), persen tersimpan pada
+  rencana, tercatat audit (`copy_recommendation`,
+  `price_increase`).
+- **Tes**: `RkasPlanRecommendationTest` 7 tes/58 assertion hijau
+  (penyalinan normalisasi: total = pagu tahun basis, hierarki utuh,
+  distribusi bulanan + cadangan triwulan, serapan 100/50/0%;
+  salinan ulang mengganti; pratinjau/terapkan kenaikan hanya item
+  tahun lalu; fallback snapshot mirror tersaring revisi; penolakan
+  tanpa data basis; rencana final ditolak; alur Livewire);
+  regresi `RkasPlanTest` 8/26, `RkasPlanningSuggestionTest` +
+  `RkasPlanningUiTest` 5/24, `WebRouteSmokeTest` 6/8 hijau; Pint +
+  `git diff --check` + `view:cache` bersih. QA data asli salinan
+  lokal (SD Negeri 316): 128 item tahun 2026 tersalin, total tepat
+  Rp 216.000.000, 15 item serapan 0%, akumulasi triwulan hasil
+  salinan tepat sama rata; rencana QA dihapus kembali.
+- **Berikutnya**: Tahap 3 editor + distribusi sama rata. Di mesin
+  pengguna sesudah push: `git pull` (migrasi sekolah berjalan
+  otomatis saat sekolah aktif dibuka).
+
 ## Perencanaan RKAS tahun berikutnya — Tahap 1: fondasi data + pagu (2026-12-05)
 
 - **Fitur baru (instruksi Wilda 2026-12-05)**: halaman **Perencanaan RKAS**

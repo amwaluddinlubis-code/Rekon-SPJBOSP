@@ -3,7 +3,9 @@
 namespace App\Livewire;
 
 use App\Models\RkasPlan;
+use App\Services\RkasPlanRecommendationService;
 use App\Services\RkasPlanService;
+use App\Support\SpjDisplay;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
@@ -12,7 +14,8 @@ use Livewire\Component;
  * Daftar + form rencana RKAS tahun berikutnya pada sekolah
  * aktif. Rencana dipilih per tahun target + sumber dana;
  * pagu wajib habis dibagi 4 (target akumulasi triwulan sama
- * rata). Editor item menyusul pada tahap berikutnya.
+ * rata). Rekomendasi item disalin dari data tahun sebelumnya
+ * (Tahap 2); editor item menyusul pada tahap berikutnya.
  */
 class RkasPlanManager extends Component
 {
@@ -27,6 +30,13 @@ class RkasPlanManager extends Component
     public string $title = '';
 
     public string $notes = '';
+
+    public ?int $increasePlanId = null;
+
+    public string $increasePercent = '';
+
+    /** @var array{before:float, after:float, items:int}|null */
+    public ?array $increasePreview = null;
 
     public function mount(RkasPlanService $plans): void
     {
@@ -156,6 +166,69 @@ class RkasPlanManager extends Component
         $this->resetForm();
     }
 
+    public function copyRecommendation(int $id, RkasPlanRecommendationService $recommendations): void
+    {
+        $plan = $this->planQuery()->find($id);
+        if ($plan === null) {
+            return;
+        }
+        try {
+            $result = $recommendations->copyFromBaseYear($plan, (int) auth()->id());
+            session()->flash('success', $result['items'].' item rekomendasi disalin dari tahun '.$result['base_year'].
+                ' (total '.SpjDisplay::rupiah($result['total']).
+                ($result['zero_absorption'] > 0 ? '; '.$result['zero_absorption'].' item serapan 0% tahun lalu' : '').').');
+        } catch (ValidationException $exception) {
+            session()->flash('error', $exception->errors()['plan'][0] ?? 'Rekomendasi tidak dapat disalin.');
+        }
+    }
+
+    public function startIncrease(int $id): void
+    {
+        $plan = $this->planQuery()->find($id);
+        if ($plan === null) {
+            return;
+        }
+        $this->increasePlanId = $plan->id;
+        $this->increasePercent = rtrim(rtrim(number_format((float) $plan->price_increase_percent, 2, '.', ''), '0'), '.');
+        $this->increasePreview = null;
+        $this->resetValidation();
+    }
+
+    public function previewIncrease(RkasPlanRecommendationService $recommendations): void
+    {
+        $plan = $this->increasePlan();
+        if ($plan === null) {
+            return;
+        }
+        $this->validate(['increasePercent' => ['required', 'numeric', 'min:0', 'max:100']]);
+        $this->increasePreview = $recommendations->previewPriceIncrease($plan, (float) $this->increasePercent);
+    }
+
+    public function applyIncrease(RkasPlanRecommendationService $recommendations): void
+    {
+        $plan = $this->increasePlan();
+        if ($plan === null) {
+            return;
+        }
+        $this->validate(['increasePercent' => ['required', 'numeric', 'min:0', 'max:100']]);
+        try {
+            $result = $recommendations->applyPriceIncrease($plan, (float) $this->increasePercent, (int) auth()->id());
+            session()->flash('success', 'Faktor kenaikan diterapkan ke '.$result['items'].' item tahun lalu (total '.
+                SpjDisplay::rupiah($result['before']).' menjadi '.SpjDisplay::rupiah($result['after']).').');
+            $this->cancelIncrease();
+        } catch (ValidationException $exception) {
+            session()->flash('error', $exception->errors()['plan'][0] ?? 'Faktor kenaikan tidak dapat diterapkan.');
+        }
+    }
+
+    public function cancelIncrease(): void
+    {
+        $this->increasePlanId = null;
+        $this->increasePercent = '';
+        $this->increasePreview = null;
+        $this->resetValidation();
+    }
+
     public function render(RkasPlanService $plans): View
     {
         $years = $plans->targetYears();
@@ -163,12 +236,19 @@ class RkasPlanManager extends Component
         $list = $selectedYear !== null
             ? $plans->plansFor($selectedYear->id, $selectedYear->fund_source_id)
             : collect();
+        $list->load(['items', 'baseFiscalYear']);
 
         return view('livewire.rkas-plan-manager', [
             'years' => $years,
             'plans' => $list,
             'selectedYear' => $selectedYear,
+            'increasePlan' => $this->increasePlanId !== null ? $list->firstWhere('id', $this->increasePlanId) : null,
         ]);
+    }
+
+    private function increasePlan(): ?RkasPlan
+    {
+        return $this->increasePlanId !== null ? $this->planQuery()->find($this->increasePlanId) : null;
     }
 
     private function planQuery()

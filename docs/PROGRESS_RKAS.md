@@ -5,6 +5,30 @@
 > Dipecah dari `CURRENT_PROGRESS.md` pada 2026-10-11 agar tiap file di bawah batas 128KB konektor GitHub.
 > Urutan kronologis terbalik (terbaru di atas), sesuai file induk. Status terbaru selalu di `CURRENT_PROGRESS.md`.
 
+## Perencanaan RKAS tahun berikutnya — Tahap 2 (2026-12-05)
+
+Status: **FUNCTIONAL PASS (focused)**.
+
+Tombol "Salin dari tahun {basis}" pada halaman Perencanaan RKAS
+menyalin item tahun basis (tahun terakhir sebelum tahun target pada
+sumber dana yang sama yang punya data anggaran) lewat
+`RkasPlanRecommendationService`: normalisasi `arkas_rkas_items`
+utama, snapshot mirror tersaring revisi sebagai fallback,
+penempatan awal per bulan dari `rapbs_periode` (cadangan: volume
+triwulan dibagi rata), snapshot persen serapan BKU tahun basis
+(kolom `absorption_percent`, null bila tidak tersedia), dan panel
+faktor kenaikan harga dengan pratinjau (hanya item tahun lalu).
+Penyalinan menolak berjalan bila tidak ada data tahun sebelumnya;
+salinan ulang mengganti item tahun lalu, item manual tidak
+disentuh; semua tercatat audit.
+
+Evidence: `tests/Feature/RkasPlanRecommendationTest.php` 7 passed /
+58 assertions; regresi `RkasPlanTest` 8/26,
+`RkasPlanningSuggestionTest` + `RkasPlanningUiTest` 5/24,
+`WebRouteSmokeTest` 6/8 hijau; QA data asli salinan lokal SD
+Negeri 316: 128 item, total tepat Rp 216.000.000. Detail status di
+`CURRENT_PROGRESS.md`.
+
 ## Perencanaan RKAS tahun berikutnya — Tahap 1 (2026-12-05)
 
 Status: **FUNCTIONAL PASS (focused)**.

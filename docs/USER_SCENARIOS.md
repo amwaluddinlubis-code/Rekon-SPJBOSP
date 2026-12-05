@@ -198,8 +198,17 @@ tersimpan sebagai draf milik Rekon per sumber dana dan **tidak mengubah data
 ARKAS**. Rencana draf dapat diubah/dihapus; rencana yang difinalkan
 terkunci dan hanya dapat dibuka kembali secara eksplisit (tercatat audit).
 Finalisasi terblokir sampai akumulasi keempat triwulan tepat Pagu/4.
-Rekomendasi item dari data tahun sebelumnya, editor item per bulan,
-validasi juknis, dan ekspor Excel menyusul pada tahap berikutnya.
+Pada rencana draf, tombol **"Salin dari tahun {basis}"** menyalin
+rekomendasi item (Program/Sub Program/Kegiatan/Rekening/uraian/volume/
+satuan/harga) dari data tahun sebelumnya pada sumber dana yang sama,
+dengan penempatan awal per bulan mengikuti distribusi tahun lalu;
+item yang tahun lalu tidak terserap sama sekali ditandai "serapan 0%"
+pada ringkasan rencana (tidak otomatis dibuang). Menyalin ulang
+mengganti item hasil salinan sebelumnya; item manual tidak disentuh.
+Tombol **"Faktor Kenaikan"** menampilkan pratinjau total sebelum/
+sesudah lalu menerapkan persen kenaikan hanya ke item hasil salinan.
+Editor item per bulan, validasi juknis, dan ekspor Excel menyusul
+pada tahap berikutnya.
 
 ---
 
