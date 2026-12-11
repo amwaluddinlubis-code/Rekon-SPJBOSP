@@ -1,5 +1,11 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Label geser kiri 3px, latar solid lagi (2026-12-11)
+
+- Permintaan operator: label digeser ke kiri 3px dan jangan
+  dibuat transparan. Kelima pola label kini left calc(.8rem - 3px)
+  dengan latar solid sewarna permukaan dan tanpa halo teks.
+
 ## Label border naik 2px (2026-12-11)
 
 - Permintaan operator: label di border dinaikkan 2px. Kelima pola
