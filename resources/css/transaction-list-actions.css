@@ -37,11 +37,11 @@ main:has(a[href*="/data-sinkron/bku"]) :is(.page-header-summary, .ui-filter-pane
     color: #059669 !important;
 }
 
-/* Filter summary is one outer card, not four independent cards.
-   Only the outer panel owns radius, and only on its bottom corners. */
+/* Panel filter adalah satu kartu utuh: radius di keempat sudutnya
+   (permintaan operator 2026-12-11; sebelumnya sudut atas kotak). */
 main:has(a[href*="/data-sinkron/bku"]) .ui-filter-panel {
     overflow: hidden !important;
-    border-radius: 0 0 .75rem .75rem !important;
+    border-radius: .75rem !important;
 }
 
 main:has(a[href*="/data-sinkron/bku"]) .ui-filter-panel > .grid:last-child {

@@ -1,5 +1,20 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Panel Filter Transaksi kini beradius penuh (2026-12-11)
+
+- **Permintaan operator**: tambahkan border radius pada panel
+  filter transaksi.
+- **Sebab sudut atas kotak**: aturan khusus halaman transaksi di
+  `transaction-list-actions.css` memaksa radius panel filter
+  `0 0 .75rem .75rem` (hanya sudut bawah), warisan tata letak lama
+  saat ringkasan statistik masih di dalam panel. Kini panel berdiri
+  sendiri di bawah header, jadi sudut atasnya terlihat kotak.
+- **Perubahan**: radius panel filter menjadi `.75rem` di keempat
+  sudut. Panel filter halaman lain tidak berubah (sudah memakai
+  `--profile-card-radius`).
+- **Verifikasi**: harness kaskade `app.css` asli — radius terhitung
+  12px di keempat sudut pada penampilan dark.
+
 ## Tombol navigasi garis tiga + tombol sticky footer diperbarui (2026-12-11)
 
 - **Permintaan operator**: tombol navigasi diganti tombol toggle
