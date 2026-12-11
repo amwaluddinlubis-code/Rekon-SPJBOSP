@@ -70,7 +70,7 @@ final class SpjExternalChecklistPatterns
                 'items' => ['kwitansi_a2', 'spt_sppd', 'daftar_terima_uang', 'laporan_hasil_perjalanan', 'foto_kegiatan'],
             ],
             'belanja_siplah' => [
-                'label' => 'Belanja SiPlah',
+                'label' => 'Belanja SiPLah',
                 'items' => ['kwitansi_a2', 'bukti_transfer', 'nota_pesanan', 'faktur', 'invoice_eksternal', 'berita_acara_serah_terima', 'bukti_setor_pajak', 'foto_barang'],
             ],
             'makan_minum_rapat' => [
@@ -144,7 +144,7 @@ final class SpjExternalChecklistPatterns
 
     /**
      * Pola yang disarankan untuk kategori canonical + channel pengadaan.
-     * SiPlah adalah channel, bukan kategori — pola belanja_siplah hanya
+     * SiPLah adalah channel, bukan kategori — pola belanja_siplah hanya
      * disarankan bila channel = SIPLAH.
      */
     public static function suggestedPattern(?string $spjCategory, bool $isSiplah): string

@@ -113,24 +113,28 @@ final class SpjOperatorHintService
                 'source' => (string) ($transaction->sourceValue('no_bukti') ?? '—'),
                 'overlay' => $package->document_number ?: 'Belum bernomor (wajar sebelum penomoran)',
                 'match' => true,
+                'state' => $package->document_number ? 'match' : 'neutral',
             ],
             [
                 'label' => 'Nilai bruto',
                 'source' => $rupiah($gross),
                 'overlay' => $transaction->items->isEmpty() ? 'Rincian belum ada' : $rupiah($itemTotal),
                 'match' => $transaction->items->isEmpty() || abs($itemTotal - $gross) <= 0.01,
+                'state' => $transaction->items->isEmpty() ? 'neutral' : (abs($itemTotal - $gross) <= 0.01 ? 'match' : 'mismatch'),
             ],
             [
                 'label' => 'Penerima',
                 'source' => $sourceRecipient !== '' ? $sourceRecipient : '—',
                 'overlay' => $overlayRecipient !== '' ? $overlayRecipient : 'Belum diisi operator',
                 'match' => $overlayRecipient !== '',
+                'state' => $overlayRecipient === '' ? 'mismatch' : (mb_strtolower($overlayRecipient) === mb_strtolower($sourceRecipient) ? 'match' : 'neutral'),
             ],
             [
                 'label' => 'Uraian',
                 'source' => $sourceDescription !== '' ? $sourceDescription : '—',
                 'overlay' => $overlayDescription !== '' ? $overlayDescription : 'Belum diisi operator',
                 'match' => $overlayDescription !== '',
+                'state' => $overlayDescription === '' ? 'mismatch' : (mb_strtolower($overlayDescription) === mb_strtolower($sourceDescription) ? 'match' : 'neutral'),
             ],
         ];
 

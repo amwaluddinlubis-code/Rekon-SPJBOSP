@@ -1183,3 +1183,39 @@ div:has(> label[for]:not(.sr-only) + div.ui-daisy-select) > div.ui-daisy-select 
 div:has(> label[for]:not(.sr-only) + span[data-indonesian-date-wrapper]) > label[for] {
     top: calc(-.05rem - 4px) !important;
 }
+
+/* Audit GUI Checklist paket (2026-12-11): label pasif dibedakan dari
+   tombol, teks kecil lebih kontras, label border tidak tercoret. */
+.spj-checklist-page .ui-badge {
+    min-height: 1.35rem;
+    border-radius: .375rem;
+    padding: .05rem .45rem;
+    color: var(--ui-fg-strong);
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+.spj-checklist-page .ui-field-label-row {
+    background: var(--ui-surface-base);
+    padding-inline: .35rem;
+    border-radius: .25rem;
+}
+
+.spj-checklist-page .ui-stat-hint,
+.spj-checklist-page .ui-stat-label {
+    color: var(--ui-fg-muted);
+    font-weight: 600;
+}
+
+main:has(.spj-checklist-page) .app-global-breadcrumb {
+    margin-bottom: .75rem;
+    padding-block: .35rem;
+    box-shadow: none;
+}
+
+body:has(.spj-checklist-page) #app-scroll-to-top {
+    width: 2.75rem;
+    height: 2.75rem;
+    bottom: 1rem;
+    right: 1rem;
+}

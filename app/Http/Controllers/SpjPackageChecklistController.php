@@ -11,6 +11,7 @@ use App\Services\SpjPackageValidationService;
 use App\Services\SpjProcurementPolicyService;
 use App\Support\ActiveSpjContext;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -149,7 +150,7 @@ class SpjPackageChecklistController extends Controller
                 default => ucwords(strtolower(str_replace('_', ' ', (string) $row->action))),
             },
             'description' => (string) $row->description,
-            'at' => $row->created_at ? (string) $row->created_at : null,
+            'at' => $row->created_at ? Carbon::parse($row->created_at)->translatedFormat('d M Y H:i') : null,
         ])->all();
     }
 }

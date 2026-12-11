@@ -67,7 +67,7 @@ class SpjDocumentRequirementService
             'a2', 'Dokumen inti', 'Kuitansi / Bukti Kas Pengeluaran (A2)', 'Dibuat aplikasi',
             true, true, $a2Ready,
             'Data A2 lengkap dan siap dibuat/dicetak.',
-            'A2 wajib untuk transaksi SIPLah maupun Non-SIPLah. Lengkapi penerima, uraian, cara bayar, dan nilai transaksi.'
+            'A2 wajib untuk transaksi SiPLah maupun Non-SiPLah. Lengkapi penerima, uraian, cara bayar, dan nilai transaksi.'
         );
         $add(
             'transaction_details', 'Dokumen inti', 'Rincian transaksi', 'ARKAS/BKU & aplikasi',
@@ -76,7 +76,7 @@ class SpjDocumentRequirementService
             'Rincian barang/jasa belum tersedia.'
         );
         $add(
-            'payment_evidence', 'Pembayaran', 'Bukti / referensi pembayaran', $isSiplah ? 'SIPLah / bank' : 'Bank / kas / bukti bayar',
+            'payment_evidence', 'Pembayaran', 'Bukti / referensi pembayaran', $isSiplah ? 'SiPLah / bank' : 'Bank / kas / bukti bayar',
             false, true, $transaction->payments->isNotEmpty() || filled($transaction->payment_reference),
             'Bukti atau referensi pembayaran tersedia.',
             'Bukti atau referensi pembayaran belum tersedia. Data ini bersifat pendukung dan tidak memblokir cetak.'
@@ -95,21 +95,21 @@ class SpjDocumentRequirementService
         $firstGoods = $transaction->goods->first();
 
         $add(
-            'siplah_order', 'Pengadaan', 'Pesanan / referensi transaksi SIPLah', 'SIPLah',
+            'siplah_order', 'Pengadaan', 'Pesanan / referensi transaksi SiPLah', 'SiPLah',
             true, $isSiplah && $purchaseCategory,
             filled($transaction->siplah_order_number) || filled($transaction->payment_reference) || filled($transaction->invoice_number),
-            'Referensi pengadaan SIPLah tersedia.',
-            'Referensi pesanan/transaksi SIPLah belum tersedia.'
+            'Referensi pengadaan SiPLah tersedia.',
+            'Referensi pesanan/transaksi SiPLah belum tersedia.'
         );
         $add(
-            'vendor', 'Pengadaan', 'Identitas penyedia', $isSiplah ? 'SIPLah' : 'Dokumen pengadaan',
+            'vendor', 'Pengadaan', 'Identitas penyedia', $isSiplah ? 'SiPLah' : 'Dokumen pengadaan',
             $purchaseCategory, $purchaseCategory,
             filled($transaction->vendor_name),
             'Identitas penyedia tersedia.',
             'Nama penyedia belum tersedia.'
         );
         $add(
-            'invoice', 'Pengadaan', 'Invoice / faktur / tagihan', $isSiplah ? 'SIPLah / penyedia' : 'Penyedia',
+            'invoice', 'Pengadaan', 'Invoice / faktur / tagihan', $isSiplah ? 'SiPLah / penyedia' : 'Penyedia',
             false, $purchaseCategory,
             filled($transaction->invoice_number),
             'Invoice/faktur/tagihan tersedia.',
@@ -186,7 +186,7 @@ class SpjDocumentRequirementService
         $receiptReady = $transaction->goodsReceipts->isNotEmpty()
             || $transaction->goods->contains(fn ($goods): bool => filled($goods->bap_date) || filled($goods->bast_date));
         $add(
-            'goods_receipt', 'Penerimaan', 'Bukti penerimaan barang', $isSiplah ? 'SIPLah / dokumen penerimaan' : 'Aplikasi / dokumen sumber',
+            'goods_receipt', 'Penerimaan', 'Bukti penerimaan barang', $isSiplah ? 'SiPLah / dokumen penerimaan' : 'Aplikasi / dokumen sumber',
             ! $isSiplah && $goodsCategory, ! $isSiplah && $goodsCategory, $receiptReady,
             'Data penerimaan barang tersedia dan siap masuk proses penomoran.',
             'Belum ada data penerimaan barang atau tanggal BAP/BAST.'

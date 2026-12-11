@@ -13,22 +13,25 @@
         $doneCount = $passedChecks->count() + $readyRequirements->count();
         $isTransactionUrl = fn ($url) => str_starts_with((string) $url, $transactionUrl);
     @endphp
-    <div class="spj-semantic-workspace space-y-6">
+    <div class="spj-semantic-workspace spj-checklist-page space-y-4 pr-14 sm:pr-16">
         <x-page-header
             :title="'Checklist — '.($transaction->sourceValue('no_bukti') ?: 'Tanpa nomor bukti')"
             :subtitle="($transaction->payment_description ?: $transaction->sourceValue('description') ?: 'Uraian belum tersedia').' · Rp '.number_format((float) $transaction->sourceValue('gross_amount'), 0, ',', '.')"
             kicker="Checklist Paket SPJ"
+            :logo="false"
         >
             <x-slot:actions>
-                <x-ui.button variant="secondary" :href="$packageUrl" class="print:hidden">Buka paket</x-ui.button>
+                <x-ui.button :href="$packageUrl" class="print:hidden">Buka paket</x-ui.button>
                 <x-ui.button variant="secondary" type="button" onclick="window.print()" class="print:hidden">Cetak pendamping</x-ui.button>
             </x-slot:actions>
 
             <div class="grid divide-y divide-[var(--ui-line)] sm:grid-cols-2 sm:divide-x sm:divide-y-0 xl:grid-cols-4">
-                <x-stat-item label="Jalur pengadaan" :value="$requirementSummary['channel']" :hint="$transaction->spj_category ? \App\Support\SpjDisplay::typeLabel($transaction->spj_category) : 'Tanpa kategori'" value-class="text-[var(--theme-content-accent)]" icon="work" icon-class="text-[var(--theme-content-accent)]" />
-                <x-stat-item label="Dokumen wajib siap" :value="$requirementSummary['required_ready'].' / '.$requirementSummary['required_total']" :hint="$progress.'% lengkap'" value-class="text-slate-800" icon="document" icon-class="text-slate-800" />
+                <x-stat-item label="Jalur pengadaan" :value="str_replace('SIPLah', 'SiPLah', $requirementSummary['channel'])" :hint="$transaction->spj_category ? \App\Support\SpjDisplay::typeLabel($transaction->spj_category) : 'Tanpa kategori'" value-class="text-[var(--theme-content-accent)]" icon="work" icon-class="text-[var(--theme-content-accent)]" />
+                <x-stat-item label="Dokumen wajib siap" :value="$requirementSummary['required_ready'].' / '.$requirementSummary['required_total']" :hint="'dari '.$requirementSummary['required_total'].' dokumen wajib'" value-class="text-[var(--ui-fg-strong)]" icon="document" icon-class="text-[var(--ui-fg-strong)]" />
                 <x-stat-item label="Masih menghalangi" :value="$blockingCount" :hint="$completedChecks.'/'.$totalChecks.' pemeriksaan lolos'" :value-class="$blockingCount > 0 ? 'text-amber-700' : 'text-emerald-700'" icon="warning" :icon-class="$blockingCount > 0 ? 'text-amber-700' : 'text-emerald-700'" />
-                <x-stat-item label="Status paket" :value="$package->status" :hint="$transaction->sourceCarbon()?->translatedFormat('d F Y') ?: 'Tanggal belum tersedia'" value-class="text-indigo-700" icon="archive" icon-class="text-indigo-700" />
+                @php($statusLabel = match ($package->status) { 'DRAFT' => 'Draf — belum lengkap', 'READY' => 'Siap dinomori', 'NUMBERED' => 'Sudah bernomor', 'FINAL' => 'Final', 'CANCELLED' => 'Dibatalkan', default => $package->status })
+                @php($statusClass = match ($package->status) { 'READY', 'FINAL' => 'text-emerald-700', 'DRAFT' => 'text-amber-700', 'CANCELLED' => 'text-rose-700', default => 'text-indigo-700' })
+                <x-stat-item label="Status paket" :value="$statusLabel" :hint="'Tanggal transaksi: '.($transaction->sourceCarbon()?->translatedFormat('d F Y') ?: 'belum tersedia')" :value-class="$statusClass" icon="archive" :icon-class="$statusClass" />
             </div>
         </x-page-header>
 
@@ -44,7 +47,7 @@
                 </div>
                 <ol class="divide-y divide-[var(--ui-line)]">
                     @foreach($failedChecks as $index => $check)
-                        <li class="flex flex-col gap-3 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+                        <li class="flex flex-col gap-3 px-5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
                             <div class="flex min-w-0 gap-3">
                                 <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-amber-100 text-xs font-black text-amber-800">{{ $index + 1 }}</span>
                                 <div class="min-w-0">
@@ -61,7 +64,7 @@
                                 ? $transactionUrl.'#rincian-transaksi'
                                 : $packageUrl.'#spj-manual-form';
                         @endphp
-                        <li class="flex flex-col gap-3 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+                        <li class="flex flex-col gap-3 px-5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
                             <div class="flex min-w-0 gap-3">
                                 <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-amber-100 text-xs font-black text-amber-800">{{ $failedChecks->count() + $index + 1 }}</span>
                                 <div class="min-w-0">
@@ -95,12 +98,11 @@
             </div>
             <ul class="divide-y divide-[var(--ui-line)]">
                 @foreach($bkuMatch['rows'] as $row)
-                    <li class="flex flex-col gap-1 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
-                        <p class="text-sm font-bold text-[var(--ui-fg-strong)]">{{ $row['label'] }}</p>
-                        <div class="flex min-w-0 flex-col gap-1 text-sm sm:flex-row sm:items-center sm:gap-6">
-                            <p class="min-w-0 text-[var(--ui-fg-muted)]"><span class="font-semibold">BKU:</span> {{ $row['source'] }}</p>
-                            <p class="min-w-0 font-semibold {{ $row['match'] ? 'text-emerald-700' : 'text-amber-800' }}"><span class="font-semibold">Kwitansi:</span> {{ $row['overlay'] }}</p>
-                        </div>
+                    @php($rowState = $row['state'] ?? ($row['match'] ? 'match' : 'mismatch'))
+                    <li class="grid gap-1 px-5 py-2.5 text-sm sm:grid-cols-[10rem_minmax(0,1fr)_minmax(0,1fr)] sm:items-start sm:gap-4">
+                        <p class="font-bold text-[var(--ui-fg-strong)]">{{ $row['label'] }}</p>
+                        <p class="min-w-0 text-[var(--ui-fg-muted)]"><span class="font-semibold">BKU:</span> {{ $row['source'] }}</p>
+                        <p class="min-w-0 font-semibold {{ $rowState === 'match' ? 'text-emerald-700' : ($rowState === 'neutral' ? 'text-[var(--ui-fg-muted)]' : 'text-amber-800') }}"><span aria-hidden="true">{{ $rowState === 'match' ? '✓' : ($rowState === 'neutral' ? '○' : '!') }}</span> <span class="font-semibold">Kwitansi:</span> {{ $row['overlay'] }}</p>
                     </li>
                 @endforeach
             </ul>
@@ -170,7 +172,7 @@
                         $isChecked = in_array($itemKey, $externalCheckedKeys, true);
                         $canToggleExternal = ! $isGenerated && $canEdit && $package->isEditable();
                     @endphp
-                    <li class="flex flex-col gap-2 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+                    <li class="flex flex-col gap-2 px-5 py-2 sm:flex-row sm:items-center sm:justify-between">
                         <div class="flex min-w-0 items-center gap-2.5">
                             <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-black {{ $isGenerated || $isChecked ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500' }}">{{ $isGenerated || $isChecked ? '✓' : '○' }}</span>
                             <p class="min-w-0 text-sm font-semibold text-[var(--ui-fg-strong)]">{{ $item['label'] }}</p>
@@ -217,28 +219,28 @@
                 <form method="POST" action="{{ route('spj.operator-notes.store', $package->id) }}" class="border-t border-[var(--ui-line)] px-5 py-4 print:hidden">
                     <input type="hidden" name="_token" value="{{ csrf_token() }}">
                     <x-ui.field label="Tambah catatan (maks 500 karakter)" for="operator-note-body">
-                        <x-ui.textarea id="operator-note-body" name="body" rows="2" maxlength="500" required placeholder="cth: nota asli menunggu stempel toko, lanjutkan besok pagi" />
+                        <x-ui.textarea id="operator-note-body" name="body" rows="2" maxlength="500" class="!min-h-[3.25rem]" required placeholder="cth: nota asli menunggu stempel toko, lanjutkan besok pagi" />
                     </x-ui.field>
-                    <div class="mt-2"><x-ui.button variant="secondary" type="submit" class="text-xs">Simpan catatan</x-ui.button></div>
+                    <div class="mt-2 flex justify-start"><x-ui.button variant="secondary" type="submit" class="text-xs">Simpan catatan</x-ui.button></div>
                 </form>
             @endif
         </section>
 
         <details class="overflow-hidden rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] shadow-sm">
-            <summary class="cursor-pointer px-5 py-3 text-sm font-bold text-[var(--ui-fg-strong)]">Sudah lengkap ({{ $doneCount }}) — klik untuk melihat</summary>
+            <summary class="cursor-pointer px-5 py-2.5 text-sm font-bold text-[var(--ui-fg-strong)]">Sudah lengkap ({{ $doneCount }}) — klik untuk melihat</summary>
             <ul class="divide-y divide-[var(--ui-line)] border-t border-[var(--ui-line)]">
                 @foreach($passedChecks as $check)
-                    <li class="flex items-center gap-2.5 px-5 py-2 text-sm"><span class="font-black text-emerald-600">✓</span><span class="font-semibold text-[var(--ui-fg-strong)]">{{ $check['label'] }}</span><span class="text-xs text-[var(--ui-fg-muted)]">{{ $check['group'] }}</span></li>
+                    <li class="grid grid-cols-[1.25rem_minmax(0,1fr)_10rem] items-center gap-2.5 px-5 py-1.5 text-sm"><span class="font-black text-emerald-600">✓</span><span class="min-w-0 font-semibold text-[var(--ui-fg-strong)]">{{ $check['label'] }}</span><span class="text-xs font-semibold text-[var(--ui-fg-muted)]">{{ $check['group'] }}</span></li>
                 @endforeach
                 @foreach($readyRequirements as $item)
-                    <li class="flex items-center gap-2.5 px-5 py-2 text-sm"><span class="font-black text-emerald-600">✓</span><span class="font-semibold text-[var(--ui-fg-strong)]">{{ $item['label'] }}</span><span class="text-xs text-[var(--ui-fg-muted)]">{{ $item['group'] }}</span></li>
+                    <li class="grid grid-cols-[1.25rem_minmax(0,1fr)_10rem] items-center gap-2.5 px-5 py-1.5 text-sm"><span class="font-black text-emerald-600">✓</span><span class="min-w-0 font-semibold text-[var(--ui-fg-strong)]">{{ $item['label'] }}</span><span class="text-xs font-semibold text-[var(--ui-fg-muted)]">{{ $item['group'] }}</span></li>
                 @endforeach
             </ul>
         </details>
 
         <?php if ($optionalMissing->isNotEmpty() || $notApplicable->isNotEmpty()): ?>
             <details class="overflow-hidden rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] shadow-sm">
-                <summary class="cursor-pointer px-5 py-3 text-sm font-bold text-[var(--ui-fg-muted)]">Opsional / tidak berlaku ({{ $optionalMissing->count() + $notApplicable->count() }}) — tidak memblokir</summary>
+                <summary class="cursor-pointer px-5 py-2.5 text-sm font-bold text-[var(--ui-fg-muted)]">Opsional / tidak berlaku ({{ $optionalMissing->count() + $notApplicable->count() }}) — tidak memblokir</summary>
                 <ul class="divide-y divide-[var(--ui-line)] border-t border-[var(--ui-line)]">
                     @foreach($optionalMissing as $item)
                         <li class="px-5 py-2 text-sm"><span class="font-semibold text-[var(--ui-fg-muted)]">{{ $item['label'] }}</span> <x-ui.badge variant="neutral">Opsional</x-ui.badge><p class="mt-0.5 text-xs text-[var(--ui-fg-muted)]">{{ $item['message'] }}</p></li>

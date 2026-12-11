@@ -1,5 +1,17 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Audit GUI Checklist paket: 15 temuan dikerjakan (2026-12-11)
+
+- Status paket berlabel jelas berwarna sesuai keadaan, hint
+  kartu statistik tidak campur penyebut, Cocokkan BKU-Kwitansi
+  tiga keadaan (cocok/netral/tidak cocok) dengan kolom sejajar,
+  label border berlatar solid, grup daftar lengkap sejajar
+  kolom, badge pasif kotak kecil kontras, logo hero dimatikan,
+  Buka paket tombol utama, breadcrumb ringkas, baris checklist
+  lebih pendek, penamaan SiPLah/SPJ disamakan, riwayat
+  bertanggal terbaca, textarea catatan pendek, ruang aman
+  tombol kembali-ke-atas.
+
 ## Tombol Batalkan Siap READY ke DRAFT (2026-12-11)
 
 - Permintaan operator: cara mengubah status READY ke DRAFT.
