@@ -141,6 +141,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/spj/paket/{packageId}/catatan', [SpjOperatorNoteController::class, 'store'])->name('spj.operator-notes.store');
             Route::delete('/spj/paket/catatan/{noteId}', [SpjOperatorNoteController::class, 'destroy'])->name('spj.operator-notes.destroy');
             Route::post('/spj/paket/{packageId}/siap', [SpjController::class, 'markReady'])->name('spj.ready');
+            Route::post('/spj/paket/{packageId}/batal-siap', [SpjController::class, 'unmarkReady'])->name('spj.unready');
             Route::post('/spj/paket/{packageId}/nomor', [SpjController::class, 'assignNumber'])->name('spj.assign-number');
             Route::post('/spj/paket/{packageId}/dokumen/{documentType}/nomor', [SpjController::class, 'assignDocumentNumber'])->name('spj.documents.assign-number');
             Route::post('/spj/dokumen/{documentId}/final', [SpjController::class, 'finalizeDocument'])->name('spj.documents.finalize');

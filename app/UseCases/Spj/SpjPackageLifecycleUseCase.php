@@ -43,6 +43,22 @@ class SpjPackageLifecycleUseCase
         return ['success' => true, 'message' => 'Paket siap dan masuk antrean penomoran.'];
     }
 
+    public function unmarkReady(string $packageId): RedirectResponse
+    {
+        $package = $this->findPackage($packageId);
+        if (! $package || ! $this->context->matchesTransaction($package->transaction)) {
+            return back()->with('error', 'Paket tidak ditemukan pada konteks sekolah, tahun anggaran, dan sumber dana aktif.');
+        }
+        if ($package->status !== 'READY') {
+            return back()->with('error', 'Hanya paket READY yang dapat dikembalikan ke DRAFT.');
+        }
+
+        $package->forceFill(['status' => 'DRAFT', 'ready_at' => null])->save();
+        $this->audit->record($package->transaction->fiscal_year_id, 'SPJ_PACKAGE', $package->id, 'PAKET_DRAFT', 'Paket dikembalikan ke DRAFT untuk dilengkapi ulang.');
+
+        return back()->with('success', 'Paket dikembalikan ke DRAFT.');
+    }
+
     public function canMarkReady(string $packageId): bool
     {
         $package = $this->findPackage($packageId);

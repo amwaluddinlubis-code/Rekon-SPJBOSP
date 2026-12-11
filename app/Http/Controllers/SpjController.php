@@ -44,6 +44,11 @@ class SpjController extends Controller
         return $useCase->markReady($packageId);
     }
 
+    public function unmarkReady(string $packageId, SpjPackageLifecycleUseCase $useCase): RedirectResponse
+    {
+        return $useCase->unmarkReady($packageId);
+    }
+
     public function assignQuarterNumbers(Request $request, SpjQuarterNumberingUseCase $useCase): RedirectResponse
     {
         return $useCase->assignQuarterNumbers($request);

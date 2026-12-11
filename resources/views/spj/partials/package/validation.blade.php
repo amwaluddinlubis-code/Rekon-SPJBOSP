@@ -7,6 +7,11 @@
                                 <x-ui.status-badge status="CANCELLED" label="Penomoran dibatalkan" />
                             @elseif($package->status === 'DRAFT')
                                 <form method="POST" action="{{ route('spj.ready', $package->id) }}">@csrf<x-ui.button type="submit">Tandai siap dinomori</x-ui.button></form>
+                            @elseif($package->status === 'READY')
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <x-ui.status-badge status="READY" label="Siap dicetak" />
+                                    <form method="POST" action="{{ route('spj.unready', $package->id) }}">@csrf<x-ui.button type="submit" variant="secondary">Batalkan Siap</x-ui.button></form>
+                                </div>
                             @else
                                 <x-ui.status-badge status="READY" label="Siap dicetak" />
                             @endif

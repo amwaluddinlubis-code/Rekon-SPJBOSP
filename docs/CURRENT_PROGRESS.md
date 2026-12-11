@@ -1,5 +1,12 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Tombol Batalkan Siap READY ke DRAFT (2026-12-11)
+
+- Permintaan operator: cara mengubah status READY ke DRAFT.
+  Panel Validasi Sebelum Cetak kini menampilkan tombol
+  "Batalkan Siap" pada paket READY (rute spj.unready);
+  status kembali DRAFT, ready_at dikosongkan, tercatat audit.
+
 ## Meta rincian paket sejajar 4 kolom (2026-12-11)
 
 - Permintaan operator: Volume, Satuan, Harga, Rek pada baris
