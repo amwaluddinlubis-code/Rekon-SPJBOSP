@@ -1,5 +1,16 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Field tanggal tidak tertutup label lagi (2026-12-11)
+
+- Koreksi operator: field tanggal tertutup label. Akar: input
+  tanggal tampil dibungkus span oleh indonesian-date-input.js,
+  sehingga aturan tinggi/padding kontrol berlabel-border tidak
+  menjangkau input tampilnya dan nilai tanggal tertimpa label.
+- Perbaikan: aturan kontrol menjangkau input di dalam bungkus
+  tanggal untuk ketiga pola label; latar label otomatis mengikuti
+  panel surface-soft/surface-muted agar tidak seperti tempelan
+  putih (kasus panel Dokumen Pengadaan).
+
 ## Label di border: dirapikan + label polos ikut (2026-12-11)
 
 - Koreksi operator dari halaman Penomoran/Isian Manual paket:

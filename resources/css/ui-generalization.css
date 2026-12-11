@@ -1130,3 +1130,47 @@ label:has(> span + :is(input:not([type='checkbox']):not([type='radio']):not([typ
     padding-top: .85rem !important;
     padding-bottom: .3rem !important;
 }
+
+/* Field tanggal: input tampil dibungkus span oleh
+   indonesian-date-input.js, jadi aturan tinggi/padding kontrol
+   berlabel-border harus menjangkau input di dalam bungkus itu,
+   kalau tidak nilai tanggal tertutup label. */
+.ui-field:has(> .ui-field-label-row) > span[data-indonesian-date-wrapper] > input,
+div:has(> label[for]:not(.sr-only) + span[data-indonesian-date-wrapper]) > span[data-indonesian-date-wrapper] > input,
+label:has(> span + span[data-indonesian-date-wrapper]) > span[data-indonesian-date-wrapper] > input {
+    min-height: 2.75rem;
+    margin-top: 0 !important;
+    padding-top: .85rem !important;
+    padding-bottom: .3rem !important;
+}
+
+div:has(> label[for]:not(.sr-only) + span[data-indonesian-date-wrapper]) {
+    position: relative;
+    padding-top: .5rem;
+}
+
+div:has(> label[for]:not(.sr-only) + span[data-indonesian-date-wrapper]) > label[for] {
+    position: absolute;
+    top: -.05rem;
+    left: .8rem;
+    z-index: 2;
+    max-width: calc(100% - 1.6rem);
+    overflow: hidden;
+    background: var(--ui-field-label-bg, var(--ui-surface-base));
+    padding-inline: .35rem;
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1.1rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Latar label mengikuti warna panel tempat field berada, agar tidak
+   terlihat seperti tempelan putih di panel berwarna lembut. */
+[class*="ui-surface-soft"] {
+    --ui-field-label-bg: var(--ui-surface-soft);
+}
+
+[class*="ui-surface-muted"] {
+    --ui-field-label-bg: var(--ui-surface-muted);
+}
