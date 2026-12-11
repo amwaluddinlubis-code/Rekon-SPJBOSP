@@ -173,3 +173,18 @@ html[data-ui-appearance='dark'] main :is(.text-emerald-700,.text-green-700,.text
 html[data-ui-appearance='dark'] main :is(.text-amber-700,.text-yellow-700,.text-amber-600,.text-yellow-600) { color: #fcd34d !important; }
 html[data-ui-appearance='dark'] main :is(.text-rose-700,.text-red-700,.text-rose-600,.text-red-600) { color: #fda4af !important; }
 html[data-ui-appearance='dark'] main :is(.text-blue-700,.text-blue-600,.text-indigo-600) { color: #93c5fd !important; }
+/* Keluarga oranye tertinggal dari daftar semantik (audit Dashboard
+   2026-12-11: kotak Kondisi Sistem bg-orange-50 tetap krem di dark,
+   teksnya pucat-di-atas-krem). */
+html[data-ui-appearance='dark'] main .bg-orange-50 { background-color: rgb(124 45 18 / .32) !important; }
+html[data-ui-appearance='dark'] main .bg-orange-100 { background-color: rgb(124 45 18 / .44) !important; }
+html[data-ui-appearance='dark'] main :is(.border-orange-200,.border-orange-300) { border-color: rgb(234 88 12 / .45) !important; }
+html[data-ui-appearance='dark'] main :is(.text-orange-900,.text-orange-800) { color: #fed7aa !important; }
+html[data-ui-appearance='dark'] main :is(.text-orange-700,.text-orange-600) { color: #fdba74 !important; }
+/* Menu aktif sidebar terbaca di dark (audit Dashboard 2026-12-11). */
+html[data-ui-appearance='dark'] .app-sidebar .app-nav-active {
+    background: color-mix(in srgb, var(--theme-accent, #14b8a6) 38%, transparent) !important;
+    color: #fff !important;
+    box-shadow: inset 3px 0 0 var(--theme-accent, #14b8a6);
+}
+html[data-ui-appearance='dark'] .app-sidebar .app-nav-active :is(span, svg) { color: #fff !important; }

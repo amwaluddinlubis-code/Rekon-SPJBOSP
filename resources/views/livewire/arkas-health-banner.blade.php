@@ -18,13 +18,13 @@
                     </p>
                 </div>
                 @if (auth()->user()?->role === 'ADMIN')
-                    <a href="{{ route('arkas.mirror') }}" class="ui-btn ui-btn-ghost px-3 py-1.5 text-xs">Detail sinkronisasi</a>
+                    <a href="{{ route('arkas.mirror') }}" class="ui-btn ui-btn-secondary px-3 py-1.5 text-xs">Detail sinkronisasi</a>
                 @endif
             </div>
             <div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($syncFreshness['counts'] as $label => $count)
-                    <div class="flex items-center justify-between gap-2 rounded-lg bg-[var(--ui-surface-soft)] px-3 py-2 text-xs">
-                        <span class="text-[var(--ui-fg-muted)]">{{ $label }}</span>
+                    <div class="dashboard-freshness-tile flex items-center justify-between gap-2 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] px-3 py-2 text-xs">
+                        <span class="truncate text-[var(--ui-fg-muted)]" title="{{ $label }}">{{ $label }}</span>
                         <span class="font-semibold tabular-nums text-[var(--ui-fg-strong)]">{{ $count === null ? 'Tidak tersedia' : number_format($count, 0, ',', '.') }}</span>
                     </div>
                 @endforeach

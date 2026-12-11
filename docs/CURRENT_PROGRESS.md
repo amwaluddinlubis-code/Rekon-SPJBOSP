@@ -1,5 +1,43 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Audit GUI Dashboard: 16 temuan diperbaiki (2026-12-11)
+
+- **Pemicu**: operator meminta pemeriksaan Dashboard untuk peningkatan
+  UI, termasuk uji coba tema dark (Light Modern + Dark Professional;
+  tema dikembalikan sesudah uji).
+- **Perubahan**:
+  1. Keluarga oranye (`bg-orange-50/100`, border, teks) ikut
+     digelapkan/diterangkan di `full-dark.css` — kotak Kondisi Sistem
+     tidak lagi krem dengan teks pucat di dark.
+  2. Progress bar progres keseluruhan tetap teal di dark beraksen
+     netral; relnya lebih jelas.
+  3. Banner prioritas di dark gradasi teal gelap berbingkai aksen;
+     tombol utamanya teal terang, tidak lagi pucat seperti nonaktif.
+  4. Tombol Semua Transaksi di hero berlatar permukaan + batas aksen.
+  5. Menu aktif sidebar di dark berlatar aksen + garis tepi, ikon putih.
+  6. Batas kartu dashboard di dark lebih kuat; ubin Kesegaran data
+     ARKAS berborder dan tetap berbentuk ubin.
+  7. Rel kanan sticky mengikuti guliran (ruang mati kanan bawah hilang).
+  8. Baris antrean ringkas: langkah berikut menyatu di baris meta;
+     pill Belum Dikerjakan amber jelas di kedua tema.
+  9. Pengulangan angka dikurangi: kartu ringkasan keempat menjadi
+     Selesai (dokumen final), mini-stat progres yang mengulang
+     kartu ringkasan dihapus.
+  10. Uraian kartu Lanjutkan/Transaksi Berikutnya memakai
+      `sourceValue('description')` seperti antrean (tidak lagi
+      "Uraian belum tersedia" padahal namanya ada).
+  11. Kartu kerja tidak dipaksa sama tinggi (`items-start`).
+  12. Nilai statistik seragam warna teks kuat; ikon tetap semantik.
+  13. Prioritas Penomoran angka+deskripsi sejajar; pill sinkron
+      sejajar judul Kondisi Sistem; label ubin satu baris;
+      Detail sinkronisasi tombol berbatas.
+  14. Radius/batas kartu dashboard diseragamkan token profil.
+  15. Kode nomor bukti tetap teal di dark; tombol Kerjakan pil aksen.
+  16. Logo hero dimatikan di Dashboard (sudah ada di sidebar).
+- **Verifikasi**: harness kaskade `app.css` asli (dark) — kotak
+  Kondisi Sistem gelap berteks terang, progress teal, tombol utama
+  teal, kode BNU teal; tes GUI + dashboard hijau.
+
 ## Audit GUI halaman Transaksi: 12 temuan diperbaiki (2026-12-11)
 
 - **Pemicu**: operator meminta analisis GUI halaman Transaksi lalu

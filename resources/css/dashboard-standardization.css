@@ -326,3 +326,60 @@ main[data-page="dashboard"] article>div:not(:first-child) {
         min-height: 0;
     }
 }
+/* Audit GUI Dashboard 2026-12-11 (terang + uji dark). */
+/* Rel kanan mengikuti guliran agar tidak ada ruang mati besar di
+   kanan bawah saat antrean panjang. */
+@media (min-width: 1024px) {
+    .dashboard-workspace .dashboard-side-panels {
+        position: sticky;
+        top: 5.5rem;
+        align-self: start;
+    }
+}
+/* Tombol Kerjakan antrean: aksen jelas, pil. */
+.dashboard-workspace .dashboard-queue-action {
+    border-color: color-mix(in srgb, var(--theme-accent, #14b8a6) 55%, var(--ui-line-strong));
+    background: color-mix(in srgb, var(--theme-accent, #14b8a6) 12%, var(--ui-surface-base));
+    color: var(--theme-content-accent);
+}
+.dashboard-workspace .dashboard-queue-action:hover {
+    background: color-mix(in srgb, var(--theme-accent, #14b8a6) 22%, var(--ui-surface-base));
+}
+/* Tombol Semua Transaksi di hero terbaca sebagai tombol di kedua tema. */
+.dashboard-workspace .dashboard-page-header .page-header-actions :is(a, button) {
+    border: 1px solid color-mix(in srgb, var(--theme-accent, #14b8a6) 55%, transparent) !important;
+    background: var(--ui-surface-base) !important;
+    color: var(--ui-fg-strong) !important;
+    box-shadow: var(--profile-card-shadow);
+}
+html[data-ui-appearance='dark'] .dashboard-workspace {
+    --dashboard-border: var(--ui-line-strong, #374151);
+}
+/* Progress bar tetap berwarna di tema dark beraksen netral. */
+html[data-ui-appearance='dark'] .dashboard-workspace [role="progressbar"] {
+    background: rgb(148 163 184 / .22) !important;
+}
+html[data-ui-appearance='dark'] .dashboard-workspace [role="progressbar"] > div {
+    background: #2dd4bf !important;
+}
+/* Banner prioritas + tombol utamanya menonjol di dark. */
+html[data-ui-appearance='dark'] .dashboard-priority-panel {
+    background: linear-gradient(135deg, #042f2e, #134e4a) !important;
+    box-shadow: inset 0 0 0 1px rgb(45 212 191 / .25);
+}
+html[data-ui-appearance='dark'] .dashboard-priority-panel .dashboard-priority-action {
+    background: #2dd4bf !important;
+    color: #04211d !important;
+}
+/* Kode nomor bukti tetap aksen di dark (token konten menjadi abu). */
+html[data-ui-appearance='dark'] .dashboard-workspace .font-mono {
+    color: #5eead4 !important;
+}
+html[data-ui-appearance='dark'] .dashboard-workspace .dashboard-queue-action {
+    color: #5eead4;
+}
+/* Ubin kesegaran tetap berbentuk ubin di dark. */
+html[data-ui-appearance='dark'] .dashboard-freshness-tile {
+    border-color: var(--ui-line-strong, #374151) !important;
+    background: rgb(148 163 184 / .08) !important;
+}
