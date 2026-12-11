@@ -14,7 +14,7 @@ class TransactionItemOrderingTest extends TestCase
         $this->assertStringContainsString("wire:click=\"moveItem({{ \$item->id }}, 'down')\"", $blade);
         $this->assertStringContainsString('ID {{ $item->source_item_id', $blade);
         $this->assertStringContainsString('name="refresh"', $blade);
-        $this->assertStringContainsString('min-w-[150px]', $blade);
+        $this->assertStringContainsString('min-w-[132px]', $blade);
     }
 
     public function test_workspace_persists_item_order_and_audits(): void

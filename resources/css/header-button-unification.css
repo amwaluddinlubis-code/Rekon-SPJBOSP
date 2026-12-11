@@ -179,7 +179,7 @@ html[data-ui-appearance='dark'] .txn-detail-page .ui-btn-primary.txn-primary-act
     color: #04211d !important;
 }
 html .txn-detail-page textarea.ui-input {
-    border-radius: 16px !important;
+    border-radius: 10px !important;
     height: auto;
-    min-height: 3.25rem;
+    min-height: 2rem;
 }

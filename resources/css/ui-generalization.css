@@ -1249,3 +1249,38 @@ body:has(.txn-detail-page) #app-scroll-to-top {
 html[data-ui-appearance='dark'] .app-sidebar .app-nav-active {
     background: color-mix(in srgb, var(--theme-accent, #14b8a6) 55%, transparent) !important;
 }
+
+/* Rincian Transaksi paling compact (2026-12-11): hero, statistik,
+   panel referensi, dan textarea uraian rapat khusus halaman ini. */
+.txn-detail-page .page-header-main {
+    padding-top: .75rem;
+    padding-bottom: .75rem;
+}
+.txn-detail-page .page-header-summary .ui-stat {
+    min-height: 0 !important;
+    padding: .5rem .75rem !important;
+}
+.txn-detail-page .ui-stat-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: .5rem;
+}
+.txn-detail-page .page-header-summary .ui-stat-value {
+    font-size: 1.0625rem !important;
+    line-height: 1.375rem !important;
+    padding-left: 2.375rem;
+}
+.txn-detail-page .page-header-summary .ui-stat-hint {
+    padding-left: 2.375rem;
+}
+.txn-detail-page .ui-panel-header {
+    padding: .5rem .75rem;
+}
+.txn-detail-page .ui-panel-title {
+    font-size: .875rem;
+    line-height: 1.25rem;
+}
+.txn-detail-page textarea.ui-input {
+    border-radius: 10px;
+    min-height: 2rem;
+}

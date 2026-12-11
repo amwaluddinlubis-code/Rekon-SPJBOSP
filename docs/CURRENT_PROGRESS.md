@@ -1,5 +1,17 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Rincian Transaksi paling compact (2026-12-11)
+
+- Atas penilaian operator hasil audit sebelumnya kurang ringkas,
+  halaman Rincian Transaksi dibuat paling compact: jarak antar
+  panel gap-3, hero/statistik/panel referensi/status paket rapat,
+  tabel rincian padding baris py-0.5 font 13px tabular, textarea
+  uraian 1 baris 32px (title penuh, membesar 3 baris saat fokus),
+  baris sumber ARKAS 11px terpotong elipsis ber-title, kolom
+  uraian min 320px dan rekening 132px, tombol ringkas. Harness
+  13 baris: tinggi tabel 1215px menjadi 830px, baris 89px
+  menjadi 60px. Logika/nama field form tidak berubah.
+
 ## Audit GUI Rincian Transaksi 15 + Rincian Paket 18 temuan (2026-12-11)
 
 - Rincian Transaksi: uraian item jadi textarea membungkus (tidak
