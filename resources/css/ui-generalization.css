@@ -1058,18 +1058,6 @@ html[data-ui-appearance='dark'],
     font-size: .65rem;
 }
 
-/* Kontrol berlabel-border dibuat lebih tinggi dan teksnya duduk di
-   bawah garis label, agar nilai/placeholder tidak tertimpa label. */
-.ui-field:has(> .ui-field-label-row) > :is(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']), select),
-.ui-field:has(> .ui-field-label-row) > div > :is(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']), select) {
-    min-height: 2.75rem;
-    padding-top: .85rem !important;
-    padding-bottom: .3rem !important;
-}
-
-.ui-field:has(> .ui-field-label-row) textarea {
-    padding-top: 1rem !important;
-}
 
 /* Label polos di luar x-ui.field (form Isian Manual, editor penerima,
    filter halaman) mendapat perilaku yang sama: duduk di border atas
@@ -1098,10 +1086,7 @@ div:has(> label[for]:not(.sr-only) + :is(input:not([type='checkbox']):not([type=
 }
 
 div:has(> label[for]:not(.sr-only) + :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select)) > :is(input, select) {
-    min-height: 2.75rem;
     margin-top: 0 !important;
-    padding-top: .85rem !important;
-    padding-bottom: .3rem !important;
 }
 
 label:has(> span + :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea)) {
@@ -1128,10 +1113,7 @@ label:has(> span + :is(input:not([type='checkbox']):not([type='radio']):not([typ
 }
 
 label:has(> span + :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select)) > :is(input, select) {
-    min-height: 2.75rem;
     margin-top: 0 !important;
-    padding-top: .85rem !important;
-    padding-bottom: .3rem !important;
 }
 
 /* Field tanggal: input tampil dibungkus span oleh
@@ -1141,10 +1123,7 @@ label:has(> span + :is(input:not([type='checkbox']):not([type='radio']):not([typ
 .ui-field:has(> .ui-field-label-row) > span[data-indonesian-date-wrapper] > input,
 div:has(> label[for]:not(.sr-only) + span[data-indonesian-date-wrapper]) > span[data-indonesian-date-wrapper] > input,
 label:has(> span + span[data-indonesian-date-wrapper]) > span[data-indonesian-date-wrapper] > input {
-    min-height: 2.75rem;
     margin-top: 0 !important;
-    padding-top: .85rem !important;
-    padding-bottom: .3rem !important;
 }
 
 div:has(> label[for]:not(.sr-only) + span[data-indonesian-date-wrapper]) {

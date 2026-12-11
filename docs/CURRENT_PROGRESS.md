@@ -1,5 +1,13 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Tinggi input kembali seperti semula (2026-12-11)
+
+- Koreksi operator: field input terlalu tinggi. Kenaikan tinggi
+  kontrol berlabel-border (2.75rem + padding atas) dicabut untuk
+  semua pola label termasuk field tanggal; ukuran input kembali
+  seperti semula, label tetap duduk di border dengan latar
+  transparan.
+
 ## Latar label border transparan (2026-12-11)
 
 - Saran operator: background label dibuat transparan saja, agar
