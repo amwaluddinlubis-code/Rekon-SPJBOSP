@@ -1,5 +1,19 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Label input duduk di border input (2026-12-11)
+
+- Perintah operator: tempatkan semua label input di border input
+  masing-masing. Semua label field melewati komponen `x-ui.field`
+  (417 pemakaian): label kini menimpa garis border atas kontrol
+  (notched outline), termasuk tombol ? petunjuk di sebelahnya,
+  dengan latar label sewarna permukaan panel.
+- Berlaku untuk field berisi input teks/select/textarea; field
+  checkbox/radio/file tetap label di atas seperti biasa. Label
+  polos di luar komponen adalah label checkbox/filter sebaris,
+  bukan label field, jadi tidak diubah.
+- Verifikasi harness kaskade asli: label input/select/textarea
+  berposisi absolut menimpa border, checkbox tetap statis.
+
 ## Petunjuk bantuan jadi tombol ? + modal (2026-12-11)
 
 - Perintah operator: setiap petunjuk bantuan diganti tombol ? yang

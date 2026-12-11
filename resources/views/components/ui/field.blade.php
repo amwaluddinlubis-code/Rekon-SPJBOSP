@@ -23,9 +23,9 @@
 
 <div {{ $attributes->class(['ui-field min-w-0 space-y-1.5']) }}>
     @if ($label)
-        <div class="flex items-center gap-1.5">
+        <div class="ui-field-label-row flex items-center gap-1.5">
             <label @if ($controlId) for="{{ $controlId }}" @endif
-                class="block text-sm font-semibold text-[var(--ui-fg-strong)]">
+                class="ui-field-label block text-sm font-semibold text-[var(--ui-fg-strong)]">
                 {{ $label }}
                 @if ($required)
                     <span class="text-rose-600" aria-hidden="true">*</span><span class="sr-only"> wajib</span>

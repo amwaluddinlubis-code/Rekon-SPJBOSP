@@ -1017,3 +1017,40 @@ html[data-ui-appearance='dark'],
 .ui-hint-button:active {
     transform: translateY(1px);
 }
+
+/* Label field duduk di border atas input (notched outline): label
+   dipindah menimpa garis border kontrol pertama, latar label sama
+   dengan permukaan panel agar garis terlihat terputus rapi. Berlaku
+   untuk semua pemakai x-ui.field dengan input/select/textarea;
+   field berisi checkbox/radio/file tetap label di atas seperti biasa. */
+.ui-field:has(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='submit']):not([type='button']), select, textarea) {
+    position: relative;
+    padding-top: .55rem;
+}
+
+.ui-field:has(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='submit']):not([type='button']), select, textarea) > .ui-field-label-row {
+    position: absolute;
+    top: 0;
+    left: .8rem;
+    z-index: 2;
+    max-width: calc(100% - 1.6rem);
+    background: var(--ui-field-label-bg, var(--ui-surface-base));
+    padding-inline: .35rem;
+    line-height: 1.1rem;
+}
+
+.ui-field:has(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='submit']):not([type='button']), select, textarea) .ui-field-label {
+    overflow: hidden;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ui-field:has(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='submit']):not([type='button']), select, textarea) .ui-hint-button {
+    width: 1rem;
+    height: 1rem;
+    flex-basis: 1rem;
+    font-size: .65rem;
+}
