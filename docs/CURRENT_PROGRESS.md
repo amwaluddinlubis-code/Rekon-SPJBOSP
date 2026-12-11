@@ -4,9 +4,12 @@
 
 - Laporan operator: halaman checklist error ParseError
   unexpected endforeach di checklist.blade.php:78 sesudah
-  rangkaian audit. Sintaks PHP alternatif mentah
-  (<?php if/else/endif ?>) di berkas itu diganti direktif Blade
-  @if/@else/@endif; view:cache dan tes checklist hijau.
+  rangkaian audit. Akar sebenarnya: @php(...) sebaris berisi
+  match berkurung kurawal membuat Blade berhenti mengompilasi
+  sisa berkas. Dua @php status paket diubah jadi blok
+  @php/@endphp dan sintaks PHP alternatif mentah diganti
+  direktif Blade; hasil compile terverifikasi php -l bersih
+  dan tes checklist hijau.
 
 ## Audit GUI Checklist paket: 15 temuan dikerjakan (2026-12-11)
 

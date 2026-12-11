@@ -29,8 +29,12 @@
                 <x-stat-item label="Jalur pengadaan" :value="str_replace('SIPLah', 'SiPLah', $requirementSummary['channel'])" :hint="$transaction->spj_category ? \App\Support\SpjDisplay::typeLabel($transaction->spj_category) : 'Tanpa kategori'" value-class="text-[var(--theme-content-accent)]" icon="work" icon-class="text-[var(--theme-content-accent)]" />
                 <x-stat-item label="Dokumen wajib siap" :value="$requirementSummary['required_ready'].' / '.$requirementSummary['required_total']" :hint="'dari '.$requirementSummary['required_total'].' dokumen wajib'" value-class="text-[var(--ui-fg-strong)]" icon="document" icon-class="text-[var(--ui-fg-strong)]" />
                 <x-stat-item label="Masih menghalangi" :value="$blockingCount" :hint="$completedChecks.'/'.$totalChecks.' pemeriksaan lolos'" :value-class="$blockingCount > 0 ? 'text-amber-700' : 'text-emerald-700'" icon="warning" :icon-class="$blockingCount > 0 ? 'text-amber-700' : 'text-emerald-700'" />
-                @php($statusLabel = match ($package->status) { 'DRAFT' => 'Draf — belum lengkap', 'READY' => 'Siap dinomori', 'NUMBERED' => 'Sudah bernomor', 'FINAL' => 'Final', 'CANCELLED' => 'Dibatalkan', default => $package->status })
-                @php($statusClass = match ($package->status) { 'READY', 'FINAL' => 'text-emerald-700', 'DRAFT' => 'text-amber-700', 'CANCELLED' => 'text-rose-700', default => 'text-indigo-700' })
+                @php
+                    $statusLabel = match ($package->status) { 'DRAFT' => 'Draf — belum lengkap', 'READY' => 'Siap dinomori', 'NUMBERED' => 'Sudah bernomor', 'FINAL' => 'Final', 'CANCELLED' => 'Dibatalkan', default => $package->status };
+                @endphp
+                @php
+                    $statusClass = match ($package->status) { 'READY', 'FINAL' => 'text-emerald-700', 'DRAFT' => 'text-amber-700', 'CANCELLED' => 'text-rose-700', default => 'text-indigo-700' };
+                @endphp
                 <x-stat-item label="Status paket" :value="$statusLabel" :hint="'Tanggal transaksi: '.($transaction->sourceCarbon()?->translatedFormat('d F Y') ?: 'belum tersedia')" :value-class="$statusClass" icon="archive" :icon-class="$statusClass" />
             </div>
         </x-page-header>
