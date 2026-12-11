@@ -1,5 +1,11 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Meta rincian paket sejajar 4 kolom (2026-12-11)
+
+- Permintaan operator: Volume, Satuan, Harga, Rek pada baris
+  Rincian Paket dibuat sejajar. Keempatnya kini kolom tetap
+  berlebar sama di semua baris item.
+
 ## Tulisan rekomendasi penyedia dihilangkan (2026-12-11)
 
 - Permintaan operator: tulisan "Rekomendasi dari BNU… — boleh

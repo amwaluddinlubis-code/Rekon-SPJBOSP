@@ -18,17 +18,11 @@
                                                 title="{{ $spjDescription }}">{{ $spjDescription }}</p>
                                         </div>
                                         <div
-                                            class="shrink-0 space-y-0.5 border-l border-[var(--ui-line)] pl-3 text-xs text-[var(--ui-fg-muted)]">
-                                            <p class="truncate">
-                                                <span class="font-semibold text-[var(--ui-fg)]">Volume</span>
-                                                {{ $item->sourceValue('quantity') }}
-                                                <span class="font-semibold text-[var(--ui-fg)]">Satuan</span>
-                                                {{ $item->sourceValue('unit') ?: '—' }}
-                                                <span class="font-semibold text-[var(--ui-fg)]">Harga</span>
-                                                {{ \App\Support\SpjDisplay::rupiah($item->sourceValue('unit_price')) }}
-                                                <span class="font-semibold text-[var(--ui-fg)]">Rek</span>
-                                                {{ $item->sourceValue('account_code') ?: $transaction->sourceValue('account_code') ?: '—' }}
-                                            </p>
+                                            class="grid shrink-0 grid-cols-[5.5rem_6rem_8.5rem_11rem] items-center gap-x-3 border-l border-[var(--ui-line)] pl-3 text-xs text-[var(--ui-fg-muted)]">
+                                            <p class="truncate"><span class="font-semibold text-[var(--ui-fg)]">Volume</span> {{ $item->sourceValue('quantity') }}</p>
+                                            <p class="truncate"><span class="font-semibold text-[var(--ui-fg)]">Satuan</span> {{ $item->sourceValue('unit') ?: '—' }}</p>
+                                            <p class="truncate"><span class="font-semibold text-[var(--ui-fg)]">Harga</span> {{ \App\Support\SpjDisplay::rupiah($item->sourceValue('unit_price')) }}</p>
+                                            <p class="truncate"><span class="font-semibold text-[var(--ui-fg)]">Rek</span> {{ $item->sourceValue('account_code') ?: $transaction->sourceValue('account_code') ?: '—' }}</p>
                                         </div>
                                         <p
                                             class="shrink-0 border-l border-[var(--ui-line)] pl-3 text-right text-sm font-semibold text-[var(--ui-fg-strong)]">
