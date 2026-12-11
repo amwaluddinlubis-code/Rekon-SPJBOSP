@@ -109,7 +109,7 @@ form fieldset {
 form fieldset > legend {
     /* Sama seperti label field di border input: teks kecil di atas
        garis, tanpa pil/bayangan. */
-    background: var(--ui-field-label-bg, var(--ui-surface-base));
+    background: transparent;
     padding-inline: .35rem;
     color: var(--ui-component-text, #334155);
     font-size: .75rem;

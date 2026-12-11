@@ -1,5 +1,13 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Latar label border transparan (2026-12-11)
+
+- Saran operator: background label dibuat transparan saja, agar
+  tidak terlihat seperti tempelan di panel berwarna apa pun.
+  Latar label semua pola (x-ui.field, label polos, legenda grup)
+  kini transparan dengan halo teks tipis sewarna permukaan agar
+  garis border tidak menembus huruf label.
+
 ## Field tanggal tidak tertutup label lagi (2026-12-11)
 
 - Koreksi operator: field tanggal tertutup label. Akar: input

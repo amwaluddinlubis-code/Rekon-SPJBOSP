@@ -1034,8 +1034,9 @@ html[data-ui-appearance='dark'],
     left: .8rem;
     z-index: 2;
     max-width: calc(100% - 1.6rem);
-    background: var(--ui-field-label-bg, var(--ui-surface-base));
+    background: transparent;
     padding-inline: .35rem;
+    text-shadow: 2px 0 0 var(--ui-surface-base), -2px 0 0 var(--ui-surface-base), 0 2px 0 var(--ui-surface-base), 0 -2px 0 var(--ui-surface-base);
     line-height: 1.1rem;
 }
 
@@ -1086,8 +1087,9 @@ div:has(> label[for]:not(.sr-only) + :is(input:not([type='checkbox']):not([type=
     z-index: 2;
     max-width: calc(100% - 1.6rem);
     overflow: hidden;
-    background: var(--ui-field-label-bg, var(--ui-surface-base));
+    background: transparent;
     padding-inline: .35rem;
+    text-shadow: 2px 0 0 var(--ui-surface-base), -2px 0 0 var(--ui-surface-base), 0 2px 0 var(--ui-surface-base), 0 -2px 0 var(--ui-surface-base);
     font-size: .75rem;
     font-weight: 700;
     line-height: 1.1rem;
@@ -1115,8 +1117,9 @@ label:has(> span + :is(input:not([type='checkbox']):not([type='radio']):not([typ
     z-index: 2;
     max-width: calc(100% - 1.6rem);
     overflow: hidden;
-    background: var(--ui-field-label-bg, var(--ui-surface-base));
+    background: transparent;
     padding-inline: .35rem;
+    text-shadow: 2px 0 0 var(--ui-surface-base), -2px 0 0 var(--ui-surface-base), 0 2px 0 var(--ui-surface-base), 0 -2px 0 var(--ui-surface-base);
     font-size: .75rem;
     font-weight: 700;
     line-height: 1.1rem;
@@ -1156,8 +1159,9 @@ div:has(> label[for]:not(.sr-only) + span[data-indonesian-date-wrapper]) > label
     z-index: 2;
     max-width: calc(100% - 1.6rem);
     overflow: hidden;
-    background: var(--ui-field-label-bg, var(--ui-surface-base));
+    background: transparent;
     padding-inline: .35rem;
+    text-shadow: 2px 0 0 var(--ui-surface-base), -2px 0 0 var(--ui-surface-base), 0 2px 0 var(--ui-surface-base), 0 -2px 0 var(--ui-surface-base);
     font-size: .75rem;
     font-weight: 700;
     line-height: 1.1rem;
@@ -1165,12 +1169,3 @@ div:has(> label[for]:not(.sr-only) + span[data-indonesian-date-wrapper]) > label
     white-space: nowrap;
 }
 
-/* Latar label mengikuti warna panel tempat field berada, agar tidak
-   terlihat seperti tempelan putih di panel berwarna lembut. */
-[class*="ui-surface-soft"] {
-    --ui-field-label-bg: var(--ui-surface-soft);
-}
-
-[class*="ui-surface-muted"] {
-    --ui-field-label-bg: var(--ui-surface-muted);
-}
