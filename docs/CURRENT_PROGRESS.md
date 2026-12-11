@@ -1,5 +1,31 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Radius textarea dinormalkan — dikecualikan dari radius pil kontrol (2026-12-11)
+
+- **Keluhan operator**: border radius textarea `payment_description`
+  (Uraian pembayaran, panel Isian Manual paket) terlalu besar.
+  Akar masalah: aturan blanket di `theme-profile-components.css`
+  memaksa `border-radius: var(--profile-control-radius) !important`
+  (999px, keputusan pil 2026-11-28) ke semua kontrol termasuk
+  `.ui-textarea`/`main textarea` — pada kotak multi-baris sudutnya
+  membulat berlebihan.
+- **Perbaikan**: textarea dikeluarkan dari aturan pil dan diberi
+  aturan sendiri
+  `border-radius: min(var(--profile-control-radius), var(--profile-card-radius, 1rem)) !important`
+  (`.ui-textarea`, `main textarea`, `textarea.form-control`);
+  `.form-control` pada aturan pil menjadi `.form-control:not(textarea)`.
+  Pengecualian yang sama diterapkan pada aturan radius Apple di
+  `apple-theme-profiles.css` (komentar basi "radius 10px" diluruskan).
+  Input/select/tombol tetap pil 999px. Berlaku untuk semua textarea
+  aplikasi, bukan hanya `payment_description`.
+- **Verifikasi**: harness CSS lokal mengimpor kaskade asli
+  (`resources/css/app.css`) — computed `border-top-left-radius`
+  textarea `.ui-textarea`/`.form-control`/polos = 16px, input
+  `.ui-input` tetap 999px, sama pada tema bawaan dan `apple_light`;
+  screenshot harness memperlihatkan sudut textarea normal di samping
+  input pil. Panduan radius di `docs/CSS_USAGE_GUIDE.md` diperbarui.
+  Di PC: `git pull` + `npm run build`.
+
 ## Perencanaan RKAS tahun berikutnya — Tahap 6: prioritas Rapor Pendidikan (2026-12-05)
 
 - **Tahap 6 selesai**: penanda prioritas Rapor Pendidikan pada

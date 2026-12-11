@@ -277,9 +277,11 @@ html[data-theme='apple_dark'] :is(.app-data-table, .ui-table) tbody tr:hover {
     background: color-mix(in srgb, var(--theme-accent) 12%, transparent) !important;
 }
 
-/* --- Kontrol form: radius 10px + focus ring Apple --- */
-html[data-theme='apple_light'] :is(.ui-input, .ui-select, .ui-textarea, .form-control, .form-select),
-html[data-theme='apple_dark'] :is(.ui-input, .ui-select, .ui-textarea, .form-control, .form-select) {
+/* --- Kontrol form: radius pil token + focus ring Apple ---
+   Textarea dikecualikan dari radius pil (lihat aturan textarea di
+   theme-profile-components.css: radius dibatasi radius kartu). */
+html[data-theme='apple_light'] :is(.ui-input, .ui-select, .form-control:not(textarea), .form-select),
+html[data-theme='apple_dark'] :is(.ui-input, .ui-select, .form-control:not(textarea), .form-select) {
     border-radius: var(--profile-control-radius) !important;
 }
 

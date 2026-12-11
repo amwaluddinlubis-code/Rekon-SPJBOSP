@@ -138,7 +138,12 @@ var(--profile-section-gap)
 > lagi mengubah radius kontrol/kartu/header; atributnya tetap dipasang JS
 > tetapi tidak berpengaruh pada radius), radius kartu
 > `--profile-card-radius: 1rem`, radius header `--profile-header-radius: 1rem`
-> (semua di `theme-profiles.css`); tinggi kontrol
+> (semua di `theme-profiles.css`). **Textarea dikecualikan dari radius
+> pil** (2026-12-11): radiusnya
+> `min(var(--profile-control-radius), var(--profile-card-radius))` —
+> 999px pada kotak multi-baris membuat sudutnya membulat berlebihan;
+> aturan di `theme-profile-components.css` (+ pengecualian yang sama
+> pada aturan radius Apple di `apple-theme-profiles.css`). Tinggi kontrol
 > `--profile-control-height: 35px` (`theme-profiles.css` — seragam 35px
 > untuk semua tema dan density sejak keputusan pengguna 2026-11-28 sesudah
 > pengukuran browser: kontrol Rekon 40–45px terasa lebih tinggi dari

@@ -247,13 +247,24 @@ html[data-ui-personality='tech'] .ui-section-card-accent {
 .ui-btn,
 .ui-input,
 .ui-select,
-.ui-textarea,
-.form-control,
+.form-control:not(textarea),
 .form-select,
 main input:not([type='checkbox']):not([type='radio']):not([type='hidden']),
-main select,
-main textarea {
+main select {
     border-radius: var(--profile-control-radius) !important;
+    transition: border-radius .2s ease, min-height .2s ease, box-shadow .2s ease, transform .15s ease;
+}
+
+/* Textarea multi-baris dikecualikan dari radius pil kontrol di atas:
+   999px pada kotak tinggi membuat sudutnya membulat berlebihan
+   (keluhan operator pada textarea Uraian pembayaran, 2026-12-11).
+   Radiusnya mengikuti token kontrol tetapi dibatasi radius kartu,
+   sehingga sudutnya normal dan sepadan lengkung input pil di
+   sebelahnya. */
+.ui-textarea,
+main textarea,
+textarea.form-control {
+    border-radius: min(var(--profile-control-radius), var(--profile-card-radius, 1rem)) !important;
     transition: border-radius .2s ease, min-height .2s ease, box-shadow .2s ease, transform .15s ease;
 }
 
