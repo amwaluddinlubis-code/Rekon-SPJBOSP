@@ -12,7 +12,7 @@
 
 form label:not(.inline-flex):not(.flex) {
     display: block;
-    margin-bottom: .375rem;
+    margin-bottom: 0;
     color: var(--text-comfort-secondary, #526174);
     font-size: .8125rem;
     font-weight: 700;

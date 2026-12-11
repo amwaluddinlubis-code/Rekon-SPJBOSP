@@ -1040,6 +1040,7 @@ html[data-ui-appearance='dark'],
 }
 
 .ui-field:has(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='submit']):not([type='button']), select, textarea) .ui-field-label {
+    margin-bottom: 0;
     overflow: hidden;
     font-size: .75rem;
     font-weight: 700;
@@ -1069,6 +1070,7 @@ div:has(> label[for]:not(.sr-only) + :is(input:not([type='checkbox']):not([type=
 
 div:has(> label[for]:not(.sr-only) + :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea)) > label[for] {
     position: absolute;
+    margin-bottom: 0;
     top: calc(-.05rem - 2px);
     left: calc(.8rem - 3px);
     z-index: 2;
@@ -1130,6 +1132,7 @@ div:has(> label[for]:not(.sr-only) + span[data-indonesian-date-wrapper]) {
 
 div:has(> label[for]:not(.sr-only) + span[data-indonesian-date-wrapper]) > label[for] {
     position: absolute;
+    margin-bottom: 0;
     top: calc(-.05rem - 2px);
     left: calc(.8rem - 3px);
     z-index: 2;
@@ -1156,6 +1159,7 @@ div:has(> label[for]:not(.sr-only) + div.ui-daisy-select) {
 
 div:has(> label[for]:not(.sr-only) + div.ui-daisy-select) > label[for] {
     position: absolute;
+    margin-bottom: 0;
     top: calc(-.05rem - 2px);
     left: calc(.8rem - 3px);
     z-index: 3;

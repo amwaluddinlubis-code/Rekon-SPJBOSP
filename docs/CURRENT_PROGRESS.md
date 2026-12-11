@@ -1,5 +1,12 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Margin bawah label border nol (2026-12-11)
+
+- Permintaan operator: margin-bottom label dijadikan 0, pada
+  aturan label x-ui.field dan aturan umum
+  form label:not(.inline-flex):not(.flex), termasuk semua pola
+  label polos (select Daisy dan field tanggal).
+
 ## Audit GUI Isian Manual semua kategori: 11 temuan dikerjakan (2026-12-11)
 
 - (1) Label Bahan/Upah tautan Pemeliharaan kini duduk di border
