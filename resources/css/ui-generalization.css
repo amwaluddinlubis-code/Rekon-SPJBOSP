@@ -1025,12 +1025,12 @@ html[data-ui-appearance='dark'],
    field berisi checkbox/radio/file tetap label di atas seperti biasa. */
 .ui-field:has(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='submit']):not([type='button']), select, textarea) {
     position: relative;
-    padding-top: .55rem;
+    padding-top: .5rem;
 }
 
 .ui-field:has(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='submit']):not([type='button']), select, textarea) > .ui-field-label-row {
     position: absolute;
-    top: 0;
+    top: -.05rem;
     left: .8rem;
     z-index: 2;
     max-width: calc(100% - 1.6rem);
@@ -1049,8 +1049,84 @@ html[data-ui-appearance='dark'],
 }
 
 .ui-field:has(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='submit']):not([type='button']), select, textarea) .ui-hint-button {
-    width: 1rem;
-    height: 1rem;
+    width: 1rem !important;
+    height: 1rem !important;
+    min-height: 0 !important;
     flex-basis: 1rem;
+    padding: 0 !important;
     font-size: .65rem;
+}
+
+/* Kontrol berlabel-border dibuat lebih tinggi dan teksnya duduk di
+   bawah garis label, agar nilai/placeholder tidak tertimpa label. */
+.ui-field:has(> .ui-field-label-row) > :is(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']), select),
+.ui-field:has(> .ui-field-label-row) > div > :is(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']), select) {
+    min-height: 2.75rem;
+    padding-top: .85rem !important;
+    padding-bottom: .3rem !important;
+}
+
+.ui-field:has(> .ui-field-label-row) textarea {
+    padding-top: 1rem !important;
+}
+
+/* Label polos di luar x-ui.field (form Isian Manual, editor penerima,
+   filter halaman) mendapat perilaku yang sama: duduk di border atas
+   kontrolnya. Pola 1: <div><label for>…<input/select/textarea>.
+   Pola 2: <label><span>…<input/select/textarea>. */
+div:has(> label[for]:not(.sr-only) + :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea)) {
+    position: relative;
+    padding-top: .5rem;
+}
+
+div:has(> label[for]:not(.sr-only) + :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea)) > label[for] {
+    position: absolute;
+    top: -.05rem;
+    left: .8rem;
+    z-index: 2;
+    max-width: calc(100% - 1.6rem);
+    overflow: hidden;
+    background: var(--ui-field-label-bg, var(--ui-surface-base));
+    padding-inline: .35rem;
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1.1rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+div:has(> label[for]:not(.sr-only) + :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select)) > :is(input, select) {
+    min-height: 2.75rem;
+    margin-top: 0 !important;
+    padding-top: .85rem !important;
+    padding-bottom: .3rem !important;
+}
+
+label:has(> span + :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea)) {
+    position: relative;
+    display: block;
+    padding-top: .5rem;
+}
+
+label:has(> span + :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea)) > span:first-child {
+    position: absolute;
+    top: -.05rem;
+    left: .8rem;
+    z-index: 2;
+    max-width: calc(100% - 1.6rem);
+    overflow: hidden;
+    background: var(--ui-field-label-bg, var(--ui-surface-base));
+    padding-inline: .35rem;
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1.1rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+label:has(> span + :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select)) > :is(input, select) {
+    min-height: 2.75rem;
+    margin-top: 0 !important;
+    padding-top: .85rem !important;
+    padding-bottom: .3rem !important;
 }

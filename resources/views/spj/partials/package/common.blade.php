@@ -1,4 +1,4 @@
-<section class="rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] p-3" data-vendor-recommendation data-vendor-recommend-url="{{ route('transactions.vendor-recommendation') }}" data-vendor-transaction-id="{{ (int) $transaction->id }}">
+<section class="rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] p-3" style="--ui-field-label-bg: var(--ui-surface-soft)" data-vendor-recommendation data-vendor-recommend-url="{{ route('transactions.vendor-recommendation') }}" data-vendor-transaction-id="{{ (int) $transaction->id }}">
     <div class="flex flex-wrap items-center justify-between gap-2">
         <h3 class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-strong)]">Data Umum Dokumen</h3>
         <span class="text-[11px] font-medium text-[var(--ui-fg-muted)]">Field bertanda * wajib diisi sebelum

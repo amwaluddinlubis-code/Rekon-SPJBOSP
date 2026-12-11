@@ -1,5 +1,19 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Label di border: dirapikan + label polos ikut (2026-12-11)
+
+- Koreksi operator dari halaman Penomoran/Isian Manual paket:
+  label terlalu rendah menimpa nilai/placeholder, tombol ? oval
+  tinggi, legenda grup berbentuk pil abu, dan label Isian Manual
+  belum di border karena memakai label polos di luar `x-ui.field`.
+- Perbaikan: kontrol berlabel-border lebih tinggi (2.75rem) dengan
+  teks duduk di bawah garis label; tombol ? dipaksa bulat 1rem;
+  legenda fieldset disamakan dengan label field; label polos dua
+  pola (div>label+kontrol dan label>span+kontrol, dipakai form
+  Isian Manual/editor penerima/filter) mendapat perilaku border
+  yang sama lewat CSS global; latar label panel Data Umum
+  disesuaikan warna panelnya.
+
 ## Label input duduk di border input (2026-12-11)
 
 - Perintah operator: tempatkan semua label input di border input
