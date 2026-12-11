@@ -1,5 +1,12 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Badge Belum Dikerjakan sejajar kartu Lanjutkan Pekerjaan (2026-12-11)
+
+- Atas saran operator: badge "Belum Dikerjakan" pada panel Transaksi
+  Berikutnya dipindah ke kanan atas (sejajar badge status pada kartu
+  Lanjutkan Pekerjaan), tidak lagi baris tersendiri di bawah meta,
+  agar tinggi kedua kartu sama.
+
 ## Audit GUI Dashboard: 16 temuan diperbaiki (2026-12-11)
 
 - **Pemicu**: operator meminta pemeriksaan Dashboard untuk peningkatan

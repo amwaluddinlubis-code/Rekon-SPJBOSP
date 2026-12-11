@@ -167,18 +167,25 @@
                 <div class="p-5">
                     @if ($nextUnworkedTransaction)
                         <div class="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] p-4">
-                            <p class="font-mono text-sm font-bold text-[var(--theme-content-accent)]">
-                                {{ $nextUnworkedTransaction->sourceValue('no_bukti') ?: 'Tanpa nomor bukti' }}</p>
-                            <p class="mt-1 line-clamp-2 font-semibold text-[var(--ui-fg-strong)]">
-                                {{ $nextUnworkedTransaction->payment_description ?: $nextUnworkedTransaction->sourceValue('description') ?: 'Uraian belum tersedia' }}
-                            </p>
-                            <p class="mt-2 text-xs text-[var(--ui-fg-muted)]">
-                                {{ $nextUnworkedTransaction->sourceCarbon()?->format('d/m/Y') }} ·
-                                {{ $nextUnworkedTransaction->items_count }} rincian · Rp
-                                {{ number_format((float) $nextUnworkedTransaction->sourceValue('gross_amount'), 0, ',', '.') }}</p>
-                            <div
-                                class="mt-3 inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-800">
-                                <x-ui.icon name="inbox" class="h-3.5 w-3.5" /> Belum Dikerjakan</div>
+                            {{-- Badge status di kanan atas, sejajar kartu
+                                 Lanjutkan Pekerjaan, agar tinggi kedua
+                                 kartu sama (permintaan operator). --}}
+                            <div class="flex flex-wrap items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="font-mono text-sm font-bold text-[var(--theme-content-accent)]">
+                                        {{ $nextUnworkedTransaction->sourceValue('no_bukti') ?: 'Tanpa nomor bukti' }}</p>
+                                    <p class="mt-1 line-clamp-2 font-semibold text-[var(--ui-fg-strong)]">
+                                        {{ $nextUnworkedTransaction->payment_description ?: $nextUnworkedTransaction->sourceValue('description') ?: 'Uraian belum tersedia' }}
+                                    </p>
+                                    <p class="mt-2 text-xs text-[var(--ui-fg-muted)]">
+                                        {{ $nextUnworkedTransaction->sourceCarbon()?->format('d/m/Y') }} ·
+                                        {{ $nextUnworkedTransaction->items_count }} rincian · Rp
+                                        {{ number_format((float) $nextUnworkedTransaction->sourceValue('gross_amount'), 0, ',', '.') }}</p>
+                                </div>
+                                <div
+                                    class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-300 bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-800">
+                                    <x-ui.icon name="inbox" class="h-3.5 w-3.5" /> Belum Dikerjakan</div>
+                            </div>
                             <a href="{{ route('transactions.show', $nextUnworkedTransaction->id) }}#modul-buat-spj"
                                 class="mt-4 flex items-center gap-2 text-sm font-bold text-[var(--theme-content-accent)]"><x-ui.icon
                                     name="work" class="h-4 w-4" /> Mulai Siapkan SPJ →</a>
