@@ -184,13 +184,18 @@ class GuiAudit09To13SourceReadinessTest extends TestCase
         $this->assertStringNotContainsString('--profile-section-gap:', $css);
         $this->assertStringNotContainsString('--profile-control-height: 2.5rem', $css);
 
-        // Touch-target floor must raise the density, not replace it.
+        // Uniform 35px control height (decision 2026-11-28): the former
+        // 44px touch-target floor was deliberately removed, so narrow
+        // viewports follow the control-height token as-is.
         $this->assertStringContainsString('@media (max-width: 1023px)', $css);
-        $this->assertStringContainsString('max(var(--profile-control-height), 2.75rem)', $css);
+        $this->assertStringNotContainsString('max(var(--profile-control-height), 2.75rem)', $css);
+        $this->assertStringContainsString('min-height: var(--profile-control-height);', $css);
 
         // Workspace geometry that is genuinely SPJ-specific stays scoped here.
+        // Control radius is no longer redeclared: it follows the global
+        // 999px pill token (decision 2026-11-28).
         $this->assertStringContainsString('--profile-card-radius: .75rem;', $css);
-        $this->assertStringContainsString('--profile-control-radius: .5rem;', $css);
+        $this->assertStringNotContainsString('--profile-control-radius:', $css);
     }
 
     public function test_core_operator_lists_keep_desktop_and_mobile_source_fallbacks(): void

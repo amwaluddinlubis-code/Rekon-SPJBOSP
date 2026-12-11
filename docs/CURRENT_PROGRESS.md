@@ -1,5 +1,21 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Asersi basi tes GUI audit diluruskan (2026-12-11)
+
+- **Kegagalan lama**: 1 tes di `GuiAudit09To13SourceReadinessTest`
+  merah di `main` (disebut saat laporan radius textarea `76f6b09`).
+  Sebabnya bukan regresi tampilan, melainkan dua asersi basi di
+  `test_spj_workspace_does_not_pin_density_owned_tokens` terhadap
+  `spj-workspace-standardization.css`: tes masih menuntut lantai
+  sentuh `max(var(--profile-control-height), 2.75rem)` yang sengaja
+  dicabut pada keputusan tinggi kontrol seragam 35px 2026-11-28,
+  dan deklarasi scoped `--profile-control-radius: .5rem;` yang
+  sengaja dihapus pada keputusan radius pil 999px 2026-11-28.
+- **Perbaikan**: kedua asersi dibalik menjadi asersi negatif yang
+  menjaga keputusan tersebut, ditambah asersi positif
+  `min-height: var(--profile-control-height);`. Hanya berkas tes
+  yang berubah; tidak ada perubahan perilaku aplikasi.
+
 ## Klik field tanggal kini membuka kalender (2026-12-11)
 
 - **Keluhan operator**: field Tanggal invoice tidak menampilkan
