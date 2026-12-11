@@ -1,5 +1,19 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Tab Pusat Dokumen SPJ jadi rel pil tersegmentasi (2026-12-11)
+
+- Keluhan operator sesudah audit: tampilan tab masih jelek, terutama
+  tab aktif. Akar: radius pil kalah dari aturan generik
+  `.ui-tab { border-radius: 0 !important }` sehingga tab aktif jadi
+  kotak mint bersudut siku + garis bawah tidak sejajar, dan tab paket
+  aktif nyaris tanpa penanda.
+- Perbaikan: tab utama dan tab paket memakai rel pil yang sama
+  (wadah surface-soft berborder radius penuh selebar isi), tab
+  setinggi 2.5rem radius penuh, aktif terisi penuh warna aksi,
+  garis bawah dicabut, ikon lebih kecil. Di dark aktif teal terang.
+- Verifikasi harness kaskade asli: tab aktif kedua baris
+  bg rgb(20,184,166), radius 999px, tinggi 40px.
+
 ## Audit GUI Pusat Dokumen SPJ: 13 temuan diperbaiki (2026-12-11)
 
 - **Pemicu**: audit GUI semua tab Pusat Dokumen SPJ (Persiapan, Paket,

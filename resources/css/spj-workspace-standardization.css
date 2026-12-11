@@ -606,32 +606,75 @@ main[data-page="spj"] .spj-semantic-workspace div[x-show="tab === 'persiapan'"]>
     }
 }
 
-/* Audit GUI Pusat Dokumen SPJ 2026-12-11. */
-/* Tab utama & tab paket: lebar mengikuti label, aktif berlatar pil
-   (sebelumnya flex rata selebar kartu, aktif hanya underline). */
-main[data-page="spj"] #spj-main-tabs .ui-tabs-list {
-    justify-content: flex-start;
+/* Audit GUI Pusat Dokumen SPJ 2026-12-11.
+   Tab utama & tab paket: rel pil tersegmentasi yang sama. Tab aktif
+   terisi penuh warna aksi; tanpa garis bawah (sebelumnya kotak mint
+   bersudut nyaris siku + underline tidak sejajar, dan tab paket aktif
+   tidak punya penanda karena radius pil kalah dari aturan generik
+   .ui-tab { border-radius: 0 !important }). */
+main[data-page="spj"] #spj-main-tabs {
+    padding: .75rem 1.25rem;
+}
+main[data-page="spj"] #spj-main-tabs .ui-tabs-list,
+main[data-page="spj"] .ui-tabs-list:has(> [data-package-tab]) {
+    display: inline-flex;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 0;
     gap: .25rem;
-    padding-inline: .75rem;
-}
-main[data-page="spj"] #spj-main-tabs .ui-tab {
-    flex: 0 1 auto;
-    padding: 0 1rem !important;
+    overflow-x: auto;
+    border: 1px solid var(--spj-border);
     border-radius: 999px;
+    background: var(--spj-surface-soft);
+    padding: .3rem;
 }
-main[data-page="spj"] #spj-main-tabs .ui-tab-active {
-    background: color-mix(in srgb, var(--theme-accent-soft, #ccfbf1) 65%, var(--ui-surface-base)) !important;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--theme-accent, #14b8a6) 40%, transparent);
+main[data-page="spj"] .ui-tabs:has(> .ui-tabs-list > [data-package-tab]) {
+    padding: .75rem 1rem;
+    border-bottom: 1px solid var(--spj-border);
 }
+main[data-page="spj"] #spj-main-tabs .ui-tab,
 main[data-page="spj"] [data-package-tab] {
-    flex: 0 1 auto;
-    padding-inline: 1rem;
-    border-radius: 999px;
-    margin-block: .35rem;
+    flex: 0 0 auto;
+    height: 2.5rem;
+    min-height: 2.5rem;
+    margin: 0;
+    border-radius: 999px !important;
+    padding: 0 1rem !important;
+    background: transparent !important;
+    color: var(--spj-text-muted);
+    font-size: .875rem;
+    box-shadow: none;
 }
+main[data-page="spj"] #spj-main-tabs .ui-tab::after,
+main[data-page="spj"] [data-package-tab]::after {
+    content: none;
+}
+main[data-page="spj"] #spj-main-tabs .ui-tab:hover,
+main[data-page="spj"] [data-package-tab]:hover {
+    background: var(--spj-surface) !important;
+    color: var(--spj-text-strong);
+    box-shadow: inset 0 0 0 1px var(--spj-border);
+    backdrop-filter: none;
+}
+main[data-page="spj"] #spj-main-tabs .ui-tab .ui-tab-icon,
+main[data-page="spj"] [data-package-tab] .ui-tab-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-basis: 1.5rem;
+    border-color: transparent;
+    background: color-mix(in srgb, var(--theme-accent-soft, #ccfbf1) 55%, var(--ui-surface-base));
+}
+main[data-page="spj"] #spj-main-tabs .ui-tab-active,
 main[data-page="spj"] [data-package-tab].ui-tab-active {
-    background: color-mix(in srgb, var(--theme-accent-soft, #ccfbf1) 65%, var(--ui-surface-base));
-    color: var(--theme-content-accent, var(--ui-accent));
+    background: var(--theme-action-bg, var(--theme-accent, #14b8a6)) !important;
+    color: var(--theme-action-fg, #04211d) !important;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--theme-accent, #14b8a6) 35%, transparent);
+}
+main[data-page="spj"] #spj-main-tabs .ui-tab-active .ui-tab-icon,
+main[data-page="spj"] [data-package-tab].ui-tab-active .ui-tab-icon {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--theme-action-fg, #fff) 22%, transparent);
+    color: inherit;
 }
 /* Detail atribut ringkas: label dan nilai tidak lagi bertumpuk longgar. */
 .spj-attribute-detail > div {
@@ -661,10 +704,7 @@ html[data-ui-appearance='dark'] main[data-page="spj"] [data-package-tab] {
 }
 html[data-ui-appearance='dark'] main[data-page="spj"] #spj-main-tabs .ui-tab-active,
 html[data-ui-appearance='dark'] main[data-page="spj"] [data-package-tab].ui-tab-active {
-    background: rgb(45 212 191 / .14) !important;
-    color: #5eead4 !important;
-    box-shadow: inset 0 0 0 1px rgb(45 212 191 / .45);
-}
-html[data-ui-appearance='dark'] main[data-page="spj"] [data-package-tab]::after {
-    background: #2dd4bf;
+    background: #2dd4bf !important;
+    color: #04211d !important;
+    box-shadow: 0 2px 10px rgb(45 212 191 / .30);
 }
