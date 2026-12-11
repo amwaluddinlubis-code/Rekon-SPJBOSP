@@ -1,5 +1,36 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Audit GUI halaman Transaksi: 12 temuan diperbaiki (2026-12-11)
+
+- **Pemicu**: operator meminta analisis GUI halaman Transaksi lalu
+  memerintahkan semua temuan dikerjakan (inspeksi visual tab PC +
+  telaah kode; daftar temuan tersimpan di catatan goal).
+- **Perubahan**:
+  1. Breadcrumb global tidak lagi sticky — bar terpaku menimpa konten
+     saat digulir dan memakan ruang vertikal permanen (semua halaman).
+  2. Kolom ID/Status diperlebar 8.25rem → 13rem; pill status
+     `nowrap` satu baris; nomor bukti + tanggal + SiPLah tampil utuh.
+  3. Jarak baris uraian dirapatkan (`mt-1` → `mt-0.5`).
+  4. Kontras dark: `--ui-muted` #9ca3af → #aeb8c6; teks semantik
+     nada 600/700 (amber/emerald/rose/blue/indigo) ikut diterangkan
+     di `full-dark.css` (sebelumnya hanya 800/900).
+  5. Kartu tabel, kartu mobile, dan keadaan kosong beradius .75rem.
+  6. Tombol Aksi menjadi pil (999px) dengan ikon titik-tiga baru
+     (`more`), menggantikan glif ⋯; berlaku juga di Ruang Kerja SPJ.
+  7. Paginasi: panah ← Sebelumnya / Berikutnya → di kedua tampilan
+     vendor; ujung grup paginasi pil penuh.
+  8. Segment Periode: keadaan aktif isian aksen penuh (tanpa garis
+     bawah tab), lebar segmen sama (`flex-1`).
+  9. Tombol Reset Filter pindah ke header panel filter (kanan judul).
+  10. Ikon antrean mirip hamburger di samping pilihan baris diganti
+      label teks "Baris".
+  11. Nilai statistik Pajak/Dibayarkan diseragamkan ke warna teks
+      kuat (ikon tetap semantik).
+  12. Baris Pajak lebih ringan (`font-medium`) di bawah Total.
+- **Verifikasi**: harness kaskade `app.css` asli (dark) — breadcrumb
+  statis, badge nowrap, referensi tidak terpotong, Pajak
+  rgb(252,211,77), radius tombol Aksi & paginasi 999px.
+
 ## Panel Filter Transaksi kini beradius penuh (2026-12-11)
 
 - **Permintaan operator**: tambahkan border radius pada panel

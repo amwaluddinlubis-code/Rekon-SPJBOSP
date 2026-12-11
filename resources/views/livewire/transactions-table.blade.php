@@ -17,10 +17,10 @@
                 icon="transaction" icon-class="text-[var(--ui-fg-strong)]" />
             <x-stat-item label="Nilai Bruto" :value="\App\Support\SpjDisplay::rupiah($filteredStats->gross)" hint="Total nilai hasil filter"
                 value-class="text-[var(--theme-content-accent)]" icon="budget" icon-class="text-[var(--theme-content-accent)]" />
-            <x-stat-item label="Pajak" :value="\App\Support\SpjDisplay::rupiah($filteredStats->tax)" hint="Total pajak hasil filter" value-class="text-amber-600"
+            <x-stat-item label="Pajak" :value="\App\Support\SpjDisplay::rupiah($filteredStats->tax)" hint="Total pajak hasil filter" value-class="text-[var(--ui-fg-strong)]"
                 icon="tax" icon-class="text-amber-600" />
             <x-stat-item label="Dibayarkan" :value="\App\Support\SpjDisplay::rupiah($filteredStats->net)" hint="Nilai bersih hasil filter"
-                value-class="text-emerald-700" icon="balance" icon-class="text-emerald-700" />
+                value-class="text-[var(--ui-fg-strong)]" icon="balance" icon-class="text-emerald-700" />
         </div>
     </x-page-header>
 
@@ -31,6 +31,9 @@
                 <x-ui.icon name="filter" size="sm" />
                 <span>Filter Transaksi</span>
             </p>
+            <x-ui.button type="button" variant="secondary" icon="refresh" wire:click="clearFilters">
+                Reset Filter
+            </x-ui.button>
         </div>
         <div class="flex flex-wrap items-end gap-2 p-5">
             <div class="space-y-1.5">
@@ -41,8 +44,8 @@
                     @foreach ($this->modes() as [$modeOption, $label])
                         <button type="button" wire:click="setMode('{{ $modeOption }}')"
                             aria-pressed="{{ $mode === $modeOption ? 'true' : 'false' }}"
-                            class="whitespace-nowrap border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-3 py-2 text-sm transition {{ $loop->first ? '' : '-ml-px' }} {{ $mode === $modeOption ? 'font-bold text-[var(--theme-content-accent)]' : 'font-medium text-[var(--ui-fg-muted)] hover:text-[var(--ui-fg-strong)]' }}"
-                            style="{{ $mode === $modeOption ? 'box-shadow: inset 0 -3px 0 var(--theme-action-bg);' : '' }}">{{ $label }}</button>
+                            class="flex-1 whitespace-nowrap border border-[var(--ui-line)] px-3 py-2 text-sm transition {{ $loop->first ? '' : '-ml-px' }} {{ $mode === $modeOption ? 'font-bold' : 'bg-[var(--ui-surface-base)] font-medium text-[var(--ui-fg-muted)] hover:text-[var(--ui-fg-strong)]' }}"
+                            style="{{ $mode === $modeOption ? 'background: var(--theme-action-bg); color: var(--theme-action-fg);' : '' }}">{{ $label }}</button>
                     @endforeach
                 </div>
             </div>
@@ -86,14 +89,11 @@
                     @endforeach
                 </x-ui.select>
             </x-ui.field>
-            <x-ui.button type="button" variant="secondary" icon="refresh" wire:click="clearFilters">
-                Reset Filter
-            </x-ui.button>
         </div>
 
     </section>
 
-    <section class="overflow-hidden border border-[var(--ui-line)] bg-[var(--ui-surface-base)] shadow-sm">
+    <section class="overflow-hidden rounded-[.75rem] border border-[var(--ui-line)] bg-[var(--ui-surface-base)] shadow-sm">
         <x-ui.toolbar class="border-b-0 bg-[var(--ui-surface-soft)] px-4 py-3 sm:px-5">
             <div>
                 <h2 class="flex items-center gap-2 text-base font-bold" style="color: var(--ui-fg)">
@@ -105,8 +105,8 @@
             </div>
             <x-slot:actions>
                 <div class="flex min-w-[9rem] items-center gap-2">
-                    <x-ui-icon name="queue" class="h-4 w-4" style="color: var(--ui-fg-muted)" />
-                    <label for="transaction-per-page" class="sr-only">Baris per halaman</label>
+                    <label for="transaction-per-page" class="text-sm font-medium"
+                        style="color: var(--ui-fg-muted)">Baris</label>
                     <x-ui.select id="transaction-per-page" wire:model.live="perPage" class="!w-auto !py-1.5 text-sm">
                         <option value="15">15 baris</option>
                         <option value="25">25 baris</option>
@@ -126,7 +126,7 @@
                     {{-- min-w-0: item grid boleh menyusut di bawah min-content
                         (teks truncate nowrap) agar kartu tidak melebar
                         melewati viewport mobile. --}}
-                    <article class="min-w-0 border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-3 py-3"
+                    <article class="min-w-0 rounded-[.75rem] border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-3 py-3"
                         wire:key="transaction-card-{{ $transaction->id }}">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex min-w-0 items-center gap-2">
@@ -144,7 +144,7 @@
                                 <span class="text-[13px]" style="color: var(--ui-fg-muted)">· SiPLah</span>
                             @endif
                         </div>
-                        <p class="mt-1 truncate text-sm font-semibold" style="color: var(--ui-fg)">
+                        <p class="mt-0.5 truncate text-sm font-semibold" style="color: var(--ui-fg)">
                             {{ $transaction->sourceValue('description') ?: 'Tanpa uraian ARKAS' }}</p>
                         <p class="mt-0.5 truncate text-[13px]"
                             style="color: {{ filled($transaction->payment_description) ? 'var(--theme-content-accent)' : 'var(--ui-fg-muted)' }}">
@@ -158,7 +158,7 @@
                             <div class="shrink-0 text-right">
                                 <p class="font-semibold" style="color: var(--ui-fg)">Total Transaksi:
                                     {{ \App\Support\SpjDisplay::rupiah($transaction->sourceValue('gross_amount')) }}</p>
-                                <p class="mt-0.5 font-semibold text-amber-700">Pajak:
+                                <p class="mt-0.5 font-medium text-amber-700">Pajak:
                                     {{ \App\Support\SpjDisplay::rupiah($transaction->sourceValue('tax_total')) }}</p>
                             </div>
                         </div>
@@ -169,7 +169,7 @@
                                 data-package-url="{{ route('transactions.prepare-spj', $transaction->id) }}"
                                 class="transaction-action-button transaction-action-edit"
                                 title="Tampilkan aksi transaksi" aria-haspopup="dialog">
-                                <span aria-hidden="true">⋯</span>
+                                <x-ui.icon name="more" size="sm" />
                                 <span>Aksi</span>
                                 <span class="sr-only">Paket SPJ Detail</span>
                             </button>
@@ -177,7 +177,7 @@
                     </article>
                 @endforeach
             @else
-                <div class="border border-dashed p-8 text-center">
+                <div class="rounded-[.75rem] border border-dashed p-8 text-center">
                     <x-ui-icon name="inbox" class="mx-auto h-7 w-7" style="color: var(--ui-fg-muted)" />
                     <p class="mt-2 text-sm font-semibold" style="color: var(--ui-fg)">Transaksi belum ditemukan.</p>
                     <p class="mt-1 text-sm" style="color: var(--ui-fg-muted)">Coba ubah filter atau sinkron ARKAS.</p>
@@ -189,7 +189,7 @@
         <div class="hidden border-t border-[var(--ui-line)] lg:block">
             <x-ui.table pagination="server" class="table-fixed">
                 <colgroup>
-                    <col style="width: 8.25rem">
+                    <col style="width: 13rem">
                     <col>
                     <col style="width: 9.5rem">
                     <col style="width: 6.5rem">
@@ -220,7 +220,7 @@
                                         <div class="min-w-0 max-w-full"><x-ui.status-badge :status="$workStatus['status']" :label="$workStatus['label']"
                                                 size="xs" /></div>
                                     </div>
-                                    <p class="mt-1 truncate text-[13px]" style="color: var(--ui-fg-muted)">
+                                    <p class="mt-0.5 truncate text-[13px]" style="color: var(--ui-fg-muted)">
                                         <span class="font-mono font-bold"
                                             style="color: var(--theme-content-accent)">{{ $transaction->sourceValue('no_bukti') }}</span>
                                         ·
@@ -231,11 +231,11 @@
                                     <p class="truncate text-sm font-semibold" style="color: var(--ui-fg)"
                                         title="{{ $transaction->sourceValue('description') }}">
                                         {{ $transaction->sourceValue('description') ?: 'Tanpa uraian ARKAS' }}</p>
-                                    <p class="mt-1 truncate text-[13px]"
+                                    <p class="mt-0.5 truncate text-[13px]"
                                         style="color: {{ filled($transaction->payment_description) ? 'var(--theme-content-accent)' : 'var(--ui-fg-muted)' }}"
                                         title="{{ $transaction->payment_description }}">SPJ:
                                         {{ $transaction->payment_description ?: 'Deskripsi belanja belum diisi' }}</p>
-                                    <p class="mt-1 truncate text-[13px]" style="color: var(--ui-fg-muted)">
+                                    <p class="mt-0.5 truncate text-[13px]" style="color: var(--ui-fg-muted)">
                                         {{ $transaction->sourceValue('activity_code') ?: '—' }} ·
                                         {{ $transaction->sourceValue('account_code') ?: 'Rekening belum tersedia' }} ·
                                         {{ $transaction->spj_category ? \App\Support\SpjDisplay::typeLabel($transaction->spj_category) . ' · ' : '' }}{{ $transaction->items_count }}
@@ -247,7 +247,7 @@
                                     <p class="text-sm font-semibold" style="color: var(--ui-fg)"><span
                                             class="font-medium" style="color: var(--ui-fg-muted)">Total:</span> {{ \App\Support\SpjDisplay::rupiah($transaction->sourceValue('gross_amount')) }}
                                     </p>
-                                    <p class="mt-1 text-[13px] font-semibold text-amber-700"><span
+                                    <p class="mt-1 text-[13px] font-medium text-amber-700"><span
                                             class="font-medium">Pajak:</span>
                                         {{ \App\Support\SpjDisplay::rupiah($transaction->sourceValue('tax_total')) }}</p>
                                 </td>
@@ -259,7 +259,7 @@
                                             data-package-url="{{ route('transactions.prepare-spj', $transaction->id) }}"
                                             class="transaction-action-button transaction-action-edit"
                                             title="Tampilkan aksi transaksi" aria-haspopup="dialog">
-                                            <span aria-hidden="true">⋯</span>
+                                            <x-ui.icon name="more" size="sm" />
                                             <span>Aksi</span>
                                             <span class="sr-only">Paket SPJ Detail</span>
                                         </button>

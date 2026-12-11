@@ -2,9 +2,9 @@
     <nav role="navigation" aria-label="{{ __('Pagination Navigation') }}" class="ui-pagination" data-pagination-standard="segmented">
         <span class="ui-pagination-group" aria-label="Navigasi halaman">
             @if ($paginator->onFirstPage())
-                <span class="ui-pagination-control is-disabled" aria-disabled="true">{{ __('pagination.previous') }}</span>
+                <span class="ui-pagination-control is-disabled" aria-disabled="true">← {{ __('pagination.previous') }}</span>
             @else
-                <button type="button" wire:click="previousPage('{{ $paginator->getPageName() }}')" wire:loading.attr="disabled" class="ui-pagination-control" aria-label="{{ __('pagination.previous') }}">{{ __('pagination.previous') }}</button>
+                <button type="button" wire:click="previousPage('{{ $paginator->getPageName() }}')" wire:loading.attr="disabled" class="ui-pagination-control" aria-label="{{ __('pagination.previous') }}">← {{ __('pagination.previous') }}</button>
             @endif
 
             @foreach ($elements as $element)
@@ -24,9 +24,9 @@
             @endforeach
 
             @if ($paginator->hasMorePages())
-                <button type="button" wire:click="nextPage('{{ $paginator->getPageName() }}')" wire:loading.attr="disabled" class="ui-pagination-control" aria-label="{{ __('pagination.next') }}">{{ __('pagination.next') }}</button>
+                <button type="button" wire:click="nextPage('{{ $paginator->getPageName() }}')" wire:loading.attr="disabled" class="ui-pagination-control" aria-label="{{ __('pagination.next') }}">{{ __('pagination.next') }} →</button>
             @else
-                <span class="ui-pagination-control is-disabled" aria-disabled="true">{{ __('pagination.next') }}</span>
+                <span class="ui-pagination-control is-disabled" aria-disabled="true">{{ __('pagination.next') }} →</span>
             @endif
         </span>
     </nav>

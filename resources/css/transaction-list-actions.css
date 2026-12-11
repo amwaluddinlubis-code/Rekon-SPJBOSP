@@ -99,7 +99,7 @@ main:has(a[href*="/data-sinkron/bku"]) .transaction-action-button {
     justify-content: center;
     gap: .375rem;
     border: 1px solid var(--ui-line-strong);
-    border-radius: .5rem;
+    border-radius: 999px;
     padding: .375rem .625rem;
     font-size: .8125rem;
     font-weight: 700;
@@ -119,7 +119,8 @@ main:has(a[href*="/data-sinkron/bku"]) table[data-pagination="server"] colgroup 
 }
 
 main:has(a[href*="/data-sinkron/bku"]) table[data-pagination="server"] colgroup col:nth-child(1) {
-    width: 8.25rem !important; /* 132px ID/Status */
+    width: 13rem !important; /* 208px ID/Status: nomor bukti + tanggal
+       utuh dan pill status satu baris (audit GUI 2026-12-11) */
 }
 
 main:has(a[href*="/data-sinkron/bku"]) table[data-pagination="server"] colgroup col:nth-child(3) {
@@ -148,6 +149,7 @@ main:has(a[href*="/data-sinkron/bku"]) table[data-pagination="server"] > tbody >
 main:has(a[href*="/data-sinkron/bku"]) section:has(table[data-pagination="server"]) :is(td .ui-status-badge, article .ui-status-badge) {
     font-size: .75rem !important;
     line-height: 1rem !important;
+    white-space: nowrap !important;
 }
 
 main:has(a[href*="/data-sinkron/bku"]) table[data-pagination="server"] td.transaction-action-column {
@@ -294,7 +296,7 @@ main[data-page="spj"] .transaction-action-button {
     justify-content: center;
     gap: .375rem;
     border: 1px solid var(--ui-line-strong);
-    border-radius: .5rem;
+    border-radius: 999px;
     padding: .375rem .625rem;
     font-size: .8125rem;
     font-weight: 700;

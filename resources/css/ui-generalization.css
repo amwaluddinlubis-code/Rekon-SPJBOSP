@@ -811,7 +811,7 @@
     max-width: 100%;
     overflow-x: auto;
     border: 1px solid var(--ui-line-strong);
-    border-radius: .6rem;
+    border-radius: 999px;
 }
 
 .ui-pagination-group .ui-pagination-control {
@@ -822,14 +822,14 @@
 }
 
 .ui-pagination-group .ui-pagination-control:first-child {
-    border-top-left-radius: .55rem;
-    border-bottom-left-radius: .55rem;
+    border-top-left-radius: 999px;
+    border-bottom-left-radius: 999px;
 }
 
 .ui-pagination-group .ui-pagination-control:last-child {
     border-right: 0;
-    border-top-right-radius: .55rem;
-    border-bottom-right-radius: .55rem;
+    border-top-right-radius: 999px;
+    border-bottom-right-radius: 999px;
 }
 
 .ui-pagination-group [data-page-nav] {
