@@ -147,14 +147,13 @@
                             </template>
                         </ul>
                     </div>
-                    <div class="shrink-0 sm:w-56">
+                    <div class="min-w-0 flex-1">
                         <label for="{{ $fieldPrefix }}-person-in-charge-nip" class="text-xs font-semibold text-[var(--ui-fg-strong)]">NIP PJ</label>
                         <x-ui.input id="{{ $fieldPrefix }}-person-in-charge-nip" name="person_in_charge_nip" x-model="nip"
                             class="mt-1 w-full !py-1.5 !text-sm" placeholder="Otomatis" autocomplete="off" />
                     </div>
                 </div>
                 <input type="hidden" name="person_in_charge_employee_id" :value="employeeId" />
-                <p class="mt-1 text-[11px] text-[var(--ui-fg-muted)]">Dipilih dari daftar pegawai sekolah. Nama &amp; NIP ini tampil pada tanda tangan Penanggung Jawab Kegiatan di Daftar Hadir dan dokumen pendukung. Boleh dikosongkan.</p>
             </div>
 
         </div>

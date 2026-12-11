@@ -1,5 +1,12 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Lebar PJ dan NIP PJ disamakan (2026-12-11)
+
+- Permintaan operator: Penanggung Jawab Kegiatan dan NIP PJ sama
+  lebar. Kolom NIP PJ yang semula tetap 14rem (sm:w-56) kini
+  flex-1 sama dengan kolom nama PJ di Isian Manual paket.
+  Keterangan di bawahnya dihilangkan.
+
 ## Label field tanggal naik 2px lagi (2026-12-11)
 
 - Permintaan operator: khusus type date label dinaikkan lagi 2px
