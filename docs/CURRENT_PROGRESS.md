@@ -5,7 +5,10 @@
 - Atas saran operator: badge "Belum Dikerjakan" pada panel Transaksi
   Berikutnya dipindah ke kanan atas (sejajar badge status pada kartu
   Lanjutkan Pekerjaan), tidak lagi baris tersendiri di bawah meta,
-  agar tinggi kedua kartu sama.
+  agar tinggi kedua kartu sama. Tinggi kartu disamakan penuh: grid
+  kembali stretch (bukan `items-start`), kartu dan kartu dalamnya
+  `h-full` flex, tautan aksi menempel di bawah (`mt-auto`), keadaan
+  kosong terpusat mengisi ruang.
 
 ## Audit GUI Dashboard: 16 temuan diperbaiki (2026-12-11)
 

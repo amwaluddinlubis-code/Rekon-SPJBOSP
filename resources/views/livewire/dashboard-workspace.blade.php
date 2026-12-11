@@ -109,9 +109,9 @@
             </div>
         </section>
 
-        <section class="dashboard-work-cards grid items-start gap-4 xl:grid-cols-2">
+        <section class="dashboard-work-cards grid gap-4 xl:grid-cols-2">
             <article
-                class="dashboard-work-card rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] shadow-sm">
+                class="dashboard-work-card flex h-full flex-col rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] shadow-sm">
                 <header class="border-b border-[var(--ui-line)] px-5 py-4">
                     <div class="flex items-center gap-2 text-[var(--theme-content-accent)]">
                         <x-ui.icon name="work" class="h-5 w-5" />
@@ -119,9 +119,9 @@
                     </div>
                     <h2 class="mt-1 text-lg font-bold text-[var(--ui-fg-strong)]">Selesaikan yang sudah dimulai</h2>
                 </header>
-                <div class="p-5">
+                <div class="flex flex-1 flex-col p-5">
                     @if ($nextDraftTransaction)
-                        <div class="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] p-4">
+                        <div class="flex h-full flex-1 flex-col rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] p-4">
                             <div class="flex flex-wrap items-start justify-between gap-3">
                                 <div class="min-w-0">
                                     <p class="font-mono text-sm font-bold text-[var(--theme-content-accent)]">
@@ -143,19 +143,19 @@
                                     icon="number" class="mt-4">Tandai Siap Dinomori</x-ui.button>
                             @else
                                 <a href="{{ route('spj.checklist', $nextDraftTransaction->spjPackage->id) }}"
-                                    class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[var(--theme-content-accent)]"><x-ui.icon
+                                    class="mt-auto inline-flex items-center gap-2 pt-4 text-sm font-bold text-[var(--theme-content-accent)]"><x-ui.icon
                                         name="work" class="h-4 w-4" /> Lanjutkan sampai siap dinomori →</a>
                             @endif
                         </div>
                     @else
-                        <x-ui.empty-state title="Tidak ada paket yang perlu dilengkapi"
+                        <x-ui.empty-state class="flex flex-1 flex-col items-center justify-center" title="Tidak ada paket yang perlu dilengkapi"
                             description="Tidak ada transaksi dengan paket draft yang belum siap dinomori." />
                     @endif
                 </div>
             </article>
 
             <article
-                class="dashboard-work-card rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] shadow-sm">
+                class="dashboard-work-card flex h-full flex-col rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] shadow-sm">
                 <header class="border-b border-[var(--ui-line)] px-5 py-4">
                     <div class="flex items-center gap-2 text-[var(--theme-content-accent)]">
                         <x-ui.icon name="inbox" class="h-5 w-5" />
@@ -164,9 +164,9 @@
                     <h2 class="mt-1 text-lg font-bold text-[var(--ui-fg-strong)]">Ambil satu pekerjaan baru tanpa
                         mencari manual</h2>
                 </header>
-                <div class="p-5">
+                <div class="flex flex-1 flex-col p-5">
                     @if ($nextUnworkedTransaction)
-                        <div class="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] p-4">
+                        <div class="flex h-full flex-1 flex-col rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] p-4">
                             {{-- Badge status di kanan atas, sejajar kartu
                                  Lanjutkan Pekerjaan, agar tinggi kedua
                                  kartu sama (permintaan operator). --}}
@@ -187,11 +187,11 @@
                                     <x-ui.icon name="inbox" class="h-3.5 w-3.5" /> Belum Dikerjakan</div>
                             </div>
                             <a href="{{ route('transactions.show', $nextUnworkedTransaction->id) }}#modul-buat-spj"
-                                class="mt-4 flex items-center gap-2 text-sm font-bold text-[var(--theme-content-accent)]"><x-ui.icon
+                                class="mt-auto flex items-center gap-2 pt-4 text-sm font-bold text-[var(--theme-content-accent)]"><x-ui.icon
                                     name="work" class="h-4 w-4" /> Mulai Siapkan SPJ →</a>
                         </div>
                     @else
-                        <x-ui.empty-state title="Tidak ada transaksi Belum Dikerjakan"
+                        <x-ui.empty-state class="flex flex-1 flex-col items-center justify-center" title="Tidak ada transaksi Belum Dikerjakan"
                             description="Semua transaksi yang memiliki rincian sudah pernah masuk ke workflow SPJ." />
                     @endif
                 </div>
