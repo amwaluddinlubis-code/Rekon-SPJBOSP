@@ -19,7 +19,7 @@
     <div class="border-b px-4 py-5 sm:px-5" style="border-color: var(--ui-line); background: var(--ui-surface-soft)">
         <p class="text-[11px] font-bold tracking-[.16em]" style="color: var(--theme-content-accent)">PAKET DOKUMEN SPJ</p>
         <div class="mt-2 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-            <div>
+            <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     <h1 class="font-mono text-2xl font-bold sm:text-3xl" style="color: var(--ui-fg-strong)">{{ $transaction->sourceValue('no_bukti') }}</h1>
                     <span class="text-sm font-semibold" style="color: var(--ui-fg-muted)">|</span>
@@ -29,9 +29,13 @@
                 </div>
                 <p class="mt-1.5 line-clamp-2 text-base" style="color: var(--ui-fg-muted)">{{ $transaction->payment_description ?: $transaction->sourceValue('description') ?: 'Uraian transaksi belum tersedia.' }}</p>
             </div>
-            <div class="rounded-lg border px-3 py-2.5 text-left lg:text-right" style="border-color: var(--ui-line-strong); background: var(--ui-surface-base)">
+            <div class="shrink-0 rounded-lg border px-3 py-2.5 text-left lg:min-w-56 lg:text-right" style="border-color: var(--ui-line-strong); background: var(--ui-surface-base)">
                 <p class="text-[11px] font-semibold" style="color: var(--ui-fg-muted)">{{ $package->status === 'CANCELLED' ? 'Nomor SPJ dibatalkan' : 'Nomor Dokumen SPJ' }}</p>
-                <p class="mt-0.5 break-all font-mono text-base font-bold {{ $package->status === 'CANCELLED' ? 'line-through' : '' }}" style="color: {{ $package->status === 'CANCELLED' ? 'var(--ui-fg-muted)' : 'var(--theme-content-accent)' }}">{{ $hasActiveSpjNumber ? $activeSpjDocument->document_number : ($package->status === 'CANCELLED' ? ($cancelledSpjDocument?->document_number ?: $package->document_number) : 'Belum ditetapkan') }}</p>
+                @if ($hasActiveSpjNumber || $package->status === 'CANCELLED')
+                    <p class="mt-0.5 break-all font-mono text-base font-bold {{ $package->status === 'CANCELLED' ? 'line-through' : '' }}" style="color: {{ $package->status === 'CANCELLED' ? 'var(--ui-fg-muted)' : 'var(--theme-content-accent)' }}">{{ $hasActiveSpjNumber ? $activeSpjDocument->document_number : ($cancelledSpjDocument?->document_number ?: $package->document_number) }}</p>
+                @else
+                    <p class="mt-0.5 whitespace-nowrap text-sm font-semibold italic" style="color: var(--ui-fg-muted)">Belum ditetapkan</p>
+                @endif
             </div>
         </div>
     </div>

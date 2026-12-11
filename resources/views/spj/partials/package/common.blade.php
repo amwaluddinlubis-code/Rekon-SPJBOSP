@@ -24,14 +24,14 @@
         </div>
     @endif
 
-    <div class="mt-2 grid gap-3 lg:grid-cols-2 lg:items-start">
-        <div class="min-w-0">
+    <div class="mt-2 grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div class="flex min-w-0 flex-col">
             @php($fieldPrefix = 'spj-common-'.$transaction->id)
             <label for="{{ $fieldPrefix }}-payment-description" class="text-xs font-semibold text-[var(--ui-fg-strong)]">Uraian pembayaran <span
                     class="text-rose-600">*</span></label>
             @php($siplahInvoice = data_get($transaction->siplah_metadata, 'siplahResponse.invoice_number'))
             @php($paymentDescriptionDefault = $transaction->is_siplah ? app(\App\Services\SpjDescriptionService::class)->siplahPaymentDescription($transaction) : null)
-            <x-ui.textarea id="{{ $fieldPrefix }}-payment-description" name="payment_description" rows="5" class="mt-1 !min-h-[8.75rem] !py-1.5 !text-sm"
+            <x-ui.textarea id="{{ $fieldPrefix }}-payment-description" name="payment_description" rows="5" class="mt-1 flex-1 !min-h-[8.75rem] !py-1.5 !text-sm"
                 required>{{ old('payment_description', $transaction->payment_description ?: $paymentDescriptionDefault) }}</x-ui.textarea>
         </div>
 
@@ -77,8 +77,7 @@
                 <x-ui.input id="{{ $fieldPrefix }}-vendor-name" name="vendor_name" data-vendor-name-input :value="old('vendor_name', $transaction->vendor_name)" class="mt-1 !py-1.5 !text-sm" />
             </div>
             <div>
-                <label for="{{ $fieldPrefix }}-vendor-owner" class="text-xs font-semibold text-[var(--ui-fg-strong)]">Pemilik Merchant / Toko /
-                    Direktur</label>
+                <label for="{{ $fieldPrefix }}-vendor-owner" class="text-xs font-semibold text-[var(--ui-fg-strong)]">Pemilik Merchant / Direktur</label>
                 <x-ui.input id="{{ $fieldPrefix }}-vendor-owner" name="vendor_owner" data-vendor-owner-input :value="old('vendor_owner', $transaction->vendor_owner)" class="mt-1 !py-1.5 !text-sm" />
                 <p data-vendor-owner-hint class="mt-1 hidden text-[11px] text-[var(--ui-fg-muted)]"></p>
             </div>
@@ -87,8 +86,7 @@
                 <x-ui.input id="{{ $fieldPrefix }}-vendor-npwp" name="vendor_npwp" :value="old('vendor_npwp', $transaction->vendor_npwp)" class="mt-1 !py-1.5 !text-sm" />
             </div>
             <div>
-                <label for="{{ $fieldPrefix }}-receipt-recipient" class="text-xs font-semibold text-[var(--ui-fg-strong)]">Penerima Utama / Kuitansi /
-                    Penandatangan <span class="text-rose-600">*</span></label>
+                <label for="{{ $fieldPrefix }}-receipt-recipient" class="text-xs font-semibold text-[var(--ui-fg-strong)]">Penerima Utama (Kuitansi) <span class="text-rose-600">*</span></label>
                 <x-ui.input id="{{ $fieldPrefix }}-receipt-recipient" name="receipt_recipient_name" data-vendor-recipient-input :value="old('receipt_recipient_name', $transaction->receipt_recipient_name)" class="mt-1 !py-1.5 !text-sm" required />
                 <p data-vendor-recipient-hint class="mt-1 hidden text-[11px] text-[var(--ui-fg-muted)]"></p>
             </div>
@@ -126,12 +124,12 @@
                     this.open = false;
                 },
             }">
-                <label for="{{ $fieldPrefix }}-person-in-charge" class="text-xs font-semibold text-[var(--ui-fg-strong)]">Penanggung Jawab Kegiatan</label>
-                <div class="mt-1 flex flex-col gap-2 sm:flex-row sm:items-start">
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-start">
                     <div class="relative min-w-0 flex-1" x-on:click.away="open = false">
+                        <label for="{{ $fieldPrefix }}-person-in-charge" class="text-xs font-semibold text-[var(--ui-fg-strong)]">Penanggung Jawab Kegiatan</label>
                         <x-ui.input id="{{ $fieldPrefix }}-person-in-charge" name="person_in_charge_name" x-model="query"
                             x-on:input="typed()" x-on:focus="open = true"
-                            class="w-full !py-1.5 !text-sm" placeholder="Ketik nama untuk mencari dari daftar pegawai…"
+                            class="mt-1 w-full !py-1.5 !text-sm" placeholder="Cari nama pegawai…"
                             autocomplete="off" />
                         <button type="button" x-show="query !== ''" x-on:click="clearPerson()"
                             class="absolute inset-y-0 right-2 text-[11px] font-semibold text-[var(--ui-fg-muted)] hover:text-[var(--ui-fg-strong)]">Hapus</button>
@@ -149,10 +147,10 @@
                             </template>
                         </ul>
                     </div>
-                    <div class="flex shrink-0 items-center gap-2 sm:w-72">
-                        <label for="{{ $fieldPrefix }}-person-in-charge-nip" class="shrink-0 text-[11px] font-medium text-[var(--ui-fg-muted)]">NIP PJ</label>
+                    <div class="shrink-0 sm:w-56">
+                        <label for="{{ $fieldPrefix }}-person-in-charge-nip" class="text-xs font-semibold text-[var(--ui-fg-strong)]">NIP PJ</label>
                         <x-ui.input id="{{ $fieldPrefix }}-person-in-charge-nip" name="person_in_charge_nip" x-model="nip"
-                            class="w-full !py-1.5 !text-sm" placeholder="Terisi otomatis dari daftar pegawai" autocomplete="off" />
+                            class="mt-1 w-full !py-1.5 !text-sm" placeholder="Otomatis" autocomplete="off" />
                     </div>
                 </div>
                 <input type="hidden" name="person_in_charge_employee_id" :value="employeeId" />

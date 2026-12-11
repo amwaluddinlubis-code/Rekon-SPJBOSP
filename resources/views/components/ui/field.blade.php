@@ -21,7 +21,7 @@
     }
 @endphp
 
-<div {{ $attributes->class(['space-y-1.5']) }}>
+<div {{ $attributes->class(['ui-field min-w-0 space-y-1.5']) }}>
     @if ($label)
         <label @if ($controlId) for="{{ $controlId }}" @endif
             class="block text-sm font-semibold text-[var(--ui-fg-strong)]">

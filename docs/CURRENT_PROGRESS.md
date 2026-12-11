@@ -1,5 +1,63 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Audit GUI Pusat Dokumen SPJ: 13 temuan diperbaiki (2026-12-11)
+
+- **Pemicu**: audit GUI semua tab Pusat Dokumen SPJ (Persiapan, Paket,
+  Atribut SPJ, Laporan, Monitoring, tab paket Rincian/Isian Manual/
+  Rincian Pajak/Penomoran) + uji Dark Professional; operator memilih
+  kerjakan semuanya.
+- **Perubahan per temuan**:
+  1. Grid filter daftar dirampingkan (track Periode 26rem → 16,5rem,
+     Status/Kategori 7rem → 9rem, Cari 10rem → 12rem) di bar filter
+     bersama + Persiapan; placeholder dipendekkan; root `x-ui.field`
+     kini `ui-field min-w-0`.
+  2. Logo hero dimatikan di /spj; nilai strip statistik seragam warna
+     teks kuat (ikon semantik); tab utama & tab paket selebar label
+     dengan latar pil saat aktif.
+  3. Persiapan: chip `lg:3/xl:5` radius kartu, tombol Rekap Triwulan
+     di samping judul, pill status semantik naik ke latar -100/border
+     -300 + `nowrap` (semua status), kategori kosong tampil
+     "Belum dikategorikan", uraian `line-clamp-2` + title.
+  4. Paket: colgroup + `min-w-[68rem]`, uraian `line-clamp-2` + title,
+     nilai `nowrap`, nomor dokumen `break-all`.
+  5. Atribut: tabel `table-fixed` colgroup persen + `min-w-[72rem]`,
+     kolom Aksi ikut sticky, detail atribut lebih ringkas
+     (`spj-attribute-detail`), nomor mono `break-all`.
+  6. Laporan: kartu ringkasan label di atas nilai `nowrap tabular-nums`
+     (nominal tidak lagi pecah di tengah angka); Pratinjau Massal
+     pindah ke ujung baris filter kedua.
+  7. Monitoring: pengulangan teks dihapus (legenda status sekali),
+     kartu status periode dan form admin lebih ringkas, label badge
+     pendek (Draft/Dibatalkan/Belum disiapkan).
+  8. Kotak Nomor Dokumen SPJ `shrink-0 lg:min-w-56`, kolom kiri
+     `min-w-0 flex-1`, placeholder "Belum ditetapkan" `nowrap` non-mono.
+  9. **Bug data**: pill total Rincian menjumlahkan `items->sum('amount')`
+     kolom lokal warisan (selalu Rp 0) → kini jumlah
+     `sourceValue('amount')` mirror, sama dengan barisnya. Tombol
+     Dokumen Paket berlabel teks terlihat (Pratinjau/Excel/PDF) +
+     penanda "Seluruh paket:".
+  10. Isian Manual: grid Data Umum 2fr:3fr, textarea mengisi tinggi,
+      label Penerima/Pemilik dipendekkan, label NIP PJ di atas input
+      sejajar nama PJ, placeholder pendek, petunjuk kuning/biru
+      diganti sesuai tampilan sebenarnya, bilah aksi flex
+      (Prev kiri, Simpan tengah, Next kanan).
+  11. Rincian Pajak: komponen sebagai daftar label–nilai ringkas
+      (nol diredupkan), Total Pajak & Nilai Dibayarkan baris
+      kesimpulan menonjol.
+  12. **Bug data**: Tanggal Sumber membaca atribut lokal
+      `transaction_date` (kosong) → `sourceCarbon()` mirror + fallback
+      "—". Panel Belum bernomor menampilkan status validasi.
+  13. Dark terlingkup SPJ (pola Dashboard): tombol primary teal
+      `#2dd4bf`, border `--ui-line-strong`, teks muted `#aeb9c8`,
+      tab aktif pil teal, panel kategori netral (tidak lagi cokelat
+      gelap teks kuning). Segment periode aktif isian aksen.
+- **Verifikasi**: harness kaskade `app.css` asli dark+terang (tab
+  aktif pil teal, tombol Simpan teal, panel kategori netral);
+  GuiAudit 23/23, SpjMainTabsRendering 9/9, SpjPreparationFilter 4/4,
+  SpjTabFiltersLivewire 7/7, SpjReportLayout 15/15 (2 asersi sumber
+  basi diluruskan), SpjPackagePeriodFilter 6/6,
+  SpjPackageNavigationButtons 3/3.
+
 ## Badge Belum Dikerjakan sejajar kartu Lanjutkan Pekerjaan (2026-12-11)
 
 - Atas saran operator: badge "Belum Dikerjakan" pada panel Transaksi

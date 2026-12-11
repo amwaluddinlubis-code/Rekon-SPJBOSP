@@ -22,7 +22,7 @@
             window.location.assign(url.toString());
         }
     }" @click="const button = $event.target.closest('[data-tab]'); if (button) { $event.preventDefault(); changeTab(button.dataset.tab); }">
-        <x-page-header
+        <x-page-header :logo="false"
             title="Pusat Dokumen SPJ"
             subtitle="Kelola alur dari transaksi siap, kelengkapan paket, hingga dokumen bernomor dalam satu ruang kerja."
             kicker="MANAJEMEN DOKUMEN PERTANGGUNGJAWABAN"
@@ -120,7 +120,7 @@
                                 @include('spj.partials.package.validation')
                                 @include('spj.partials.package.documents')
                             </div>
-                            <div class="grid grid-cols-1 gap-2 px-4 py-4 sm:grid-cols-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-4">
                                 @include('spj.partials.package.package-navigation', ['packageTab' => 'rincian'])
                             </div>
                         </div>
@@ -128,21 +128,21 @@
                         <div x-show="packageTab === 'isian'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" id="package-panel-isian" role="tabpanel" aria-labelledby="package-tab-isian" data-panel="isian" class="tab-panel" x-data="{saving:false}">
                             <div class="border-b border-[var(--ui-line)] px-4 py-3">
                                 <h2 class="text-base font-bold text-[var(--ui-fg-strong)]">Isian Manual Paket SPJ</h2>
-                                <p class="mt-0.5 text-xs text-[var(--ui-fg-muted)]">Hanya isian kuning yang wajib. Bagian biru tampil sesuai kategori.</p>
+                                <p class="mt-0.5 text-xs text-[var(--ui-fg-muted)]">Field bertanda * wajib diisi. Bagian di bawah Data Umum tampil sesuai kategori SPJ.</p>
                             </div>
                             @include('spj.partials.package.manual-form')
                         </div>
 
                         <div x-show="packageTab === 'pajak'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" id="package-panel-pajak" role="tabpanel" aria-labelledby="package-tab-pajak" data-panel="pajak" class="tab-panel p-4">
                             @include('spj.partials.package.tax-reference')
-                            <div class="grid grid-cols-1 gap-2 pt-4 sm:grid-cols-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-4">
                                 @include('spj.partials.package.package-navigation', ['packageTab' => 'pajak'])
                             </div>
                         </div>
 
                         <div x-show="packageTab === 'penomoran'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" id="package-panel-penomoran" role="tabpanel" aria-labelledby="package-tab-penomoran" data-panel="penomoran" class="tab-panel p-4">
                             @include('spj.partials.package.numbering')
-                            <div class="grid grid-cols-1 gap-2 pt-4 sm:grid-cols-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-4">
                                 @include('spj.partials.package.package-navigation', ['packageTab' => 'penomoran'])
                             </div>
                         </div>

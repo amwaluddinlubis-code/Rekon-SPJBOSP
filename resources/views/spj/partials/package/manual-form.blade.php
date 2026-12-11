@@ -26,13 +26,13 @@
 @include('spj.partials.package.categories.konsumsi')
 @include('spj.partials.package.categories.pemeliharaan')
                                 @include('spj.partials.package.categories.jasa-lainnya')
-                                <x-ui.sticky-actions class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                                <x-ui.sticky-actions class="mt-2 flex flex-wrap items-center gap-2">
                                     @if($previousPackageId ?? null)
                                         <x-ui.button variant="secondary" :href="route('spj.index', ['tab' => 'paket', 'package_id' => $previousPackageId, 'package_tab' => 'isian'])" title="Buka paket sebelumnya pada tahun anggaran dan sumber dana aktif" class="justify-center">← Prev</x-ui.button>
                                     @else
                                         <x-ui.button variant="secondary" disabled title="Tidak ada paket sebelumnya pada tahun anggaran dan sumber dana aktif" class="justify-center opacity-55">← Prev</x-ui.button>
                                     @endif
-                                    <x-ui.button type="submit" x-bind:disabled="saving" class="justify-center px-4 py-1.5 text-base"><span x-show="saving" class="h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-white"></span> <span x-text="saving ? 'Menyimpan...' : 'Simpan Isian Paket'"></span></x-ui.button>
+                                    <x-ui.button type="submit" x-bind:disabled="saving" class="justify-center px-4 py-1.5 text-base sm:mx-auto"><span x-show="saving" class="h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-white"></span> <span x-text="saving ? 'Menyimpan...' : 'Simpan Isian Paket'"></span></x-ui.button>
                                     @if($nextPackageId ?? null)
                                         <x-ui.button variant="secondary" :href="route('spj.index', ['tab' => 'paket', 'package_id' => $nextPackageId, 'package_tab' => 'isian'])" title="Buka paket berikutnya pada tahun anggaran dan sumber dana aktif" class="justify-center">Next →</x-ui.button>
                                     @else

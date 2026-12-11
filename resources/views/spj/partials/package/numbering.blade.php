@@ -10,7 +10,7 @@
         </div>
         <div class="rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] p-3">
             <p class="text-[11px] font-bold uppercase text-[var(--ui-fg-muted)]">Tanggal sumber</p>
-            <p class="mt-1 font-bold text-[var(--ui-fg-strong)]">{{ $transaction->transaction_date?->translatedFormat('d F Y') }}</p>
+            <p class="mt-1 font-bold text-[var(--ui-fg-strong)]">{{ $transaction->sourceCarbon()?->translatedFormat('d F Y') ?: '—' }}</p>
         </div>
         <div class="rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] p-3">
             <p class="text-[11px] font-bold uppercase text-[var(--ui-fg-muted)]">Cakupan nomor</p>
@@ -45,8 +45,14 @@
         </div>
     @else
         <div
-            class="mt-4 rounded-lg border border-dashed border-[var(--ui-line-strong)] bg-[var(--ui-surface-soft)] p-6 text-center">
+            class="mt-4 rounded-lg border border-dashed border-[var(--ui-line-strong)] bg-[var(--ui-surface-soft)] p-4 text-center">
             <p class="text-base font-medium text-[var(--ui-fg)]">Belum bernomor</p>
+            @if ($validationIssues ?? [])
+                <p class="mt-1 text-xs font-semibold text-rose-700">Masih ada {{ count($validationIssues ?? []) }} masalah
+                    validasi yang harus dilengkapi sebelum nomor diterbitkan.</p>
+            @else
+                <p class="mt-1 text-xs font-semibold text-emerald-700">Validasi lolos — paket siap diberi nomor.</p>
+            @endif
             <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">Periksa kembali data sumber dan Data Umum sebelum menerbitkan nomor.
             </p>
             @include('spj.partials.package.numbering-preflight-modal')

@@ -1,7 +1,7 @@
 @php
     $transaction = $transaction ?? $package->transaction;
 @endphp
-<div class="space-y-1.5 text-sm">
+<div class="spj-attribute-detail space-y-1 text-[13px] leading-snug">
     <div class="font-medium text-[var(--ui-fg)]">Uraian Pembayaran</div>
     <div class="text-[var(--ui-fg-muted)] truncate">
         {!! \App\Support\SpjDisplay::presenceHtml($transaction->payment_description) !!}

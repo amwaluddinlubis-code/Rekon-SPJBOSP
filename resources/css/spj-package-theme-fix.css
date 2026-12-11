@@ -451,3 +451,13 @@ html[data-ui-appearance='dark'] .spj-semantic-workspace :is(.text-rose-700,.text
         margin-top: .75rem !important;
     }
 }
+
+/* Audit GUI Pusat Dokumen SPJ 2026-12-11: panel kategori netral di dark
+   (sebelumnya cokelat gelap teks kuning mendominasi halaman). */
+html[data-ui-appearance='dark'] .spj-semantic-workspace [data-panel="isian"] [class*="bg-amber-50"] {
+    background: var(--spj-surface-soft, #0f172a) !important;
+    border-color: color-mix(in srgb, #f59e0b 45%, var(--ui-line-strong, #374151)) !important;
+}
+html[data-ui-appearance='dark'] .spj-semantic-workspace [data-panel="isian"] [class*="bg-amber-50"] :is(.text-amber-900, .text-amber-800) {
+    color: var(--ui-fg-strong, #e5e7eb) !important;
+}

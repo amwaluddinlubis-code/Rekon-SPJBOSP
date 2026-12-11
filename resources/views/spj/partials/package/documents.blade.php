@@ -7,22 +7,23 @@
                 dengan kategori transaksi.</p>
         </div>
         @unless ($validationIssues || $package->status === 'CANCELLED')
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold" style="color: var(--ui-fg-muted)">Seluruh paket:</span>
                 <button type="button" data-template-preview="{{ route('spj.preview-package', $package->id) }}"
                     data-template-preview-pdf="{{ route('spj.preview-package-pdf', $package->id) }}"
                     data-template-download-pdf="{{ route('spj.preview-package-pdf', [$package->id, 'download' => 1]) }}"
                     data-template-download-excel="{{ route('spj.preview-package-excel', $package->id) }}"
                     data-template-name="Pratinjau Paket SPJ" title="Pratinjau Paket"
-                    class="ui-btn ui-btn-secondary min-h-10 min-w-10 justify-center px-3 py-2"><x-ui-icon name="preview"
-                        class="h-5 w-5" /><span class="sr-only">Pratinjau Paket</span></button>
+                    class="ui-btn ui-btn-secondary min-h-10 justify-center gap-1.5 px-3 py-2"><x-ui-icon name="preview"
+                        class="h-5 w-5" /><span class="text-xs font-semibold">Pratinjau</span></button>
                 <form method="POST" action="{{ route('spj.download-package-excel', $package->id) }}">@csrf<button
                         type="submit" title="Arsip Excel Paket"
-                        class="ui-btn ui-btn-secondary min-h-10 min-w-10 justify-center px-3 py-2"><x-ui-icon name="excel"
-                            class="h-5 w-5" /><span class="sr-only">Arsip Excel Paket</span></button></form>
+                        class="ui-btn ui-btn-secondary min-h-10 justify-center gap-1.5 px-3 py-2"><x-ui-icon name="excel"
+                            class="h-5 w-5" /><span class="text-xs font-semibold">Excel</span></button></form>
                 <form method="POST" action="{{ route('spj.download', $package->id) }}" target="_blank">@csrf<button
                         type="submit" title="Arsip Paket PDF dari template aktif"
-                        class="ui-btn ui-btn-primary min-h-10 min-w-10 justify-center px-3 py-2"><x-ui-icon name="pdf"
-                            class="h-5 w-5" /><span class="sr-only">Arsip Paket PDF</span></button></form>
+                        class="ui-btn ui-btn-primary min-h-10 justify-center gap-1.5 px-3 py-2"><x-ui-icon name="pdf"
+                            class="h-5 w-5" /><span class="text-xs font-semibold">PDF</span></button></form>
             </div>
         @endunless
     </div>
@@ -88,22 +89,20 @@
                                     data-template-preview="{{ route('spj.preview-template', [$package->id, $template->id]) }}"
                                     @if (strtolower((string) $template->format) === 'xlsx') data-template-preview-pdf="{{ route('spj.preview-template-pdf', [$package->id, $template->id]) }}" @endif
                                     data-template-name="{{ $template->name }}" title="Pratinjau {{ $template->name }}"
-                                    class="ui-btn ui-btn-secondary min-h-10 min-w-10 justify-center px-3 py-2"><x-ui-icon
-                                        name="preview" class="h-5 w-5" /><span class="sr-only">Pratinjau</span></button>
+                                    class="ui-btn ui-btn-secondary min-h-10 justify-center gap-1.5 px-3 py-2"><x-ui-icon
+                                        name="preview" class="h-5 w-5" /><span class="text-xs font-semibold">Pratinjau</span></button>
                                 @if ($group === 'needs')
                                 <x-ui.status-badge :status="$package->status === 'CANCELLED' ? 'CANCELLED' : 'BELUM_LENGKAP'" :label="$package->status === 'CANCELLED' ? 'Nomor dibatalkan' : 'Lengkapi validasi dahulu'" />@else<form method="POST"
                                         action="{{ route('spj.download-template', [$package->id, $template->id]) }}">
                                         @csrf<button type="submit" title="Arsip Excel {{ $template->name }}"
-                                            class="ui-btn ui-btn-secondary min-h-10 min-w-10 justify-center px-3 py-2"><x-ui-icon
-                                                name="excel" class="h-5 w-5" /><span class="sr-only">Arsip
-                                                Excel</span></button></form>
+                                            class="ui-btn ui-btn-secondary min-h-10 justify-center gap-1.5 px-3 py-2"><x-ui-icon
+                                                name="excel" class="h-5 w-5" /><span class="text-xs font-semibold">Excel</span></button></form>
                                     <form method="POST"
                                         action="{{ route('spj.download-template-pdf', [$package->id, $template->id]) }}"
                                         target="_blank">@csrf<button type="submit"
                                             title="Arsip PDF {{ $template->name }}"
-                                            class="ui-btn ui-btn-primary min-h-10 min-w-10 justify-center px-3 py-2"><x-ui-icon
-                                                name="pdf" class="h-5 w-5" /><span class="sr-only">Arsip
-                                                PDF</span></button></form>
+                                            class="ui-btn ui-btn-primary min-h-10 justify-center gap-1.5 px-3 py-2"><x-ui-icon
+                                                name="pdf" class="h-5 w-5" /><span class="text-xs font-semibold">PDF</span></button></form>
                                 @endif
                             </div>
                             @if (in_array(strtoupper((string) $template->document_type), ['PESANAN', 'BAP', 'BAST'], true) &&

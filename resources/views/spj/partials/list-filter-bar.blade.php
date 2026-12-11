@@ -5,11 +5,11 @@
     id per-tab tetap utuh. State Livewire (search/status/category/
     mode/periode/perPage + modes()/setMode()/clearFilters()) dimiliki
     trait HasSpjListFilter di kedua komponen. --}}
-<div class="{{ $idPrefix }}-filter-bar grid gap-2 border-b border-[var(--ui-line)] bg-[var(--ui-surface-soft)] px-4 py-3 sm:grid-cols-2 md:grid-cols-6 lg:grid-cols-[minmax(10rem,1fr)_minmax(7rem,0.8fr)_minmax(7rem,0.8fr)_minmax(26rem,2fr)_auto_auto] lg:items-end">
+<div class="{{ $idPrefix }}-filter-bar grid gap-2 border-b border-[var(--ui-line)] bg-[var(--ui-surface-soft)] px-4 py-3 sm:grid-cols-2 md:grid-cols-6 lg:grid-cols-[minmax(12rem,1.3fr)_minmax(9rem,1fr)_minmax(9rem,1fr)_minmax(16.5rem,1.25fr)_auto_auto] lg:items-end">
     <x-ui.field label="Cari paket" for="{{ $idPrefix }}-search" class="md:col-span-6 lg:col-span-1">
         <div class="relative">
             <x-ui.icon name="search" size="sm" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
-            <x-ui.input id="{{ $idPrefix }}-search" wire:model.live.debounce.300ms="search" placeholder="No. bukti, uraian, atau penerima..." class="!pl-9" />
+            <x-ui.input id="{{ $idPrefix }}-search" wire:model.live.debounce.300ms="search" placeholder="Cari bukti / uraian / penerima…" class="!pl-9" />
         </div>
     </x-ui.field>
     <x-ui.field label="Status" for="{{ $idPrefix }}-status">
@@ -42,7 +42,7 @@
                 <button type="button" wire:click="setMode('{{ $modeOption }}')"
                     aria-pressed="{{ $mode === $modeOption ? 'true' : 'false' }}"
                     class="whitespace-nowrap border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-2.5 py-1.5 text-xs transition {{ $loop->first ? '' : '-ml-px' }} {{ $mode === $modeOption ? 'font-bold text-[var(--theme-content-accent)]' : 'font-medium text-[var(--ui-fg-muted)] hover:text-[var(--ui-fg-strong)]' }}"
-                    style="{{ $mode === $modeOption ? 'box-shadow: inset 0 -3px 0 var(--theme-action-bg);' : '' }}">{{ $label }}</button>
+                    style="{{ $mode === $modeOption ? 'background: var(--theme-action-bg); color: var(--theme-action-fg);' : '' }}">{{ $label }}</button>
             @endforeach
             </div>
             {{-- Mode Semua tidak butuh dropdown (satu-satunya opsi "Semua

@@ -16,7 +16,7 @@ class SpjReportLayoutTest extends TestCase
         $this->assertStringContainsString('aria-label="Ringkasan laporan"', $blade);
         $this->assertStringContainsString('xl:grid-cols-5', $blade);
         $this->assertStringContainsString('grid grid-cols-2', $blade);
-        $this->assertStringContainsString('text-xl font-extrabold', $blade);
+        $this->assertStringContainsString('whitespace-nowrap text-lg font-extrabold tabular-nums', $blade);
         $this->assertStringContainsString('wire:click="setMode(', $blade);
         $this->assertStringContainsString('wire:model.live="periode"', $blade);
         $this->assertStringContainsString('wire:model.live.debounce.300ms="search"', $blade);
@@ -218,7 +218,7 @@ class SpjReportLayoutTest extends TestCase
 
         $this->assertIsString($blade);
         $this->assertStringContainsString('sm:grid-cols-2 md:grid-cols-6', $blade);
-        $this->assertStringContainsString('lg:grid-cols-[minmax(10rem,1fr)_minmax(7rem,0.8fr)_minmax(7rem,0.8fr)_minmax(26rem,2fr)_auto_auto]', $blade);
+        $this->assertStringContainsString('lg:grid-cols-[minmax(12rem,1.3fr)_minmax(9rem,1fr)_minmax(9rem,1fr)_minmax(16.5rem,1.25fr)_auto_auto]', $blade);
         $this->assertStringContainsString('wire:click="setMode(', $blade);
         $this->assertStringContainsString('id="spj-preparation-per-page"', $blade);
         $this->assertStringContainsString('icon="refresh"', $blade);

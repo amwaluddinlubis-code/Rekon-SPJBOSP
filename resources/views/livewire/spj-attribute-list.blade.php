@@ -24,7 +24,8 @@
         @endforelse
     </div>
     <div class="hidden overflow-x-auto lg:block">
-        <x-ui.table pagination="server">
+        <x-ui.table pagination="server" class="min-w-[72rem] table-fixed">
+            <colgroup><col class="w-[13%]"><col class="w-[9%]"><col class="w-[27%]"><col class="w-[27%]"><col class="w-[14%]"><col class="w-[10%]"></colgroup>
             <thead class="bg-[var(--ui-surface-soft)]">
                 <tr>
                     <th class="px-5 py-2 text-left text-xs font-bold uppercase text-[var(--ui-fg-muted)]">Bukti / Tanggal</th>
@@ -46,11 +47,11 @@
                             <p class="font-mono font-bold theme-text">{{ $transaction->sourceValue('no_bukti') }}</p>
                             <p class="mt-1 text-xs" style="color: var(--ui-fg-muted)">{{ $transaction->sourceCarbon()?->translatedFormat('d F Y') }}</p>
                         </td>
-                        <td class="px-4 py-2.5 text-xs font-bold" style="color: var(--theme-content-accent)">{{ \App\Support\SpjDisplay::typeLabel($category) }}</td>
-                        <td class="px-4 py-2.5 max-w-md">
+                        <td class="px-4 py-2.5 text-xs font-bold" style="color: var(--theme-content-accent)">{{ \App\Support\SpjDisplay::typeLabel($category) ?: 'Belum dikategorikan' }}</td>
+                        <td class="min-w-0 px-4 py-2.5">
                             @include('spj.partials.attribute-data-umum', ['transaction' => $transaction, 'package' => $listedPackage])
                         </td>
-                        <td class="px-4 py-2.5 max-w-md">
+                        <td class="min-w-0 px-4 py-2.5">
                             @include('spj.partials.attribute-data-pengadaan', ['transaction' => $transaction, 'package' => $listedPackage, 'category' => $category])
                         </td>
                         <td class="px-4 py-2.5">
@@ -62,7 +63,7 @@
                                 <x-ui.status-badge status="DRAFT" label="Draft" />
                             @endif
                             @if($listedPackage->document_number)
-                                <p class="mt-1 font-mono text-[11px]" style="color: var(--ui-fg-muted)">{{ $listedPackage->document_number }}</p>
+                                <p class="mt-1 break-all font-mono text-[11px]" style="color: var(--ui-fg-muted)">{{ $listedPackage->document_number }}</p>
                             @endif
                         </td>
                         <td class="px-5 py-2.5 text-right">

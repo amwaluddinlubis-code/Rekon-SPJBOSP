@@ -1,28 +1,24 @@
 <div>
     <div class="border-b border-[var(--ui-line)] px-5 py-5 sm:px-6">
-        <div class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-                <h2 class="font-bold text-[var(--ui-fg-strong)]">Antrean persiapan SPJ</h2>
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-3">
+                    <h2 class="font-bold text-[var(--ui-fg-strong)]">Antrean persiapan SPJ</h2>
+                    <x-ui.button variant="secondary" :href="route('spj.quarter-recap')" class="shrink-0">Rekap Triwulan</x-ui.button>
+                </div>
                 <p class="mt-1 text-sm text-[var(--ui-fg-muted)]">Pilih transaksi, periksa rincian, lalu siapkan paket
-                    dokumennya.
-                </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <p class="max-w-xl text-xs font-medium text-[var(--ui-fg-muted)]">Prioritas: perlu dilengkapi → belum
-                    dikerjakan →
-                    sudah bernomor. Dalam setiap kelompok, tanggal terlama tampil lebih dahulu.</p>
-                <x-ui.button variant="secondary" :href="route('spj.quarter-recap')" class="shrink-0">Rekap Triwulan</x-ui.button>
+                    dokumennya. Prioritas: perlu dilengkapi → belum dikerjakan → sudah bernomor; dalam setiap
+                    kelompok tanggal terlama tampil lebih dahulu.</p>
             </div>
         </div>
-        <nav class="spj-work-queue mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-5" aria-label="Pilih pekerjaan SPJ">
+        <nav class="spj-work-queue mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5" aria-label="Pilih pekerjaan SPJ">
             <button type="button" wire:click="setQueueState('all')"
                 aria-current="{{ $state === 'all' ? 'true' : 'false' }}"
                 class="spj-work-queue-item w-full cursor-pointer text-left"><span>Semua
                     pekerjaan</span><strong>{{ $workQueueCounts['all'] ?? 0 }}</strong></button>
             <button type="button" wire:click="setQueueState('needs_details')"
                 aria-current="{{ $state === 'needs_details' ? 'true' : 'false' }}"
-                class="spj-work-queue-item w-full cursor-pointer text-left"><span>Perlu perhatian:<br>rincian belum
-                    ada</span><strong>{{ $workQueueCounts['needs_details'] ?? 0 }}</strong></button>
+                class="spj-work-queue-item w-full cursor-pointer text-left"><span class="min-w-0">Perlu perhatian</span><strong>{{ $workQueueCounts['needs_details'] ?? 0 }}</strong></button>
             <button type="button" wire:click="setQueueState('unprepared')"
                 aria-current="{{ $state === 'unprepared' ? 'true' : 'false' }}"
                 class="spj-work-queue-item w-full cursor-pointer text-left"><span>Belum
@@ -37,11 +33,11 @@
                     bernomor</span><strong>{{ $workQueueCounts['numbered'] ?? 0 }}</strong></button>
         </nav>
         <div class="spj-filter-bar mt-3 rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] p-3">
-            <div class="grid gap-2 sm:grid-cols-2 md:grid-cols-6 lg:grid-cols-[minmax(10rem,1fr)_minmax(7rem,0.8fr)_minmax(7rem,0.8fr)_minmax(26rem,2fr)_auto_auto] lg:items-end">
+            <div class="grid gap-2 sm:grid-cols-2 md:grid-cols-6 lg:grid-cols-[minmax(12rem,1.3fr)_minmax(9rem,1fr)_minmax(9rem,1fr)_minmax(16.5rem,1.25fr)_auto_auto] lg:items-end">
                 <x-ui.field label="Cari paket" for="spj-preparation-search" class="md:col-span-6 lg:col-span-1">
                     <div class="relative">
                         <x-ui.icon name="search" size="sm" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
-                        <x-ui.input id="spj-preparation-search" wire:model.live.debounce.300ms="search" placeholder="No. bukti, uraian, atau penerima..." class="!pl-9" />
+                        <x-ui.input id="spj-preparation-search" wire:model.live.debounce.300ms="search" placeholder="Cari bukti / uraian / penerima…" class="!pl-9" />
                     </div>
                 </x-ui.field>
                 <x-ui.field label="Status" for="spj-preparation-status">
@@ -69,7 +65,7 @@
                             <button type="button" wire:click="setMode('{{ $modeOption }}')"
                                 aria-pressed="{{ $mode === $modeOption ? 'true' : 'false' }}"
                                 class="whitespace-nowrap border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-2.5 py-1.5 text-xs transition {{ $loop->first ? '' : '-ml-px' }} {{ $mode === $modeOption ? 'font-bold text-[var(--theme-content-accent)]' : 'font-medium text-[var(--ui-fg-muted)] hover:text-[var(--ui-fg-strong)]' }}"
-                                style="{{ $mode === $modeOption ? 'box-shadow: inset 0 -3px 0 var(--theme-action-bg);' : '' }}">{{ $label }}</button>
+                                style="{{ $mode === $modeOption ? 'background: var(--theme-action-bg); color: var(--theme-action-fg);' : '' }}">{{ $label }}</button>
                         @endforeach
                         </div>
                         {{-- Mode Semua tidak butuh dropdown (satu-satunya opsi "Semua
@@ -153,15 +149,19 @@
                             @endif
                         </td>
                         <td class="max-w-sm px-4 py-2.5">
-                            <p class="truncate font-semibold text-[var(--ui-fg-strong)]">
+                            <p class="line-clamp-2 font-semibold text-[var(--ui-fg-strong)]" title="{{ $transaction->payment_description ?: $transaction->sourceValue('description') }}">
                                 {{ $transaction->payment_description ?: $transaction->sourceValue('description') ?: 'Tanpa uraian' }}
                             </p>
                             <p class="mt-1 truncate text-xs text-[var(--ui-fg-muted)]">
                                 {{ $transaction->sourceValue('recipient_name') ?: 'Penerima belum diisi' }}</p>
                         </td>
                         <td class="px-4 py-2.5">
-                            <p class="text-xs font-bold text-[var(--theme-content-accent)]">
-                                {{ \App\Support\SpjDisplay::typeLabel($transaction->spj_category) }}</p>
+                            @if (filled($transaction->spj_category))
+                                <p class="text-xs font-bold text-[var(--theme-content-accent)]">
+                                    {{ \App\Support\SpjDisplay::typeLabel($transaction->spj_category) }}</p>
+                            @else
+                                <p class="text-xs font-semibold text-rose-700">Belum dikategorikan</p>
+                            @endif
                             @if ($transaction->items_count > 0)
                                 <button type="button" wire:click="openItems({{ $transaction->id }})"
                                     wire:loading.attr="disabled" wire:target="openItems"

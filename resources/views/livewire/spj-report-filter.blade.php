@@ -17,7 +17,7 @@
                         <div class="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2">
                             <div class="ui-segment-group flex w-fit max-w-full overflow-x-auto" role="group" aria-labelledby="spj-report-period-label">
                                 @foreach ($this->modes() as [$modeOption, $label])
-                                    <button type="button" wire:click="setMode('{{ $modeOption }}')" aria-pressed="{{ $mode === $modeOption ? 'true' : 'false' }}" class="whitespace-nowrap border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-3 py-2 text-sm transition {{ $loop->first ? '' : '-ml-px' }} {{ $mode === $modeOption ? 'font-bold text-[var(--theme-content-accent)]' : 'font-medium text-[var(--ui-fg-muted)] hover:text-[var(--ui-fg-strong)]' }}" style="{{ $mode === $modeOption ? 'box-shadow: inset 0 -3px 0 var(--theme-action-bg);' : '' }}">{{ $label }}</button>
+                                    <button type="button" wire:click="setMode('{{ $modeOption }}')" aria-pressed="{{ $mode === $modeOption ? 'true' : 'false' }}" class="whitespace-nowrap border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-3 py-2 text-sm transition {{ $loop->first ? '' : '-ml-px' }} {{ $mode === $modeOption ? 'font-bold text-[var(--theme-content-accent)]' : 'font-medium text-[var(--ui-fg-muted)] hover:text-[var(--ui-fg-strong)]' }}" style="{{ $mode === $modeOption ? 'background: var(--theme-action-bg); color: var(--theme-action-fg);' : '' }}">{{ $label }}</button>
                                 @endforeach
                             </div>
                             <div class="flex items-center gap-2 text-xs">
@@ -31,10 +31,6 @@
                                     <option value="100">100 baris</option>
                                 </x-ui.select>
                             </div>
-                            <form id="spj-bulk-preview-form" method="POST" action="{{ route('spj.preview-packages') }}" target="template-preview-frame" data-bulk-preview-form>
-                                @csrf
-                                <button type="submit" data-bulk-submit class="ui-btn ui-btn-primary min-h-10 whitespace-nowrap px-4 disabled:cursor-not-allowed disabled:opacity-50">Pratinjau Massal</button>
-                            </form>
                         </div>
                         <label for="spj-report-periode" class="shrink-0 whitespace-nowrap text-sm font-semibold text-[var(--ui-fg-strong)]">Pilih periode</label>
                         <div class="flex min-w-0 flex-wrap items-center gap-3">
@@ -56,14 +52,18 @@
                                 <a class="ui-action-menu-item" href="{{ route('spj.honor-payments.select', $exportQuery) }}">Honor Pegawai</a>
                                 <a class="ui-action-menu-item" href="{{ route('spj.service-recipients.select', $exportQuery) }}">Jasa Lainnya</a>
                             </x-ui.action-menu>
+                            <form id="spj-bulk-preview-form" method="POST" action="{{ route('spj.preview-packages') }}" target="template-preview-frame" data-bulk-preview-form class="ml-auto shrink-0">
+                                @csrf
+                                <button type="submit" data-bulk-submit class="ui-btn ui-btn-primary min-h-10 whitespace-nowrap px-4 disabled:cursor-not-allowed disabled:opacity-50">Pratinjau Massal</button>
+                            </form>
                         </div>
                     </div>
                 </div>
             </section>
             <section aria-label="Ringkasan laporan" class="grid grid-cols-2 content-center gap-3 xl:col-span-2">
                 @foreach([['Paket sukses',$summary['count'] ?? 0,'text-[var(--theme-content-accent)]'],['Paket dibatalkan',$summary['cancelled_count'] ?? 0,'text-rose-700'],['Nilai bruto',\App\Support\SpjDisplay::rupiah($summary['gross'] ?? 0),'text-[var(--ui-fg-strong)]'],['Nilai dibayarkan',\App\Support\SpjDisplay::rupiah($summary['net'] ?? 0),'text-emerald-700']] as [$label,$value,$color])
-                    <div class="flex min-h-[4.25rem] h-full flex-row items-center justify-between gap-2 rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-3 py-2">
-                        <p class="text-[11px] font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">{{ $label }}</p><p class="text-right text-xl font-extrabold {{ $color }} [overflow-wrap:anywhere]">{{ $value }}</p>
+                    <div class="flex min-h-[4.25rem] h-full flex-col items-start justify-center gap-1 rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-3 py-2">
+                        <p class="text-[11px] font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">{{ $label }}</p><p class="whitespace-nowrap text-lg font-extrabold tabular-nums {{ $color }}">{{ $value }}</p>
                     </div>
                 @endforeach
             </section>

@@ -5,7 +5,7 @@
                                         {{ $transaction->items->count() }} item yang akan dipakai dokumen SPJ.</p>
                                 </div>
                                 <span
-                                    class="hidden sm:inline-flex rounded-full bg-[var(--ui-surface-muted)] px-2.5 py-1 text-xs font-bold text-[var(--ui-fg)]">{{ \App\Support\SpjDisplay::rupiah($transaction->items->sum('amount')) }}</span>
+                                    class="hidden sm:inline-flex rounded-full bg-[var(--ui-surface-muted)] px-2.5 py-1 text-xs font-bold text-[var(--ui-fg)]">{{ \App\Support\SpjDisplay::rupiah($transaction->items->sum(fn ($item) => (float) $item->sourceValue('amount'))) }}</span>
                             </div>
                             <div class="divide-y divide-[var(--ui-line)]">
                                 @forelse($transaction->items as $index => $item)

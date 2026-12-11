@@ -2,7 +2,7 @@
     $transaction = $transaction ?? $package->transaction;
     $category = $category ?? strtoupper((string) $transaction->spj_category);
 @endphp
-<div class="space-y-1.5 text-sm">
+<div class="spj-attribute-detail space-y-1 text-[13px] leading-snug">
     @switch($category)
         @case('BARANG')
             @if($transaction->goods->first())

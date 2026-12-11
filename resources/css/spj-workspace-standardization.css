@@ -480,7 +480,7 @@ main[data-page="spj"] .spj-semantic-workspace div[x-show="tab === 'persiapan'"]>
     min-height: var(--profile-control-height);
     padding: .25rem .75rem;
     border: 1px solid var(--spj-border);
-    border-radius: var(--profile-control-radius, 999px);
+    border-radius: 1rem;
     background: var(--spj-surface-soft);
     color: var(--spj-text);
     font-size: .8125rem;
@@ -537,6 +537,7 @@ main[data-page="spj"] .spj-semantic-workspace div[x-show="tab === 'persiapan'"]>
 /* The workflow action remains visible when the preparation/package tables
    overflow horizontally in a normal desktop window. */
 .spj-semantic-workspace div[x-show="tab === 'persiapan'"] table :is(th, td):last-child,
+.spj-semantic-workspace div[x-show="tab === 'atribut'"] table :is(th, td):last-child,
 .spj-semantic-workspace div[x-show="tab === 'paket'"]>div:not(:has(section)) table :is(th, td):last-child {
     position: sticky;
     right: 0;
@@ -545,12 +546,14 @@ main[data-page="spj"] .spj-semantic-workspace div[x-show="tab === 'persiapan'"]>
 }
 
 .spj-semantic-workspace div[x-show="tab === 'persiapan'"] table th:last-child,
+.spj-semantic-workspace div[x-show="tab === 'atribut'"] table th:last-child,
 .spj-semantic-workspace div[x-show="tab === 'paket'"]>div:not(:has(section)) table th:last-child {
     z-index: 2;
     background: var(--spj-surface-soft) !important;
 }
 
 .spj-semantic-workspace div[x-show="tab === 'persiapan'"] table td:last-child,
+.spj-semantic-workspace div[x-show="tab === 'atribut'"] table td:last-child,
 .spj-semantic-workspace div[x-show="tab === 'paket'"]>div:not(:has(section)) table td:last-child {
     background: var(--spj-surface) !important;
 }
@@ -560,7 +563,7 @@ main[data-page="spj"] .spj-semantic-workspace div[x-show="tab === 'persiapan'"]>
 }
 
 /* Tombol pada toolbar laporan tidak menyusut agar sejajar rapi dengan select. */
-.spj-semantic-workspace .spj-report-toolbar> :is(a, button) {
+.spj-semantic-workspace .spj-report-toolbar :is(a, button, form) {
     flex: 0 0 auto;
 }
 
@@ -601,4 +604,67 @@ main[data-page="spj"] .spj-semantic-workspace div[x-show="tab === 'persiapan'"]>
     .spj-semantic-workspace * {
         transition: none !important;
     }
+}
+
+/* Audit GUI Pusat Dokumen SPJ 2026-12-11. */
+/* Tab utama & tab paket: lebar mengikuti label, aktif berlatar pil
+   (sebelumnya flex rata selebar kartu, aktif hanya underline). */
+main[data-page="spj"] #spj-main-tabs .ui-tabs-list {
+    justify-content: flex-start;
+    gap: .25rem;
+    padding-inline: .75rem;
+}
+main[data-page="spj"] #spj-main-tabs .ui-tab {
+    flex: 0 1 auto;
+    padding: 0 1rem !important;
+    border-radius: 999px;
+}
+main[data-page="spj"] #spj-main-tabs .ui-tab-active {
+    background: color-mix(in srgb, var(--theme-accent-soft, #ccfbf1) 65%, var(--ui-surface-base)) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--theme-accent, #14b8a6) 40%, transparent);
+}
+main[data-page="spj"] [data-package-tab] {
+    flex: 0 1 auto;
+    padding-inline: 1rem;
+    border-radius: 999px;
+    margin-block: .35rem;
+}
+main[data-page="spj"] [data-package-tab].ui-tab-active {
+    background: color-mix(in srgb, var(--theme-accent-soft, #ccfbf1) 65%, var(--ui-surface-base));
+    color: var(--theme-content-accent, var(--ui-accent));
+}
+/* Detail atribut ringkas: label dan nilai tidak lagi bertumpuk longgar. */
+.spj-attribute-detail > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.spj-attribute-detail .mt-2 {
+    margin-top: .375rem !important;
+}
+.spj-attribute-detail .font-mono {
+    overflow-wrap: anywhere;
+}
+/* Dark terlingkup SPJ (pola Dashboard): tombol utama, batas panel,
+   teks muted, tab, dan panel kategori terbaca di aksen netral. */
+html[data-ui-appearance='dark'] main[data-page="spj"] {
+    --spj-border: var(--ui-line-strong, #374151);
+    --spj-text-muted: #aeb9c8;
+}
+html[data-ui-appearance='dark'] main[data-page="spj"] .ui-btn-primary {
+    background: #2dd4bf !important;
+    color: #04211d !important;
+    border-color: transparent !important;
+}
+html[data-ui-appearance='dark'] main[data-page="spj"] #spj-main-tabs .ui-tab,
+html[data-ui-appearance='dark'] main[data-page="spj"] [data-package-tab] {
+    color: #aeb9c8;
+}
+html[data-ui-appearance='dark'] main[data-page="spj"] #spj-main-tabs .ui-tab-active,
+html[data-ui-appearance='dark'] main[data-page="spj"] [data-package-tab].ui-tab-active {
+    background: rgb(45 212 191 / .14) !important;
+    color: #5eead4 !important;
+    box-shadow: inset 0 0 0 1px rgb(45 212 191 / .45);
+}
+html[data-ui-appearance='dark'] main[data-page="spj"] [data-package-tab]::after {
+    background: #2dd4bf;
 }
