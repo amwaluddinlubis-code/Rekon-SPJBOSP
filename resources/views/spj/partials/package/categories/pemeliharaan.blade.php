@@ -65,26 +65,26 @@
         <button type="button" @click="addWorker()" class="ui-btn ui-btn-secondary !min-h-8 px-2.5 py-1 text-xs font-bold"><span aria-hidden="true">＋</span> Pekerja</button>
     </div>
 
-    <div class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        <div class="sm:col-span-2">
+    <div class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="sm:col-span-2 lg:col-span-3">
             <x-ui.field label="Uraian pekerjaan" required>
-                <x-ui.textarea name="work_description" rows="2" required class="!min-h-[3.25rem] !py-1.5 !text-sm">{{ old('work_description', $workDetails?->work_description ?: $transaction->work_description) }}</x-ui.textarea>
+                <x-ui.textarea name="work_description" rows="1" required class="!min-h-[var(--profile-control-height)] !py-1.5 !text-sm">{{ old('work_description', $workDetails?->work_description ?: $transaction->work_description) }}</x-ui.textarea>
             </x-ui.field>
         </div>
         <x-ui.field label="Lokasi pekerjaan" required>
             <x-ui.input name="work_location" :value="old('work_location', $workDetails?->work_location ?: $transaction->work_location)" required class="!py-1.5 !text-sm" />
+        </x-ui.field>
+        <x-ui.field label="Tanggal RAB">
+            <x-ui.input type="date" name="rab_date" :value="old('rab_date', $workDetails?->rab_date?->format('Y-m-d') ?: $transactionDateLimit)" :max="$transactionDateLimit" class="!py-1.5 !text-sm" />
+        </x-ui.field>
+        <x-ui.field label="Tanggal SPK">
+            <x-ui.input type="date" name="spk_date" :value="old('spk_date', $workDetails?->spk_date?->format('Y-m-d') ?: $transactionDateLimit)" :max="$transactionDateLimit" class="!py-1.5 !text-sm" />
         </x-ui.field>
         <x-ui.field label="Tanggal mulai">
             <x-ui.input type="date" name="work_started_at" :value="$initialWorkStartedAt" x-model="workStartedAt" :max="$transactionDateLimit" class="!py-1.5 !text-sm" />
         </x-ui.field>
         <x-ui.field label="Tanggal selesai">
             <x-ui.input type="date" name="work_completed_at" :value="old('work_completed_at', $workDetails?->work_completed_at?->format('Y-m-d') ?: $transactionDateLimit)" x-bind:min="workStartedAt || null" :max="$transactionDateLimit" class="!py-1.5 !text-sm" />
-        </x-ui.field>
-        <x-ui.field label="Tanggal SPK">
-            <x-ui.input type="date" name="spk_date" :value="old('spk_date', $workDetails?->spk_date?->format('Y-m-d') ?: $transactionDateLimit)" :max="$transactionDateLimit" class="!py-1.5 !text-sm" />
-        </x-ui.field>
-        <x-ui.field label="Tanggal RAB">
-            <x-ui.input type="date" name="rab_date" :value="old('rab_date', $workDetails?->rab_date?->format('Y-m-d') ?: $transactionDateLimit)" :max="$transactionDateLimit" class="!py-1.5 !text-sm" />
         </x-ui.field>
     </div>
 

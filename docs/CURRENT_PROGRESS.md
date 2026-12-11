@@ -1,5 +1,11 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Work Order: uraian 1 baris, tanggal 4 grid (2026-12-11)
+
+- Permintaan operator: Uraian pekerjaan 1 baris (sebaris Lokasi
+  pekerjaan, grid 4 kolom), lalu Tanggal RAB, Tanggal SPK,
+  Tanggal mulai, Tanggal selesai berurutan dalam 1 baris 4 grid.
+
 ## Margin bawah label border nol (2026-12-11)
 
 - Permintaan operator: margin-bottom label dijadikan 0, pada
