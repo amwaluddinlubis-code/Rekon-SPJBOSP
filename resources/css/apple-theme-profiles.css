@@ -327,40 +327,7 @@ html[data-theme='apple_dark'] :is(.ui-btn-secondary, .btn-outline-secondary):hov
     color: var(--ui-fg) !important;
 }
 
-/* --- Tab segmented control --- */
-html[data-theme='apple_light'] .ui-tabs-list,
-html[data-theme='apple_dark'] .ui-tabs-list {
-    background: transparent;
-    border: 0 !important;
-    border-radius: 0 !important;
-    padding: 0;
-    gap: 0 !important;
-}
-
-html[data-theme='apple_light'] .ui-tab,
-html[data-theme='apple_dark'] .ui-tab {
-    border-radius: 0 !important;
-    font-weight: 600 !important;
-    box-shadow: none !important;
-    background: transparent;
-    padding: 0;
-}
-
-html[data-theme='apple_light'] .ui-tab {
-    color: var(--ui-fg-strong) !important;
-}
-
-html[data-theme='apple_dark'] .ui-tab {
-    color: var(--ui-fg-muted) !important;
-}
-
-html[data-theme='apple_light'] .ui-tab-active,
-html[data-theme='apple_dark'] .ui-tab-active {
-    background: transparent;
-    color: var(--theme-content-accent) !important;
-    box-shadow: none !important;
-    padding-bottom: .1rem;
-}
+/* Tab memakai rel pil global .ui-tab di semua tema, termasuk Apple. */
 
 /* --- Pagination: kontrol membulat, aktif pill biru --- */
 html[data-theme='apple_light'] .ui-pagination-control,

@@ -22,115 +22,16 @@ main[data-page="spj"] section:has(> #spj-main-tabs) {
     box-shadow: var(--profile-card-shadow) !important;
 }
 
-/* Navigasi tab utama memakai standar tab datar dengan indikator tema di bawah. */
+/* Tab utama & tab paket memakai rel pil global .ui-tab
+   (ui-generalization.css); di sini hanya jarak wadahnya. */
 main[data-page="spj"] #spj-main-tabs {
-    background: var(--spj-surface);
-    padding: .35rem 1.25rem 0;
+    padding: .75rem 1.25rem;
 }
 
 main[data-page="spj"] #spj-main-tabs .ui-tabs {
-    overflow-x: visible;
     border-bottom: 0;
     background: transparent;
     padding: 0;
-}
-
-main[data-page="spj"] #spj-main-tabs .ui-tabs-list {
-    display: flex;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    overflow: hidden;
-    align-items: center;
-    min-height: 3.1rem;
-    gap: .15rem;
-    border: 0;
-    background: transparent;
-    padding: 0;
-}
-
-main[data-page="spj"] #spj-main-tabs .ui-tab {
-    white-space: nowrap;
-    background: transparent !important;
-    padding: 0 !important;
-    /* Tab utama SPJ mengikuti tinggi daftar (min-height 3.1rem) lewat
-       flex stretch seperti sebelumnya; height tetap 35px pada .ui-tab
-       generik tidak berlaku di sini. */
-    height: auto;
-}
-
-main[data-page="spj"] #spj-main-tabs .ui-tab-active {
-    background: transparent;
-    color: var(--theme-content-accent, var(--ui-accent)) !important;
-    padding-bottom: .1rem !important;
-}
-
-/* Internal package tabs follow the same flat, animated standard. */
-main[data-page="spj"] [data-package-tab] {
-    position: relative;
-    display: inline-flex;
-    min-width: 0;
-    height: 3.25rem;
-    flex: 1 1 0;
-    align-items: center;
-    gap: .4rem;
-    border: 0;
-    border-radius: 0;
-    overflow: hidden;
-    padding: .45rem .6rem;
-    color: var(--spj-text-muted);
-    white-space: nowrap;
-    font-size: .95rem;
-    font-weight: 800;
-    justify-content: center;
-    text-align: center;
-    transition: color .2s ease, background-color .2s ease, box-shadow .2s ease, transform .2s ease;
-}
-
-main[data-page="spj"] [data-package-tab] > span:not(.ui-tab-icon) {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-main[data-page="spj"] [data-package-tab]:hover {
-    box-shadow: inset 0 0 0 1px var(--spj-border);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-}
-
-main[data-page="spj"] [data-package-tab]::after {
-    position: absolute;
-    right: .65rem;
-    bottom: -1px;
-    left: .65rem;
-    height: 3px;
-    border-radius: 999px 999px 0 0;
-    background: var(--theme-content-accent, var(--ui-accent));
-    content: '';
-    opacity: 0;
-    transform: scaleX(.35);
-    transition: opacity .2s ease, transform .2s ease;
-}
-
-main[data-page="spj"] [data-package-tab]:hover {
-    background: transparent;
-    color: var(--spj-text);
-}
-
-main[data-page="spj"] [data-package-tab]:active {
-    transform: translateY(1px);
-}
-
-main[data-page="spj"] [data-package-tab][data-active="true"] {
-    background: transparent;
-    color: var(--theme-content-accent, var(--ui-accent));
-}
-
-main[data-page="spj"] [data-package-tab][data-active="true"]::after {
-    opacity: 1;
-    transform: scaleX(1);
 }
 
 main[data-page="spj"] [data-panel] {
@@ -606,76 +507,6 @@ main[data-page="spj"] .spj-semantic-workspace div[x-show="tab === 'persiapan'"]>
     }
 }
 
-/* Audit GUI Pusat Dokumen SPJ 2026-12-11.
-   Tab utama & tab paket: rel pil tersegmentasi yang sama. Tab aktif
-   terisi penuh warna aksi; tanpa garis bawah (sebelumnya kotak mint
-   bersudut nyaris siku + underline tidak sejajar, dan tab paket aktif
-   tidak punya penanda karena radius pil kalah dari aturan generik
-   .ui-tab { border-radius: 0 !important }). */
-main[data-page="spj"] #spj-main-tabs {
-    padding: .75rem 1.25rem;
-}
-main[data-page="spj"] #spj-main-tabs .ui-tabs-list,
-main[data-page="spj"] .ui-tabs-list:has(> [data-package-tab]) {
-    display: inline-flex;
-    width: fit-content;
-    max-width: 100%;
-    min-height: 0;
-    gap: .25rem;
-    overflow-x: auto;
-    border: 1px solid var(--spj-border);
-    border-radius: 999px;
-    background: var(--spj-surface-soft);
-    padding: .3rem;
-}
-main[data-page="spj"] .ui-tabs:has(> .ui-tabs-list > [data-package-tab]) {
-    padding: .75rem 1rem;
-    border-bottom: 1px solid var(--spj-border);
-}
-main[data-page="spj"] #spj-main-tabs .ui-tab,
-main[data-page="spj"] [data-package-tab] {
-    flex: 0 0 auto;
-    height: 2.5rem;
-    min-height: 2.5rem;
-    margin: 0;
-    border-radius: 999px !important;
-    padding: 0 1rem !important;
-    background: transparent !important;
-    color: var(--spj-text-muted);
-    font-size: .875rem;
-    box-shadow: none;
-}
-main[data-page="spj"] #spj-main-tabs .ui-tab::after,
-main[data-page="spj"] [data-package-tab]::after {
-    content: none;
-}
-main[data-page="spj"] #spj-main-tabs .ui-tab:hover,
-main[data-page="spj"] [data-package-tab]:hover {
-    background: var(--spj-surface) !important;
-    color: var(--spj-text-strong);
-    box-shadow: inset 0 0 0 1px var(--spj-border);
-    backdrop-filter: none;
-}
-main[data-page="spj"] #spj-main-tabs .ui-tab .ui-tab-icon,
-main[data-page="spj"] [data-package-tab] .ui-tab-icon {
-    width: 1.5rem;
-    height: 1.5rem;
-    flex-basis: 1.5rem;
-    border-color: transparent;
-    background: color-mix(in srgb, var(--theme-accent-soft, #ccfbf1) 55%, var(--ui-surface-base));
-}
-main[data-page="spj"] #spj-main-tabs .ui-tab-active,
-main[data-page="spj"] [data-package-tab].ui-tab-active {
-    background: var(--theme-action-bg, var(--theme-accent, #14b8a6)) !important;
-    color: var(--theme-action-fg, #04211d) !important;
-    box-shadow: 0 2px 8px color-mix(in srgb, var(--theme-accent, #14b8a6) 35%, transparent);
-}
-main[data-page="spj"] #spj-main-tabs .ui-tab-active .ui-tab-icon,
-main[data-page="spj"] [data-package-tab].ui-tab-active .ui-tab-icon {
-    border-color: transparent;
-    background: color-mix(in srgb, var(--theme-action-fg, #fff) 22%, transparent);
-    color: inherit;
-}
 /* Detail atribut ringkas: label dan nilai tidak lagi bertumpuk longgar. */
 .spj-attribute-detail > div {
     min-width: 0;
@@ -697,14 +528,4 @@ html[data-ui-appearance='dark'] main[data-page="spj"] .ui-btn-primary {
     background: #2dd4bf !important;
     color: #04211d !important;
     border-color: transparent !important;
-}
-html[data-ui-appearance='dark'] main[data-page="spj"] #spj-main-tabs .ui-tab,
-html[data-ui-appearance='dark'] main[data-page="spj"] [data-package-tab] {
-    color: #aeb9c8;
-}
-html[data-ui-appearance='dark'] main[data-page="spj"] #spj-main-tabs .ui-tab-active,
-html[data-ui-appearance='dark'] main[data-page="spj"] [data-package-tab].ui-tab-active {
-    background: #2dd4bf !important;
-    color: #04211d !important;
-    box-shadow: 0 2px 10px rgb(45 212 191 / .30);
 }

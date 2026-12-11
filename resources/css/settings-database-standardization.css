@@ -15,7 +15,7 @@
 #database-control-center .db-workspace{overflow:hidden;border-radius:var(--profile-card-radius,1rem)}
 #database-control-center .db-card,#database-control-center .db-metric-card{border-radius:calc(var(--profile-card-radius,1rem)*.82)}
 #database-control-center .db-tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:1.35rem;margin-left:.3rem;border-radius:999px;padding:.05rem .35rem;background:var(--db-muted);color:var(--db-subtle);font-size:.65rem;font-weight:800}
-#database-control-center .ui-tab-active .db-tab-count{background:color-mix(in srgb,var(--theme-accent) 12%,var(--db-surface));color:var(--theme-content-accent)}
+#database-control-center .ui-tab-active .db-tab-count{background:color-mix(in srgb,var(--theme-action-fg,#fff) 25%,transparent);color:inherit}
 #database-control-center .db-panel{padding:1rem;background:var(--db-surface)}
 #database-control-center .db-metric-card{padding:1rem}
 #database-control-center .db-metric-value{margin-top:.25rem;font-size:1.35rem;line-height:1.25;font-weight:800;color:var(--db-strong)}

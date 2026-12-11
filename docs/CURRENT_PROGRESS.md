@@ -1,5 +1,20 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Semua komponen tab seragam rel pil (2026-12-11)
+
+- Perintah operator: cari semua elemen yang memakai komponen tab dan
+  buat perilakunya sama. Pemakai terinventarisasi: `x-tabs` (tab
+  utama SPJ, Data ARKAS), tab paket SPJ, Laporan Audit, Database
+  Manager, Direktori Referensi, dan tab Jenis SK pegawai.
+- Perilaku rel pil tersegmentasi dipindah dari cakupan SPJ ke aturan
+  global `.ui-tabs`/`.ui-tabs-list`/`.ui-tab` di
+  `ui-generalization.css`: wadah membulat selebar isi, tab 2.5rem
+  radius penuh, aktif terisi penuh warna aksi (dark teal terang),
+  tanpa garis bawah. Aturan tab lama terlingkup SPJ dan pengecualian
+  tema Apple dicabut; lencana hitungan tab database menyesuaikan.
+- Verifikasi harness kaskade asli tanpa cakupan SPJ: tab aktif
+  bg rgb(20,184,166), radius 999px, tinggi 40px.
+
 ## Tab Pusat Dokumen SPJ jadi rel pil tersegmentasi (2026-12-11)
 
 - Keluhan operator sesudah audit: tampilan tab masih jelek, terutama

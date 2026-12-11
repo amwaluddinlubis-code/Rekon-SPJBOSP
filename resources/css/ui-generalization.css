@@ -455,49 +455,50 @@
     }
 }
 
-/* Standard tabs: flat navigation with a theme-colored active underline. */
+/* Standard tabs: rel pil tersegmentasi untuk SEMUA pemakai komponen
+   tab (x-tabs, tab paket SPJ, audit, database, referensi, pegawai).
+   Tab aktif terisi penuh warna aksi; tanpa garis bawah. */
 .ui-tabs {
-    overflow: hidden;
+    overflow-x: auto;
     border-bottom: 1px solid var(--ui-line);
     background: var(--ui-surface-base);
-    padding: 0 .25rem;
+    padding: .75rem 1rem;
 }
 
 .ui-tabs-list {
-    display: flex;
-    width: 100%;
+    display: inline-flex;
+    width: fit-content;
+    max-width: 100%;
     min-width: 0;
-    gap: .35rem;
-}
-
-.ui-tab,
-.ui-tab-active {
-    border-radius: 0 !important;
+    gap: .25rem;
+    overflow-x: auto;
+    border: 1px solid var(--ui-line);
+    border-radius: 999px;
+    background: var(--ui-surface-soft, var(--ui-surface-muted, #f8fafc));
+    padding: .3rem;
 }
 
 .ui-tab {
     position: relative;
     display: inline-flex;
     min-width: 0;
-    /* height tetap + line-height eksplisit: render tepat 35px.
-       Tab utama SPJ (#spj-main-tabs) dikecualikan di
-       spj-workspace-standardization.css (height: auto, mengikuti
-       tinggi daftar 3.1rem seperti sebelumnya). */
-    height: var(--profile-control-height);
-    min-height: var(--profile-control-height);
+    height: 2.5rem;
+    min-height: 2.5rem;
     line-height: 1.25rem;
-    flex: 1 1 0;
+    flex: 0 0 auto;
     align-items: center;
     justify-content: center;
     gap: .4rem;
     border: 0;
-    border-radius: 0;
+    border-radius: 999px !important;
     overflow: hidden;
-    padding: .2rem .6rem;
+    padding: 0 1rem;
+    background: transparent;
     color: var(--ui-fg-muted);
-    font-size: .82rem;
+    font-size: .875rem;
     font-weight: 800;
     text-align: center;
+    white-space: nowrap;
     transition: color .2s ease, background-color .2s ease, box-shadow .2s ease, transform .2s ease;
 }
 
@@ -510,43 +511,20 @@
 
 .ui-tab-icon {
     display: inline-grid;
-    width: 1.8rem;
-    height: 1.8rem;
-    flex: 0 0 1.8rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: 0 0 1.5rem;
     place-items: center;
-    border: 1px solid color-mix(in srgb, var(--theme-content-accent) 22%, var(--ui-line));
     border-radius: 9999px;
-    background: color-mix(in srgb, var(--theme-accent-soft) 35%, var(--ui-surface-base));
+    background: color-mix(in srgb, var(--theme-accent-soft, #ccfbf1) 55%, var(--ui-surface-base));
     color: var(--theme-content-accent, var(--ui-accent));
-    transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
-}
-
-.ui-tab::after {
-    position: absolute;
-    right: .65rem;
-    bottom: -1px;
-    left: .65rem;
-    height: 3px;
-    border-radius: 999px 999px 0 0;
-    background: var(--theme-content-accent, var(--ui-accent));
-    content: '';
-    opacity: 0;
-    transform: scaleX(.35);
-    transition: opacity .2s ease, transform .2s ease;
+    transition: background-color .2s ease, color .2s ease, transform .2s ease;
 }
 
 .ui-tab:hover {
-    background: color-mix(in srgb, var(--theme-accent-soft) 36%, transparent);
+    background: var(--ui-surface-base);
     color: var(--ui-fg);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--theme-content-accent) 18%, transparent), 0 8px 18px rgb(15 23 42 / .08);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-}
-
-.ui-tab:hover .ui-tab-icon {
-    border-color: color-mix(in srgb, var(--theme-content-accent) 45%, var(--ui-line));
-    background: color-mix(in srgb, var(--theme-accent-soft) 68%, var(--ui-surface-base));
-    transform: translateY(-1px);
+    box-shadow: inset 0 0 0 1px var(--ui-line);
 }
 
 .ui-tab:active {
@@ -554,19 +532,25 @@
 }
 
 .ui-tab-active {
-    color: var(--theme-content-accent, var(--ui-accent-strong));
-    border-radius: 0 !important;
-    background: transparent !important;
+    background: var(--theme-action-bg, var(--theme-accent, #14b8a6)) !important;
+    color: var(--theme-action-fg, #04211d) !important;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--theme-accent, #14b8a6) 35%, transparent);
 }
 
 .ui-tab-active .ui-tab-icon {
-    border-color: color-mix(in srgb, var(--theme-content-accent) 50%, var(--ui-line));
-    background: color-mix(in srgb, var(--theme-accent-soft) 72%, var(--ui-surface-base));
+    background: color-mix(in srgb, var(--theme-action-fg, #fff) 22%, transparent);
+    color: inherit;
 }
 
-.ui-tab-active::after {
-    opacity: 1;
-    transform: scaleX(1);
+/* Dark: aksen tema bisa netral/abu, tab aktif tetap teal terbaca. */
+html[data-ui-appearance='dark'] .ui-tab {
+    color: #aeb9c8;
+}
+
+html[data-ui-appearance='dark'] .ui-tab-active {
+    background: #2dd4bf !important;
+    color: #04211d !important;
+    box-shadow: 0 2px 10px rgb(45 212 191 / .30);
 }
 
 /* Stat cards */
