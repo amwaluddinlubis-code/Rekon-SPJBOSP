@@ -990,3 +990,30 @@ html[data-ui-appearance='dark'],
         padding: .7rem .85rem
     }
 }
+/* Tombol petunjuk (?) di samping label field; klik membuka modal
+   petunjuk global (x-ui.hint-dialog). */
+.ui-hint-button {
+    display: inline-grid;
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: 0 0 1.25rem;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, var(--theme-content-accent, #0f766e) 45%, var(--ui-line));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--theme-accent-soft, #ccfbf1) 55%, var(--ui-surface-base));
+    color: var(--theme-content-accent, var(--ui-accent));
+    font-size: .75rem;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color .2s ease, color .2s ease, transform .2s ease;
+}
+
+.ui-hint-button:hover {
+    background: var(--theme-action-bg, var(--theme-accent, #14b8a6));
+    color: var(--theme-action-fg, #04211d);
+}
+
+.ui-hint-button:active {
+    transform: translateY(1px);
+}

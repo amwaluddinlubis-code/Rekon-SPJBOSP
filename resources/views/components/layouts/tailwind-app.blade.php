@@ -385,6 +385,7 @@
                     id="app-confirm-accept" class="ui-btn ui-btn-danger">Ya, lanjutkan</button></div>
         </div>
     </div>
+    <x-ui.hint-dialog />
     <script>
         (() => {
             const dialog = document.getElementById('app-confirm-dialog');

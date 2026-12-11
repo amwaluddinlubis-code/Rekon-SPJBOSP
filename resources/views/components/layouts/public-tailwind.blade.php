@@ -115,6 +115,7 @@
         </button>
     </div>
     @vite('resources/js/app.js')
+    <x-ui.hint-dialog />
 </body>
 
 </html>

@@ -23,13 +23,26 @@
 
 <div {{ $attributes->class(['ui-field min-w-0 space-y-1.5']) }}>
     @if ($label)
-        <label @if ($controlId) for="{{ $controlId }}" @endif
-            class="block text-sm font-semibold text-[var(--ui-fg-strong)]">
-            {{ $label }}
-            @if ($required)
-                <span class="text-rose-600" aria-hidden="true">*</span><span class="sr-only"> wajib</span>
+        <div class="flex items-center gap-1.5">
+            <label @if ($controlId) for="{{ $controlId }}" @endif
+                class="block text-sm font-semibold text-[var(--ui-fg-strong)]">
+                {{ $label }}
+                @if ($required)
+                    <span class="text-rose-600" aria-hidden="true">*</span><span class="sr-only"> wajib</span>
+                @endif
+            </label>
+            @if ($hint)
+                <button type="button" class="ui-hint-button" data-hint-button
+                    data-hint-title="{{ $label }}" data-hint-text="{{ $hint }}"
+                    aria-label="Petunjuk: {{ $label }}" title="Petunjuk">?</button>
             @endif
-        </label>
+        </div>
+    @elseif ($hint)
+        <div class="flex justify-end">
+            <button type="button" class="ui-hint-button" data-hint-button
+                data-hint-title="Petunjuk" data-hint-text="{{ $hint }}"
+                aria-label="Petunjuk" title="Petunjuk">?</button>
+        </div>
     @endif
 
     @if ($needsGeneratedId)
@@ -40,7 +53,5 @@
 
     @if ($error)
         <p class="text-xs font-medium text-rose-600">{{ $error }}</p>
-    @elseif($hint)
-        <p class="text-xs leading-5 text-[var(--ui-fg-muted)]">{{ $hint }}</p>
     @endif
 </div>

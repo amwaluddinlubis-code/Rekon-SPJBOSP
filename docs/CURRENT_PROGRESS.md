@@ -1,5 +1,18 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Petunjuk bantuan jadi tombol ? + modal (2026-12-11)
+
+- Perintah operator: setiap petunjuk bantuan diganti tombol ? yang
+  bila diklik menampilkan modal berisi petunjuk tersebut.
+- Semua petunjuk field memakai prop `hint` komponen `x-ui.field`
+  (133 pemakaian di 40 berkas): teks petunjuk di bawah field dicabut,
+  diganti tombol ? di samping label. Klik membuka modal petunjuk
+  global baru `x-ui.hint-dialog` (judul = label field, isi =
+  petunjuk; tutup via tombol Mengerti, klik latar, atau Escape),
+  terpasang di layout utama dan layout publik (setup, pilih tahun).
+- Verifikasi render Blade: tombol ? + data petunjuk tampil, teks
+  petunjuk lama hilang, modal ter-render.
+
 ## Semua komponen tab seragam rel pil (2026-12-11)
 
 - Perintah operator: cari semua elemen yang memakai komponen tab dan
