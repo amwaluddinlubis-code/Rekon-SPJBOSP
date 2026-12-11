@@ -1,5 +1,15 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Tombol ganda halaman Paket SPJ dihapus (2026-12-11)
+
+- Laporan operator: baris "Semua paket / Lihat Transaksi"
+  tampil ganda bertumpuk di halaman Paket SPJ. Baris atas
+  (Semua paket ke tab Persiapan) di spj/index.blade.php
+  dihapus; tersisa satu baris navigasi paket: Semua Paket
+  ke tab Paket + Lihat Transaksi ke detail transaksi, berlaku
+  untuk semua tab paket. Tombol header Pusat Dokumen tidak
+  diubah.
+
 ## Koreksi compact: hanya tabel Rincian Transaksi (2026-12-11)
 
 - Operator mengoreksi: compact hanya tabel rincian transaksi,

@@ -81,11 +81,6 @@
                         $bapDate = $purchaseDetails?->bap_date?->format('Y-m-d') ?: $transaction->bap_date?->format('Y-m-d') ?: $transactionDateLimit;
                         $bastDate = $purchaseDetails?->bast_date?->format('Y-m-d') ?: $transaction->bast_date?->format('Y-m-d') ?: $transactionDateLimit;
                     @endphp
-                    <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-4">
-                        <x-ui.button variant="secondary" :href="route('spj.index', ['tab' => 'persiapan'])">← Semua paket</x-ui.button>
-                        <x-ui.button variant="secondary" :href="route('transactions.show', $transaction->id)">Lihat Transaksi</x-ui.button>
-                    </div>
-
                     @include('spj.partials.package.transaction-summary')
                     @if(strtolower((string) $transaction->payment_method) === 'siplah' || $transaction->is_siplah)
                         <section class="mx-5 mt-5 rounded-xl border p-4 shadow-sm" style="border-color: var(--ui-line); background: var(--ui-surface-soft)">
