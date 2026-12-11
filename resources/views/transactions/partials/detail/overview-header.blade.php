@@ -1,5 +1,5 @@
 <div class="flex flex-wrap items-center justify-between gap-3">
-    <a href="{{ route('transactions.index') }}" class="ui-btn ui-btn-secondary !px-3 !py-1.5 !text-[13px]">← Kembali ke transaksi</a>
+    <a href="{{ route('transactions.index') }}" class="ui-btn ui-btn-secondary !text-sm">← Kembali ke transaksi</a>
 
     <div class="flex flex-wrap items-center gap-2">
         <nav class="flex items-center gap-1" aria-label="Navigasi transaksi">
@@ -7,11 +7,11 @@
                 <a href="{{ route('transactions.show', $previousTransaction->id) }}"
                     title="Transaksi sebelumnya: {{ $previousTransaction->sourceValue('no_bukti') ?: 'Tanpa nomor bukti' }}"
                     aria-label="Transaksi sebelumnya: {{ $previousTransaction->sourceValue('no_bukti') ?: 'Tanpa nomor bukti' }}"
-                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--ui-line-strong)] bg-[var(--ui-surface-base)] text-[var(--ui-fg-muted)] transition hover:bg-[var(--ui-surface-soft)] hover:text-[var(--ui-fg-strong)]">
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--ui-line-strong)] bg-[var(--ui-surface-base)] text-[var(--ui-fg-muted)] transition hover:bg-[var(--ui-surface-soft)] hover:text-[var(--ui-fg-strong)]">
                     <x-ui-icon name="chevron-left" class="h-4 w-4" />
                 </a>
             @else
-                <span title="Tidak ada transaksi sebelumnya" aria-label="Tidak ada transaksi sebelumnya" class="inline-flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-muted)] text-[var(--ui-fg-muted)] opacity-70">
+                <span title="Tidak ada transaksi sebelumnya" aria-label="Tidak ada transaksi sebelumnya" class="inline-flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-muted)] text-[var(--ui-fg-muted)] opacity-70">
                     <x-ui-icon name="chevron-left" class="h-4 w-4" />
                 </span>
             @endif
@@ -20,11 +20,11 @@
                 <a href="{{ route('transactions.show', $nextTransaction->id) }}"
                     title="Transaksi selanjutnya: {{ $nextTransaction->sourceValue('no_bukti') ?: 'Tanpa nomor bukti' }}"
                     aria-label="Transaksi selanjutnya: {{ $nextTransaction->sourceValue('no_bukti') ?: 'Tanpa nomor bukti' }}"
-                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--ui-line-strong)] bg-[var(--ui-surface-base)] text-[var(--ui-fg-muted)] transition hover:bg-[var(--ui-surface-soft)] hover:text-[var(--ui-fg-strong)]">
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--ui-line-strong)] bg-[var(--ui-surface-base)] text-[var(--ui-fg-muted)] transition hover:bg-[var(--ui-surface-soft)] hover:text-[var(--ui-fg-strong)]">
                     <x-ui-icon name="chevron-right" class="h-4 w-4" />
                 </a>
             @else
-                <span title="Tidak ada transaksi selanjutnya" aria-label="Tidak ada transaksi selanjutnya" class="inline-flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-muted)] text-[var(--ui-fg-muted)] opacity-70">
+                <span title="Tidak ada transaksi selanjutnya" aria-label="Tidak ada transaksi selanjutnya" class="inline-flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-muted)] text-[var(--ui-fg-muted)] opacity-70">
                     <x-ui-icon name="chevron-right" class="h-4 w-4" />
                 </span>
             @endif
@@ -45,12 +45,12 @@
         @if ($transaction->spjPackage)
             <x-ui.status-badge :status="$transaction->spjPackage->status" :label="'SPJ · '.$transaction->spjPackage->status" />
             <a href="{{ route('spj.index', ['tab' => 'paket', 'package_id' => $transaction->spjPackage->id]) }}"
-                class="ui-btn ui-btn-primary txn-primary-action !px-3 !py-1.5 !text-[13px]">
+                class="ui-btn ui-btn-primary txn-primary-action !px-4 !py-2 !text-sm">
                 Buka Paket SPJ
             </a>
         @elseif($transaction->items->isNotEmpty())
             <a href="{{ route('transactions.prepare-spj', $transaction->id) }}"
-                class="ui-btn ui-btn-primary txn-primary-action !px-3 !py-1.5 !text-[13px]">
+                class="ui-btn ui-btn-primary txn-primary-action !px-4 !py-2 !text-sm">
                 Siapkan Paket SPJ
             </a>
         @endif
@@ -95,19 +95,19 @@
         </x-slot:title>
 
         <div class="grid divide-y divide-[var(--ui-line)] md:grid-cols-2 md:divide-x md:divide-y-0 xl:grid-cols-3">
-            <div class="flex flex-col px-2.5 py-1.5">
+            <div class="flex flex-col px-2.5 py-2">
                 <p class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg)]">Penerima / Penyedia</p>
-                <p class="text-sm font-semibold text-[var(--ui-fg-strong)]">{{ $transaction->sourceValue('recipient_name') ?: 'Belum diisi' }}</p>
+                <p class="mt-1 font-semibold text-[var(--ui-fg-strong)]">{{ $transaction->sourceValue('recipient_name') ?: 'Belum diisi' }}</p>
             </div>
-            <div class="px-2.5 py-1.5">
+            <div class="px-2.5 py-2">
                 <p class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg)]">Kode Kegiatan</p>
-                <p class="font-mono text-sm font-semibold leading-5 text-[var(--theme-content-accent)]">{{ rtrim((string) $transaction->sourceValue('activity_code'), '.') ?: '—' }}</p>
-                <p class="text-xs leading-4 text-[var(--ui-fg-muted)]">{{ $transaction->sourceValue('activity_name') ?: 'Kegiatan belum tersedia' }}</p>
+                <p class="mt-1 font-mono text-base font-semibold text-[var(--theme-content-accent)]">{{ rtrim((string) $transaction->sourceValue('activity_code'), '.') ?: '—' }}</p>
+                <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">{{ $transaction->sourceValue('activity_name') ?: 'Kegiatan belum tersedia' }}</p>
             </div>
-            <div class="px-2.5 py-1.5">
+            <div class="px-2.5 py-2">
                 <p class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg)]">Kode Rekening</p>
-                <p class="font-mono text-sm font-semibold leading-5 text-[var(--theme-content-accent)]">{{ $transaction->sourceValue('account_code') ?: '—' }}</p>
-                <p class="text-xs leading-4 text-[var(--ui-fg-muted)]">{{ $transaction->sourceValue('account_name') ?: 'Rekening belum tersedia' }}</p>
+                <p class="mt-1 font-mono text-base font-semibold text-[var(--theme-content-accent)]">{{ $transaction->sourceValue('account_code') ?: '—' }}</p>
+                <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">{{ $transaction->sourceValue('account_name') ?: 'Rekening belum tersedia' }}</p>
             </div>
         </div>
     </x-ui.panel>

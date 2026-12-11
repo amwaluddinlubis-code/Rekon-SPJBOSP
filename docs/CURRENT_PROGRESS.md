@@ -1,5 +1,13 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Koreksi compact: hanya tabel Rincian Transaksi (2026-12-11)
+
+- Operator mengoreksi: compact hanya tabel rincian transaksi,
+  bukan semua panel. Jarak antar-panel, hero, statistik, panel
+  referensi, kartu Status Paket SPJ, dan tombol di luar tabel
+  dikembalikan seperti sebelum 3b2aac1 agar sama dengan halaman
+  lain; kekompakan tabel rincian dipertahankan penuh.
+
 ## Rincian Transaksi paling compact (2026-12-11)
 
 - Atas penilaian operator hasil audit sebelumnya kurang ringkas,

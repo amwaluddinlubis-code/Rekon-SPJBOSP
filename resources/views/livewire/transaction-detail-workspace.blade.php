@@ -3,7 +3,7 @@
         $transaction = $transaction;
         $spjDescriptionsDirty = false;
     @endphp
-    <div class="txn-detail-page flex flex-col gap-3" x-data="{ spjDescriptionsDirty: false }">
+    <div class="txn-detail-page flex flex-col gap-6" x-data="{ spjDescriptionsDirty: false }">
         @include('transactions.partials.detail.overview-header')
         @include('transactions.partials.detail.overview-status')
         @include('transactions.partials.detail.source-reconciliation')
