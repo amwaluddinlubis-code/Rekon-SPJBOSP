@@ -1173,3 +1173,9 @@ div:has(> label[for]:not(.sr-only) + div.ui-daisy-select) > label[for] {
 div:has(> label[for]:not(.sr-only) + div.ui-daisy-select) > div.ui-daisy-select {
     margin-top: 0 !important;
 }
+
+/* Khusus field tanggal, label naik 2px lagi dari label lain. */
+.ui-field:has(> span[data-indonesian-date-wrapper]) > .ui-field-label-row,
+div:has(> label[for]:not(.sr-only) + span[data-indonesian-date-wrapper]) > label[for] {
+    top: calc(-.05rem - 4px) !important;
+}

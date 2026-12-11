@@ -1,5 +1,11 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Label field tanggal naik 2px lagi (2026-12-11)
+
+- Permintaan operator: khusus type date label dinaikkan lagi 2px
+  dari label lain (total 4px di atas posisi awal); terverifikasi
+  harness jarak label tanggal 13px vs label lain 11px.
+
 ## Label geser kiri 3px, latar solid lagi (2026-12-11)
 
 - Permintaan operator: label digeser ke kiri 3px dan jangan
