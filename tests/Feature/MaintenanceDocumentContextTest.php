@@ -97,6 +97,73 @@ class MaintenanceDocumentContextTest extends TestCase
         $this->assertSame(550000.0, $package->transaction->maintenance_combined_amount);
     }
 
+    public function test_standalone_labor_package_without_material_link_is_its_own_labor_side(): void
+    {
+        // Murni upah, select bahan dikosongkan operator: kedua tautan
+        // null, tetapi daftar pekerja terisi. Cetak RAB/NILAI_* tidak
+        // boleh jatuh ke bawaan "Bahan" (kasus BNU45 SDN 318).
+        $labor = $this->transaction('BNU45', '2026-12-09', 'Upah Pemeliharaan Lapangan Sekolah ( Pembersihan dari Batu / Land clearing )', 'PEMELIHARAAN', 3900000);
+        $this->mirrorItem($labor, [
+            'description' => 'Upah pemeliharaan lapangan',
+            'item_description' => 'Upah pemeliharaan lapangan',
+            'quantity' => 1,
+            'unit' => 'paket',
+            'unit_price' => 3900000,
+            'amount' => 3900000,
+        ]);
+
+        app(SpjTransactionDetailsService::class)->synchronize($labor, [
+            'work_description' => 'Pemeliharaan Lapangan Sekolah ( Pembersihan dari Batu / Land clearing )',
+            'work_location' => 'SD Negeri 318 Bangun Saroha',
+            'workers' => [
+                ['name' => 'Sahrial', 'job_description' => 'Pekerja', 'work_days' => 9, 'daily_rate' => 150000, 'is_receipt_recipient' => true],
+                ['name' => 'Kaleren', 'job_description' => 'Pekerja', 'work_days' => 9, 'daily_rate' => 150000],
+                ['name' => 'Mujur', 'job_description' => 'Pekerja', 'work_days' => 8, 'daily_rate' => 150000],
+            ],
+        ]);
+
+        $package = $labor->spjPackage()->create([
+            'quarter_code' => 'TW-4',
+            'semester_code' => 'SEM-II',
+            'status' => 'DRAFT',
+        ]);
+        $package = SpjPackage::query()->with('transaction')->findOrFail($package->id);
+
+        app(SpjMaintenanceDocumentContextService::class)->apply($package);
+
+        $this->assertNull($package->transaction->maintenance_material_source_id);
+        $this->assertSame($labor->id, $package->transaction->maintenance_labor_source_id);
+        $this->assertSame(3900000.0, $package->transaction->maintenance_combined_amount);
+        $this->assertSame(['Sahrial', 'Kaleren', 'Mujur'], $package->transaction->workers->pluck('name')->all());
+    }
+
+    public function test_standalone_material_package_without_labor_link_is_its_own_material_side(): void
+    {
+        $material = $this->transaction('BNU46', '2026-12-09', 'Pembelian cat dan kuas untuk pemeliharaan ruang kelas', 'PEMELIHARAAN', 250000);
+        $materialItem = $this->mirrorItem($material, [
+            'description' => 'Cat tembok',
+            'item_description' => 'Cat tembok',
+            'quantity' => 2,
+            'unit' => 'kaleng',
+            'unit_price' => 125000,
+            'amount' => 250000,
+        ]);
+
+        $package = $material->spjPackage()->create([
+            'quarter_code' => 'TW-4',
+            'semester_code' => 'SEM-II',
+            'status' => 'DRAFT',
+        ]);
+        $package = SpjPackage::query()->with('transaction')->findOrFail($package->id);
+
+        app(SpjMaintenanceDocumentContextService::class)->apply($package);
+
+        $this->assertSame($material->id, $package->transaction->maintenance_material_source_id);
+        $this->assertNull($package->transaction->maintenance_labor_source_id);
+        $this->assertSame(250000.0, $package->transaction->maintenance_combined_amount);
+        $this->assertSame([$materialItem->id], $package->transaction->items->pluck('id')->all());
+    }
+
     private function transaction(string $proofNumber, string $date, string $description, string $category, float $gross): Transaction
     {
         return $this->mirrorTransaction([

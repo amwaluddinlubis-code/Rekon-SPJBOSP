@@ -32,6 +32,19 @@ class SpjMaintenanceDocumentContextService
         $material = $this->materialTransaction($transaction);
         $labor = $this->laborTransaction($transaction);
 
+        // Pemeliharaan mandiri tanpa tautan bahan/upah (mis. murni upah
+        // dan select bahan dikosongkan operator): transaksi ini sendiri
+        // adalah salah satu sisinya. Tanpa penentuan peran ini, cetak
+        // RAB/NILAI_* jatuh ke bawaan "Bahan" walau isinya murni upah
+        // (keluhan operator 2026-12-11, paket BNU45 SDN 318).
+        if (! $material && ! $labor) {
+            if ($this->standaloneRole($transaction) === 'labor') {
+                $labor = $transaction;
+            } else {
+                $material = $transaction;
+            }
+        }
+
         // Simpan kunci mirror milik sendiri SEBELUM relasi items diganti
         // milik material: fakta skalar paket (bruto/pajak/bukti/tanggal
         // kuitansi) harus tetap milik transaksi paket, bukan transaksi bahan.
@@ -83,5 +96,50 @@ class SpjMaintenanceDocumentContextService
 
         // Current transaction is the labor side when it points to material.
         return $transaction->maintenance_material_transaction_id ? $transaction : null;
+    }
+
+    /**
+     * Peran transaksi pemeliharaan mandiri (tanpa tautan bahan/upah):
+     * daftar pekerja yang terisi adalah sinyal terkuat bahwa transaksi
+     * ini sisi upah; bila kosong, pakai deteksi kata kunci uraian yang
+     * sama dengan form tautan; sisanya dianggap bahan (bawaan lama).
+     */
+    public function standaloneRole(Transaction $transaction): string
+    {
+        $transaction->loadMissing('workers');
+
+        if ($transaction->workers->isNotEmpty()) {
+            return 'labor';
+        }
+
+        return $this->detectRole($transaction) === 'labor' ? 'labor' : 'material';
+    }
+
+    /**
+     * Deteksi peran dari kata kunci uraian/nama rekening. Dipakai form
+     * tautan pemeliharaan (menentukan select yang ditampilkan) dan
+     * penentuan peran mandiri di atas agar keduanya tidak menyimpang.
+     */
+    public function detectRole(Transaction $transaction): string
+    {
+        $searchable = strtolower(implode(' ', array_filter([
+            $transaction->payment_description,
+            $transaction->sourceValue('description'),
+            $transaction->sourceValue('account_name'),
+        ])));
+
+        foreach (['upah', 'tukang', 'tenaga kerja', 'pekerja', 'ongkos kerja', 'honor pekerja'] as $term) {
+            if (str_contains($searchable, $term)) {
+                return 'labor';
+            }
+        }
+
+        foreach (['bahan', 'barang', 'material', 'pembelian', 'semen', 'cat', 'pasir', 'batu', 'kayu', 'paku', 'besi'] as $term) {
+            if (str_contains($searchable, $term)) {
+                return 'material';
+            }
+        }
+
+        return 'unknown';
     }
 }

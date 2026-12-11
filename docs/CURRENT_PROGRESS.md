@@ -1,5 +1,31 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Pemeliharaan murni upah tanpa bahan tidak lagi tercetak BAHAN (2026-12-11)
+
+- **Keluhan operator**: paket BNU45 SDN 318 "Upah Pemeliharaan
+  Lapangan Sekolah" (Rp 3.900.000, 3 pekerja, select Bahan kosong)
+  tercetak sebagai BAHAN, padahal murni upah.
+- **Akar masalah**: peran sisi bahan/upah hanya disimpulkan dari
+  tautan transaksi lawan. Pemeliharaan mandiri tanpa tautan
+  (select bahan dikosongkan, sisi upah memang transaksi itu sendiri)
+  menghasilkan kedua tautan null, lalu `rabItemKind()` dan
+  `maintenanceValueSplit()` jatuh ke bawaan "Bahan"
+  (`JENIS_RAB` = Bahan, `NILAI_BAHAN` = bruto, `NILAI_UPAH` = 0).
+- **Perbaikan**: `SpjMaintenanceDocumentContextService` kini
+  menentukan peran pemeliharaan mandiri — daftar pekerja terisi
+  berarti sisi upah; bila kosong, deteksi kata kunci uraian yang
+  sama dengan form tautan (`detectRole()`, kini dipakai bersama
+  `MaintenanceTransactionLinkController`); sisanya bahan. Atribut
+  `maintenance_*_source_id` dan `maintenance_combined_amount`
+  terisi dari transaksi itu sendiri, dan fallback
+  `maintenanceValueSplit()`/`rabItemKind()` memakai penentuan yang
+  sama. Paket bertautan bahan+upah tidak berubah perilakunya.
+- **Verifikasi**: `MaintenanceDocumentContextTest` 3/3 (kasus
+  mandiri upah meniru BNU45 + mandiri bahan),
+  `MaintenanceTransactionLinkTest` 6/6,
+  `SpjMaintenanceLinkWorkspaceTest` 3/3,
+  `SpjDocumentGeneratorHardeningTest` 10/10, Pint lulus.
+
 ## Asersi basi tes GUI audit diluruskan (2026-12-11)
 
 - **Kegagalan lama**: 1 tes di `GuiAudit09To13SourceReadinessTest`

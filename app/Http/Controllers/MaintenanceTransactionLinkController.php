@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Transaction;
 use App\Services\ArkasMirrorResolver;
 use App\Services\OperationalAuditService;
+use App\Services\SpjMaintenanceDocumentContextService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -160,24 +161,6 @@ class MaintenanceTransactionLinkController extends Controller
 
     private function currentRole(Transaction $transaction): string
     {
-        $searchable = strtolower(implode(' ', array_filter([
-            $transaction->payment_description,
-            $transaction->sourceValue('description'),
-            $transaction->sourceValue('account_name'),
-        ])));
-
-        foreach (['upah', 'tukang', 'tenaga kerja', 'pekerja', 'ongkos kerja', 'honor pekerja'] as $term) {
-            if (str_contains($searchable, $term)) {
-                return 'labor';
-            }
-        }
-
-        foreach (['bahan', 'barang', 'material', 'pembelian', 'semen', 'cat', 'pasir', 'batu', 'kayu', 'paku', 'besi'] as $term) {
-            if (str_contains($searchable, $term)) {
-                return 'material';
-            }
-        }
-
-        return 'unknown';
+        return app(SpjMaintenanceDocumentContextService::class)->detectRole($transaction);
     }
 }

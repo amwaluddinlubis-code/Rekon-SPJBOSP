@@ -1123,9 +1123,10 @@ class SpjTemplateService
     /**
      * Rincian nilai pekerjaan pemeliharaan: bahan dari transaksi belanja
      * barang (material), upah dari transaksi pemeliharaan (tenaga kerja)
-     * itu sendiri. Di luar linkage/kategori tersebut, seluruh bruto
-     * dianggap bahan dan upah nol sehingga NILAI_PEKERJAAN tetap sama
-     * dengan bruto seperti sebelumnya.
+     * itu sendiri. Pemeliharaan mandiri tanpa tautan ditentukan perannya
+     * dari daftar pekerja/kata kunci uraian; di luar kategori tersebut,
+     * seluruh bruto dianggap bahan dan upah nol sehingga NILAI_PEKERJAAN
+     * tetap sama dengan bruto seperti sebelumnya.
      *
      * @return array{bahan:float,upah:float}
      */
@@ -1146,7 +1147,13 @@ class SpjTemplateService
         }
 
         if ($materialId === 0 && $laborId === 0) {
-            return ['bahan' => $gross, 'upah' => 0.0];
+            // Pemeliharaan mandiri tanpa tautan: peran ditentukan dari
+            // daftar pekerja/kata kunci uraian (sama seperti konteks
+            // dokumen), bukan selalu dianggap bahan — murni upah yang
+            // select bahannya kosong harus tercetak sebagai upah.
+            return app(SpjMaintenanceDocumentContextService::class)->standaloneRole($transaction) === 'labor'
+                ? ['bahan' => 0.0, 'upah' => $gross]
+                : ['bahan' => $gross, 'upah' => 0.0];
         }
 
         $selfKey = (int) $transaction->getKey();
@@ -1184,9 +1191,10 @@ class SpjTemplateService
     /**
      * Jenis baris RAB per rincian: "Bahan" bila rincian milik transaksi
      * belanja barang (material), "UPAH" bila milik transaksi pemeliharaan
-     * (tenaga kerja) itu sendiri. Tanpa info linkage, default "Bahan"
-     * karena rincian RAB pada umumnya adalah belanja bahan. Di luar
-     * kategori PEMELIHARAAN, pertahankan nilai scalar lama.
+     * (tenaga kerja) itu sendiri. Pemeliharaan mandiri tanpa tautan
+     * ditentukan perannya dari daftar pekerja/kata kunci uraian, sama
+     * seperti konteks dokumen. Di luar kategori PEMELIHARAAN,
+     * pertahankan nilai scalar lama.
      */
     protected function rabItemKind(SpjPackage $package, TransactionItem $item): string
     {
@@ -1198,6 +1206,15 @@ class SpjTemplateService
 
         $ownerId = (int) $item->transaction_id;
         $laborId = (int) ($transaction->getAttribute('maintenance_labor_source_id') ?? 0);
+
+        if ($laborId === 0
+            && (int) ($transaction->getAttribute('maintenance_material_source_id') ?? 0) === 0
+            && ! $transaction->maintenance_material_transaction_id
+            && ! $transaction->maintenance_labor_transaction_id
+            && app(SpjMaintenanceDocumentContextService::class)->standaloneRole($transaction) === 'labor'
+        ) {
+            $laborId = (int) $transaction->getKey();
+        }
 
         if ($laborId !== 0 && $ownerId === $laborId) {
             return 'UPAH';
