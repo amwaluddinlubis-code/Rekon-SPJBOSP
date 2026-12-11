@@ -1,5 +1,15 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Kategori SPPD tidak lagi melebarkan form (2026-12-11)
+
+- Laporan operator terkonfirmasi: mengubah kategori ke SPPD
+  melebarkan seluruh grid kanan Data Umum dan memotong kolom
+  kanan (termasuk NIP PJ) keluar layar; lima kategori lain
+  normal. Akar: tabel Pelaksana SPPD yang lebar mendorong lebar
+  minimum fieldset/form. Form, wadah, fieldset kunci, dan panel
+  Data Umum kini min-w-0 sehingga tabel menggulir di dalam
+  kotaknya sendiri.
+
 ## Lebar PJ dan NIP PJ disamakan (2026-12-11)
 
 - Permintaan operator: Penanggung Jawab Kegiatan dan NIP PJ sama
