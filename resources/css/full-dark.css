@@ -148,12 +148,20 @@ html[data-ui-appearance='dark'] *::-webkit-scrollbar-track { background: #030712
 html[data-ui-appearance='dark'] *::-webkit-scrollbar-thumb { background: #374151; border: 3px solid #030712; border-radius: 999px; }
 html[data-ui-appearance='dark'] *::-webkit-scrollbar-thumb:hover { background: #4b5563; }
 
-/* Semantic feedback remains semantic in dark mode. */
+/* Semantic feedback remains semantic in dark mode.
+   Latar -100 wajib ikut digelapkan: teks -800/-900 di bawah diterangkan,
+   jadi pill bg-*-100 + text-*-800 (mis. status Sukses/Dibatalkan di tab
+   Laporan) menjadi pucat-di-atas-pucat bila latarnya tertinggal terang. */
 html[data-ui-appearance='dark'] main :is(.bg-emerald-50,.bg-green-50) { background-color: rgb(6 78 59 / .30) !important; }
+html[data-ui-appearance='dark'] main :is(.bg-emerald-100,.bg-green-100) { background-color: rgb(6 78 59 / .42) !important; }
 html[data-ui-appearance='dark'] main :is(.bg-amber-50,.bg-yellow-50) { background-color: rgb(120 53 15 / .30) !important; }
+html[data-ui-appearance='dark'] main :is(.bg-amber-100,.bg-yellow-100) { background-color: rgb(120 53 15 / .42) !important; }
 html[data-ui-appearance='dark'] main :is(.bg-rose-50,.bg-red-50) { background-color: rgb(127 29 29 / .30) !important; }
+html[data-ui-appearance='dark'] main :is(.bg-rose-100,.bg-red-100) { background-color: rgb(127 29 29 / .42) !important; }
 html[data-ui-appearance='dark'] main .bg-blue-50 { background-color: rgb(30 58 138 / .28) !important; }
+html[data-ui-appearance='dark'] main .bg-blue-100 { background-color: rgb(30 58 138 / .40) !important; }
 html[data-ui-appearance='dark'] main .bg-indigo-50 { background-color: rgb(49 46 129 / .28) !important; }
+html[data-ui-appearance='dark'] main .bg-indigo-100 { background-color: rgb(49 46 129 / .40) !important; }
 html[data-ui-appearance='dark'] main :is(.text-emerald-900,.text-green-900,.text-emerald-800,.text-green-800) { color: #a7f3d0 !important; }
 html[data-ui-appearance='dark'] main :is(.text-amber-900,.text-yellow-900,.text-amber-800,.text-yellow-800) { color: #fde68a !important; }
 html[data-ui-appearance='dark'] main :is(.text-rose-900,.text-red-900,.text-rose-800,.text-red-800) { color: #fecdd3 !important; }

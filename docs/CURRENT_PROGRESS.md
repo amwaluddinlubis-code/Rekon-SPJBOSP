@@ -1,5 +1,28 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Pill status semantik terbaca lagi di tema dark (2026-12-11)
+
+- **Keluhan operator**: di tema Dark Professional, pill status
+  "Sukses" pada tab Laporan (`/spj?tab=laporan`) hampir tidak
+  terbaca; pemeriksaan halaman paket menemukan kelas yang sama pada
+  pill "Belum" di tab Penomoran.
+- **Akar masalah**: aturan dark semantik hanya menggelapkan latar
+  `bg-*-50`, sedangkan teks `text-*-800/-900` (dan `-700` di
+  workspace paket) diterangkan. Pill `bg-*-100` + `text-*-800`
+  (Sukses/Dibatalkan) dan `bg-amber-100` + `text-amber-700` (Belum)
+  menjadi teks pucat di atas latar pucat.
+- **Perbaikan**: latar `bg-*-100` semantik (emerald/green,
+  amber/yellow, rose/red, blue, indigo) kini ikut digelapkan di
+  `full-dark.css`, dan padanannya di `spj-package-theme-fix.css`
+  khusus penampilan dark — tema terang tidak diubah. Ini menyapu
+  semua pill sejenis (status Laporan, OK/Belum/Dibatalkan tab
+  Penomoran, Aktif/Nonaktif siswa, pill mirror ARKAS, dst.).
+- **Verifikasi**: harness kaskade `app.css` asli pada penampilan
+  dark — 6 varian pill (Sukses, Dibatalkan, kontrol -50, Belum,
+  OK, Dibatalkan paket) terbaca dengan latar gelap tembus pandang
+  dan teks pucat; `GuiAudit09To13SourceReadinessTest` 23/23 dan
+  `ThemeEarlyInitTest` 3/3 hijau.
+
 ## Pemeliharaan murni upah tanpa bahan tidak lagi tercetak BAHAN (2026-12-11)
 
 - **Keluhan operator**: paket BNU45 SDN 318 "Upah Pemeliharaan

@@ -132,6 +132,22 @@
     background-color: color-mix(in srgb, var(--spj-surface) 84%, #f43f5e) !important;
 }
 
+/* Latar -100 pada tema gelap: teks -700/-800 di bawah diterangkan khusus
+   dark, jadi pill bg-*-100 (mis. "Belum" bg-amber-100 text-amber-700 di
+   tab Penomoran) harus ikut digelapkan agar tidak pucat-di-atas-pucat.
+   Tema terang tidak diubah. */
+html[data-ui-appearance='dark'] .spj-semantic-workspace :is(.bg-emerald-100,.bg-green-100) {
+    background-color: color-mix(in srgb, var(--spj-surface) 72%, #10b981) !important;
+}
+
+html[data-ui-appearance='dark'] .spj-semantic-workspace :is(.bg-amber-100,.bg-yellow-100) {
+    background-color: color-mix(in srgb, var(--spj-surface) 72%, #f59e0b) !important;
+}
+
+html[data-ui-appearance='dark'] .spj-semantic-workspace :is(.bg-rose-100,.bg-red-100) {
+    background-color: color-mix(in srgb, var(--spj-surface) 72%, #f43f5e) !important;
+}
+
 html[data-ui-appearance='dark'] .spj-semantic-workspace :is(.text-emerald-700,.text-emerald-800,.text-green-700,.text-green-800) {
     color: #a7f3d0 !important;
 }
