@@ -1,5 +1,13 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Toolbar Susun cepat panel Acara dirapikan (2026-12-11)
+
+- Laporan operator: tampilan panel Acara hancur. Terkonfirmasi
+  pada baris Susun cepat: select Salin dari paket tertekan jadi
+  pil sempit tak terbaca dan tombol Simpan urutan membungkus dua
+  baris. Grid 16 kolom diganti flex wrap, tombol tidak membungkus
+  teks, select salin berlebar tetap dan native.
+
 ## Kategori SPPD tidak lagi melebarkan form (2026-12-11)
 
 - Laporan operator terkonfirmasi: mengubah kategori ke SPPD

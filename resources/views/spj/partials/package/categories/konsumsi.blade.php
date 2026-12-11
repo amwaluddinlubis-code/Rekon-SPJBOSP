@@ -118,7 +118,7 @@
         rangeStart() { return this.matchingIndexes().length ? ((this.page - 1) * Number(this.perPage || 10)) + 1 : 0; },
         rangeEnd() { return Math.min(this.page * Number(this.perPage || 10), this.matchingIndexes().length); }
     }"
-    class="rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] p-3"
+    class="min-w-0 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] p-3"
 >
     <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -131,20 +131,20 @@
         </div>
     </div>
 
-    <div class="mt-2 grid grid-cols-2 items-center gap-2 sm:grid-cols-4 lg:grid-cols-[repeat(16,minmax(0,1fr))]">
-        <span class="col-span-2 text-[11px] font-bold uppercase tracking-wide text-[var(--ui-fg-muted)] lg:col-span-2">Susun cepat:</span>
-        <button type="button" @click="sortByName()" class="ui-btn ui-btn-secondary min-w-0 !min-h-8 px-2.5 py-1 text-xs font-bold lg:col-span-1">A–Z</button>
-        <button type="button" @click="sortByRoster()" class="ui-btn ui-btn-secondary min-w-0 !min-h-8 px-2.5 py-1 text-xs font-bold lg:col-span-2">Ikut roster</button>
-        <button type="button" @click="saveOrder()" class="ui-btn ui-btn-secondary min-w-0 !min-h-8 px-2.5 py-1 text-xs font-bold lg:col-span-2">Simpan urutan</button>
-        <button type="button" x-show="savedOrder.length > 0" @click="applySavedOrder()" class="ui-btn ui-btn-secondary min-w-0 !min-h-8 px-2.5 py-1 text-xs font-bold lg:col-span-2">Pakai tersimpan (<span x-text="savedOrder.length"></span>)</button>
-        <select x-show="orderSources.length > 0" x-model="copySourceId" class="col-span-2 h-8 min-w-0 max-w-full rounded border border-[var(--ui-line-strong)] bg-[var(--ui-surface-base)] px-2 py-0 text-xs sm:col-span-2 lg:col-span-3" aria-label="Salin dari paket konsumsi lain">
+    <div class="mt-2 flex flex-wrap items-center gap-2">
+        <span class="text-[11px] font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Susun cepat:</span>
+        <button type="button" @click="sortByName()" class="ui-btn ui-btn-secondary shrink-0 whitespace-nowrap !min-h-8 px-2.5 py-1 text-xs font-bold">A–Z</button>
+        <button type="button" @click="sortByRoster()" class="ui-btn ui-btn-secondary shrink-0 whitespace-nowrap !min-h-8 px-2.5 py-1 text-xs font-bold">Ikut roster</button>
+        <button type="button" @click="saveOrder()" class="ui-btn ui-btn-secondary shrink-0 whitespace-nowrap !min-h-8 px-2.5 py-1 text-xs font-bold">Simpan urutan</button>
+        <button type="button" x-show="savedOrder.length > 0" @click="applySavedOrder()" class="ui-btn ui-btn-secondary shrink-0 whitespace-nowrap !min-h-8 px-2.5 py-1 text-xs font-bold">Pakai tersimpan (<span x-text="savedOrder.length"></span>)</button>
+        <select x-show="orderSources.length > 0" x-model="copySourceId" class="h-8 w-56 max-w-full rounded border border-[var(--ui-line-strong)] bg-[var(--ui-surface-base)] px-2 py-0 text-xs" data-native-select aria-label="Salin dari paket konsumsi lain">
             <option value="">Salin dari paket…</option>
             <template x-for="source in orderSources" :key="source.id">
                 <option :value="source.id" x-text="source.label"></option>
             </template>
         </select>
-        <button type="button" x-show="orderSources.length > 0" @click="copyFromPackage()" :disabled="!copySourceId" class="ui-btn ui-btn-secondary min-w-0 !min-h-8 px-2.5 py-1 text-xs font-bold disabled:opacity-35 lg:col-span-2">Salin urutan</button>
-        <button type="button" x-show="orderSources.length > 0" @click="copyParticipants()" :disabled="!copySourceId" class="ui-btn ui-btn-secondary min-w-0 !min-h-8 px-2.5 py-1 text-xs font-bold disabled:opacity-35 lg:col-span-2">Salin peserta</button>
+        <button type="button" x-show="orderSources.length > 0" @click="copyFromPackage()" :disabled="!copySourceId" class="ui-btn ui-btn-secondary shrink-0 whitespace-nowrap !min-h-8 px-2.5 py-1 text-xs font-bold disabled:opacity-35">Salin urutan</button>
+        <button type="button" x-show="orderSources.length > 0" @click="copyParticipants()" :disabled="!copySourceId" class="ui-btn ui-btn-secondary shrink-0 whitespace-nowrap !min-h-8 px-2.5 py-1 text-xs font-bold disabled:opacity-35">Salin peserta</button>
     </div>
 
     <div class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
