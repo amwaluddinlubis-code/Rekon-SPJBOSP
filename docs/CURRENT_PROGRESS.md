@@ -8,8 +8,9 @@
   match berkurung kurawal membuat Blade berhenti mengompilasi
   sisa berkas. Dua @php status paket diubah jadi blok
   @php/@endphp dan sintaks PHP alternatif mentah diganti
-  direktif Blade; hasil compile terverifikasi php -l bersih
-  dan tes checklist hijau.
+  direktif Blade; @php sebaris $rowState berkurung bersarang
+  juga diubah jadi blok. Hasil compile terverifikasi nol
+  direktif tak terkompilasi, php -l bersih, tes checklist hijau.
 
 ## Audit GUI Checklist paket: 15 temuan dikerjakan (2026-12-11)
 

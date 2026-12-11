@@ -102,7 +102,9 @@
             </div>
             <ul class="divide-y divide-[var(--ui-line)]">
                 @foreach($bkuMatch['rows'] as $row)
-                    @php($rowState = $row['state'] ?? ($row['match'] ? 'match' : 'mismatch'))
+                    @php
+                        $rowState = $row['state'] ?? ($row['match'] ? 'match' : 'mismatch');
+                    @endphp
                     <li class="grid gap-1 px-5 py-2.5 text-sm sm:grid-cols-[10rem_minmax(0,1fr)_minmax(0,1fr)] sm:items-start sm:gap-4">
                         <p class="font-bold text-[var(--ui-fg-strong)]">{{ $row['label'] }}</p>
                         <p class="min-w-0 text-[var(--ui-fg-muted)]"><span class="font-semibold">BKU:</span> {{ $row['source'] }}</p>
