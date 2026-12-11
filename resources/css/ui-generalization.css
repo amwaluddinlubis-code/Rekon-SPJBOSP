@@ -1036,7 +1036,7 @@ html[data-ui-appearance='dark'],
     max-width: calc(100% - 1.6rem);
     background: transparent;
     padding-inline: .35rem;
-    text-shadow: 2px 0 0 var(--ui-surface-base), -2px 0 0 var(--ui-surface-base), 0 2px 0 var(--ui-surface-base), 0 -2px 0 var(--ui-surface-base);
+    text-shadow: 3px 0 2px var(--ui-surface-base), -3px 0 2px var(--ui-surface-base), 0 3px 2px var(--ui-surface-base), 0 -3px 2px var(--ui-surface-base);
     line-height: 1.1rem;
 }
 
@@ -1077,7 +1077,7 @@ div:has(> label[for]:not(.sr-only) + :is(input:not([type='checkbox']):not([type=
     overflow: hidden;
     background: transparent;
     padding-inline: .35rem;
-    text-shadow: 2px 0 0 var(--ui-surface-base), -2px 0 0 var(--ui-surface-base), 0 2px 0 var(--ui-surface-base), 0 -2px 0 var(--ui-surface-base);
+    text-shadow: 3px 0 2px var(--ui-surface-base), -3px 0 2px var(--ui-surface-base), 0 3px 2px var(--ui-surface-base), 0 -3px 2px var(--ui-surface-base);
     font-size: .75rem;
     font-weight: 700;
     line-height: 1.1rem;
@@ -1104,7 +1104,7 @@ label:has(> span + :is(input:not([type='checkbox']):not([type='radio']):not([typ
     overflow: hidden;
     background: transparent;
     padding-inline: .35rem;
-    text-shadow: 2px 0 0 var(--ui-surface-base), -2px 0 0 var(--ui-surface-base), 0 2px 0 var(--ui-surface-base), 0 -2px 0 var(--ui-surface-base);
+    text-shadow: 3px 0 2px var(--ui-surface-base), -3px 0 2px var(--ui-surface-base), 0 3px 2px var(--ui-surface-base), 0 -3px 2px var(--ui-surface-base);
     font-size: .75rem;
     font-weight: 700;
     line-height: 1.1rem;
@@ -1140,7 +1140,7 @@ div:has(> label[for]:not(.sr-only) + span[data-indonesian-date-wrapper]) > label
     overflow: hidden;
     background: transparent;
     padding-inline: .35rem;
-    text-shadow: 2px 0 0 var(--ui-surface-base), -2px 0 0 var(--ui-surface-base), 0 2px 0 var(--ui-surface-base), 0 -2px 0 var(--ui-surface-base);
+    text-shadow: 3px 0 2px var(--ui-surface-base), -3px 0 2px var(--ui-surface-base), 0 3px 2px var(--ui-surface-base), 0 -3px 2px var(--ui-surface-base);
     font-size: .75rem;
     font-weight: 700;
     line-height: 1.1rem;
@@ -1148,3 +1148,33 @@ div:has(> label[for]:not(.sr-only) + span[data-indonesian-date-wrapper]) > label
     white-space: nowrap;
 }
 
+
+/* Select biasa dibungkus div.ui-daisy-select oleh
+   daisy-select-dropdown.js; label polos di depannya tetap duduk
+   di border atas bungkus itu (kasus Kategori SPJ & Metode
+   pembayaran di Isian Manual). */
+div:has(> label[for]:not(.sr-only) + div.ui-daisy-select) {
+    position: relative;
+    padding-top: .5rem;
+}
+
+div:has(> label[for]:not(.sr-only) + div.ui-daisy-select) > label[for] {
+    position: absolute;
+    top: -.05rem;
+    left: .8rem;
+    z-index: 3;
+    max-width: calc(100% - 1.6rem);
+    overflow: hidden;
+    background: transparent;
+    padding-inline: .35rem;
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1.1rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow: 3px 0 2px var(--ui-surface-base), -3px 0 2px var(--ui-surface-base), 0 3px 2px var(--ui-surface-base), 0 -3px 2px var(--ui-surface-base);
+}
+
+div:has(> label[for]:not(.sr-only) + div.ui-daisy-select) > div.ui-daisy-select {
+    margin-top: 0 !important;
+}

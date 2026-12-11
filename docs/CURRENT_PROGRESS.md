@@ -1,5 +1,15 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Label select Daisy ikut di border (2026-12-11)
+
+- Temuan pemeriksaan halaman Isian Manual paket 83: tinggi input
+  teks/select/tanggal sudah sama (terukur 35px semua), tetapi label
+  Kategori SPJ dan Metode pembayaran masih di atas input karena
+  select biasa dibungkus div.ui-daisy-select oleh JS sehingga pola
+  label polos tidak mengenalinya. Pola label diperluas ke bungkus
+  Daisy; halo teks label diperkuat agar garis border tidak
+  terlihat mencoret label transparan.
+
 ## Tinggi input kembali seperti semula (2026-12-11)
 
 - Koreksi operator: field input terlalu tinggi. Kenaikan tinggi
