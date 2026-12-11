@@ -1,5 +1,12 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Label border naik 2px (2026-12-11)
+
+- Permintaan operator: label di border dinaikkan 2px. Kelima pola
+  label (x-ui.field, label polos dua pola, field tanggal, select
+  Daisy) digeser dari top -.05rem ke calc(-.05rem - 2px);
+  terverifikasi harness jarak label ke tepi input 9px → 11px.
+
 ## Label select Daisy ikut di border (2026-12-11)
 
 - Temuan pemeriksaan halaman Isian Manual paket 83: tinggi input

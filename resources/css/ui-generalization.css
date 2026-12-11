@@ -1030,7 +1030,7 @@ html[data-ui-appearance='dark'],
 
 .ui-field:has(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='submit']):not([type='button']), select, textarea) > .ui-field-label-row {
     position: absolute;
-    top: -.05rem;
+    top: calc(-.05rem - 2px);
     left: .8rem;
     z-index: 2;
     max-width: calc(100% - 1.6rem);
@@ -1070,7 +1070,7 @@ div:has(> label[for]:not(.sr-only) + :is(input:not([type='checkbox']):not([type=
 
 div:has(> label[for]:not(.sr-only) + :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea)) > label[for] {
     position: absolute;
-    top: -.05rem;
+    top: calc(-.05rem - 2px);
     left: .8rem;
     z-index: 2;
     max-width: calc(100% - 1.6rem);
@@ -1097,7 +1097,7 @@ label:has(> span + :is(input:not([type='checkbox']):not([type='radio']):not([typ
 
 label:has(> span + :is(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select, textarea)) > span:first-child {
     position: absolute;
-    top: -.05rem;
+    top: calc(-.05rem - 2px);
     left: .8rem;
     z-index: 2;
     max-width: calc(100% - 1.6rem);
@@ -1133,7 +1133,7 @@ div:has(> label[for]:not(.sr-only) + span[data-indonesian-date-wrapper]) {
 
 div:has(> label[for]:not(.sr-only) + span[data-indonesian-date-wrapper]) > label[for] {
     position: absolute;
-    top: -.05rem;
+    top: calc(-.05rem - 2px);
     left: .8rem;
     z-index: 2;
     max-width: calc(100% - 1.6rem);
@@ -1160,7 +1160,7 @@ div:has(> label[for]:not(.sr-only) + div.ui-daisy-select) {
 
 div:has(> label[for]:not(.sr-only) + div.ui-daisy-select) > label[for] {
     position: absolute;
-    top: -.05rem;
+    top: calc(-.05rem - 2px);
     left: .8rem;
     z-index: 3;
     max-width: calc(100% - 1.6rem);
