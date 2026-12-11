@@ -1,5 +1,13 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Perbaikan ParseError halaman Checklist (2026-12-11)
+
+- Laporan operator: halaman checklist error ParseError
+  unexpected endforeach di checklist.blade.php:78 sesudah
+  rangkaian audit. Sintaks PHP alternatif mentah
+  (<?php if/else/endif ?>) di berkas itu diganti direktif Blade
+  @if/@else/@endif; view:cache dan tes checklist hijau.
+
 ## Audit GUI Checklist paket: 15 temuan dikerjakan (2026-12-11)
 
 - Status paket berlabel jelas berwarna sesuai keadaan, hint

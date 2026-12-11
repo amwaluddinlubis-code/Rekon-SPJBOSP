@@ -35,7 +35,7 @@
             </div>
         </x-page-header>
 
-        <?php if ($blockingCount > 0): ?>
+        @if($blockingCount > 0)
             <section class="rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm leading-6 text-amber-900">
                 <p class="font-bold">Belum siap diberi nomor — {{ $blockingCount }} hal perlu dilengkapi.</p>
                 <p class="mt-0.5">Kerjakan berurutan dari nomor 1. Setiap baris menunjukkan di mana memperbaikinya (Paket atau Transaksi).</p>
@@ -78,18 +78,18 @@
                     @endforeach
                 </ol>
             </section>
-        <?php else: ?>
+        @else
             <section class="rounded-2xl border border-emerald-300 bg-emerald-50 px-5 py-4 text-sm leading-6 text-emerald-900">
                 <p class="font-bold">Semua kebutuhan wajib lengkap — paket siap dilanjutkan.</p>
-                <?php if ($canMarkReady): ?>
+                @if($canMarkReady)
                     <p class="mt-0.5">Gunakan tombol “Tandai siap diproses” di atas untuk melanjutkan ke penomoran.</p>
-                <?php elseif ($package->status !== 'DRAFT'): ?>
+                @elseif($package->status !== 'DRAFT')
                     <p class="mt-2"><x-ui.status-badge :status="$package->status" /></p>
-                <?php elseif (! $canEdit): ?>
+                @elseif(! $canEdit)
                     <p class="mt-0.5">Mode pemeriksa: data dapat dilihat, tetapi status paket tidak dapat diubah.</p>
-                <?php endif; ?>
+                @endif
             </section>
-        <?php endif; ?>
+        @endif
 
         <section class="overflow-hidden rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] shadow-sm">
             <div class="border-b border-[var(--ui-line)] px-5 py-3">
@@ -238,7 +238,7 @@
             </ul>
         </details>
 
-        <?php if ($optionalMissing->isNotEmpty() || $notApplicable->isNotEmpty()): ?>
+        @if($optionalMissing->isNotEmpty() || $notApplicable->isNotEmpty())
             <details class="overflow-hidden rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] shadow-sm">
                 <summary class="cursor-pointer px-5 py-2.5 text-sm font-bold text-[var(--ui-fg-muted)]">Opsional / tidak berlaku ({{ $optionalMissing->count() + $notApplicable->count() }}) — tidak memblokir</summary>
                 <ul class="divide-y divide-[var(--ui-line)] border-t border-[var(--ui-line)]">
@@ -250,6 +250,6 @@
                     @endforeach
                 </ul>
             </details>
-        <?php endif; ?>
+        @endif
     </div>
 </x-layouts.tailwind-app>
