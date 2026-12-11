@@ -79,7 +79,6 @@
             <div>
                 <label for="{{ $fieldPrefix }}-vendor-owner" class="text-xs font-semibold text-[var(--ui-fg-strong)]">Pemilik Merchant / Direktur</label>
                 <x-ui.input id="{{ $fieldPrefix }}-vendor-owner" name="vendor_owner" data-vendor-owner-input :value="old('vendor_owner', $transaction->vendor_owner)" class="mt-1 !py-1.5 !text-sm" />
-                <p data-vendor-owner-hint class="mt-1 hidden text-[11px] text-[var(--ui-fg-muted)]"></p>
             </div>
             <div>
                 <label for="{{ $fieldPrefix }}-vendor-npwp" class="text-xs font-semibold text-[var(--ui-fg-strong)]">NPWP penyedia</label>
@@ -88,7 +87,6 @@
             <div>
                 <label for="{{ $fieldPrefix }}-receipt-recipient" class="text-xs font-semibold text-[var(--ui-fg-strong)]">Penerima Utama (Kuitansi) <span class="text-rose-600">*</span></label>
                 <x-ui.input id="{{ $fieldPrefix }}-receipt-recipient" name="receipt_recipient_name" data-vendor-recipient-input :value="old('receipt_recipient_name', $transaction->receipt_recipient_name)" class="mt-1 !py-1.5 !text-sm" required />
-                <p data-vendor-recipient-hint class="mt-1 hidden text-[11px] text-[var(--ui-fg-muted)]"></p>
             </div>
             <div class="sm:col-span-2" x-data="{
                 roster: @js(collect($employeeRoster ?? [])->map(fn ($employee) => ['id' => (int) $employee->id, 'name' => (string) $employee->name, 'nip' => (string) ($employee->nip ?? ''), 'position' => (string) ($employee->position ?: $employee->staff_type ?: '')])->values()->all()),

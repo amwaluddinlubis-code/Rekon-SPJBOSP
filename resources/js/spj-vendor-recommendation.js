@@ -14,10 +14,6 @@ const fillIfEmpty = (input, value, hint, sourceLabel) => {
 
     input.value = String(value).trim();
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    if (hint instanceof HTMLElement) {
-        hint.textContent = `Rekomendasi dari ${sourceLabel} — boleh diubah.`;
-        hint.classList.remove('hidden');
-    }
 };
 
 const clearHint = (hint) => {

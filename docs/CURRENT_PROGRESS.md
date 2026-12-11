@@ -1,5 +1,11 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Tulisan rekomendasi penyedia dihilangkan (2026-12-11)
+
+- Permintaan operator: tulisan "Rekomendasi dari BNU… — boleh
+  diubah" dihilangkan. Isi otomatis pemilik/penerima dari
+  transaksi penyedia yang sama tetap jalan, tanpa teks petunjuk.
+
 ## Work Order: uraian 1 baris, tanggal 4 grid (2026-12-11)
 
 - Permintaan operator: Uraian pekerjaan 1 baris (sebaris Lokasi
