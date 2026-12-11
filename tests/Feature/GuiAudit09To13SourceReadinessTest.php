@@ -265,8 +265,10 @@ class GuiAudit09To13SourceReadinessTest extends TestCase
             $app,
             'Scroll-to-top must not sit at the horizontal center where row actions live.'
         );
-        $this->assertStringContainsString('bottom-[5.5rem] right-5', $app);
-        $this->assertStringContainsString('grid h-12 w-12', $app);
+        // Sejak tombol asisten dihapus, tombol ini turun ke pojok kanan
+        // bawah (bottom-5); yang dijaga tetap: tidak di tengah.
+        $this->assertStringContainsString('bottom-5 right-5', $app);
+        $this->assertStringContainsString('h-12 w-12', $app);
         $this->assertStringContainsString("aria-label', 'Kembali ke atas halaman'", $app);
     }
 

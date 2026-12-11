@@ -282,9 +282,7 @@
                     :aria-label="window.innerWidth >= 1024 ? (collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar') : 'Buka navigasi'"
                     :title="window.innerWidth >= 1024 ? (collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar') : 'Buka navigasi'"
                     aria-controls="app-sidebar" class="app-topbar-menu shrink-0 p-2.5"><x-ui.icon
-                        x-show="window.innerWidth < 1024" name="menu" size="sm" /><span
-                        x-show="window.innerWidth >= 1024" x-text="collapsed ? '»' : '«'"
-                        class="text-xl leading-none"></span></button>
+                        name="menu" size="md" /></button>
                 <div class="flex min-w-0 flex-wrap items-center gap-3">
                     <a href="{{ route('schools.select') }}" title="Ganti sekolah" class="app-topbar-school block min-w-0 transition hover:opacity-80">
                         <div class="app-topbar-title truncate text-lg font-extrabold leading-tight sm:text-xl">

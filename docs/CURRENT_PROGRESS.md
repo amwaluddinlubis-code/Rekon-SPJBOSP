@@ -1,5 +1,21 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Tombol navigasi garis tiga + tombol sticky footer diperbarui (2026-12-11)
+
+- **Permintaan operator**: tombol navigasi diganti tombol toggle
+  garis tiga, dan tombol sticky di footer diganti tombol yang bagus.
+- **Perubahan**: tombol toggle sidebar di topbar kini selalu ikon
+  garis tiga (`menu`) di semua ukuran layar — sebelumnya layar
+  lebar menampilkan glif teks `»`/`«` dan garis tiga hanya di layar
+  kecil; label aksesibilitas Perluas/Ciutkan sidebar tidak berubah.
+  Tombol sticky kembali-ke-atas di pojok kanan bawah kini ikon SVG
+  panah ke atas (sebelumnya glif teks `↑`) dengan ring, bayangan,
+  dan cincin fokus; posisinya turun ke `bottom-5` karena tombol
+  asisten yang dulu ditumpuk di bawahnya sudah tidak ada. Perilaku
+  muncul sesudah gulir 320px dan gulir halus ke atas tidak berubah.
+- **Verifikasi**: harness kaskade `app.css` asli pada penampilan
+  dark — kedua tombol terbaca jelas; tes GUI audit hijau.
+
 ## Pill status semantik terbaca lagi di tema dark (2026-12-11)
 
 - **Keluhan operator**: di tema Dark Professional, pill status
