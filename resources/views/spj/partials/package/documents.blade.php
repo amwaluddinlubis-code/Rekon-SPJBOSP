@@ -15,15 +15,15 @@
                     data-template-download-excel="{{ route('spj.preview-package-excel', $package->id) }}"
                     data-template-name="Pratinjau Paket SPJ" title="Pratinjau Paket"
                     class="ui-btn ui-btn-secondary min-h-10 justify-center gap-1.5 px-3 py-2"><x-ui-icon name="preview"
-                        class="h-5 w-5" /><span class="text-xs font-semibold">Pratinjau</span></button>
+                        class="h-5 w-5" /><span class="text-xs font-semibold">Pratinjau Paket</span></button>
                 <form method="POST" action="{{ route('spj.download-package-excel', $package->id) }}">@csrf<button
                         type="submit" title="Arsip Excel Paket"
                         class="ui-btn ui-btn-secondary min-h-10 justify-center gap-1.5 px-3 py-2"><x-ui-icon name="excel"
-                            class="h-5 w-5" /><span class="text-xs font-semibold">Excel</span></button></form>
+                            class="h-5 w-5" /><span class="text-xs font-semibold">Excel Paket</span></button></form>
                 <form method="POST" action="{{ route('spj.download', $package->id) }}" target="_blank">@csrf<button
                         type="submit" title="Arsip Paket PDF dari template aktif"
                         class="ui-btn ui-btn-primary min-h-10 justify-center gap-1.5 px-3 py-2"><x-ui-icon name="pdf"
-                            class="h-5 w-5" /><span class="text-xs font-semibold">PDF</span></button></form>
+                            class="h-5 w-5" /><span class="text-xs font-semibold">PDF Paket</span></button></form>
             </div>
         @endunless
     </div>
@@ -75,7 +75,7 @@
                     </div>
                     <x-ui.status-badge :status="$status" :label="$groupTemplates->count() . ' dokumen'" />
                 </header>
-                <div class="grid gap-px bg-[var(--ui-line)] md:grid-cols-2">
+                <div class="grid gap-px bg-[var(--ui-line)] {{ $groupTemplates->count() > 1 ? 'md:grid-cols-2' : '' }}">
                     @foreach ($groupTemplates as $template)
                         {{-- flex-wrap: grup tombol shrink-0 tidak boleh mendorong baris melewati viewport mobile. --}}
                         <div class="flex flex-wrap items-center justify-between gap-3 bg-[var(--ui-surface-base)] px-4 py-3">

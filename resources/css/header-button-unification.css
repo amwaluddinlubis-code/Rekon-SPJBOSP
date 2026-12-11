@@ -167,3 +167,19 @@ a.app-sidebar-brand:hover .app-sidebar-brand-wordmark {
     line-height: 1rem !important;
     padding-left: 3.0rem;
 }
+/* Tombol utama Rincian Transaksi: solid, beda dari badge status. */
+html .txn-detail-page .ui-btn-primary.txn-primary-action {
+    background: var(--theme-action-bg, #0f766e) !important;
+    border-color: transparent !important;
+    color: var(--theme-action-fg, #fff) !important;
+    font-weight: 800;
+}
+html[data-ui-appearance='dark'] .txn-detail-page .ui-btn-primary.txn-primary-action {
+    background: #2dd4bf !important;
+    color: #04211d !important;
+}
+html .txn-detail-page textarea.ui-input {
+    border-radius: 16px !important;
+    height: auto;
+    min-height: 3.25rem;
+}

@@ -1219,3 +1219,33 @@ body:has(.spj-checklist-page) #app-scroll-to-top {
     bottom: 1rem;
     right: 1rem;
 }
+
+/* Audit GUI Rincian Transaksi + Rincian Paket (2026-12-11). */
+.txn-detail-page .txn-primary-action {
+    background: var(--theme-action-bg) !important;
+    border-color: transparent !important;
+    color: var(--theme-action-fg, #fff) !important;
+    font-weight: 800;
+    box-shadow: 0 6px 16px rgb(0 0 0 / .14);
+}
+html[data-ui-appearance='dark'] .txn-detail-page .txn-primary-action {
+    background: #2dd4bf !important;
+    color: #04211d !important;
+}
+.txn-detail-page .ui-stat-hint,
+.txn-detail-page .ui-stat-label {
+    color: var(--ui-fg);
+    font-weight: 600;
+}
+.txn-detail-page textarea.ui-input {
+    border-radius: 16px;
+}
+body:has(.txn-detail-page) #app-scroll-to-top {
+    width: 2.75rem;
+    height: 2.75rem;
+    bottom: 1rem;
+    right: 1rem;
+}
+html[data-ui-appearance='dark'] .app-sidebar .app-nav-active {
+    background: color-mix(in srgb, var(--theme-accent, #14b8a6) 55%, transparent) !important;
+}

@@ -11,7 +11,7 @@
                     <x-ui-icon name="chevron-left" class="h-4 w-4" />
                 </a>
             @else
-                <span title="Tidak ada transaksi sebelumnya" aria-label="Tidak ada transaksi sebelumnya" class="inline-flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-muted)] text-[var(--ui-fg-muted)] opacity-50">
+                <span title="Tidak ada transaksi sebelumnya" aria-label="Tidak ada transaksi sebelumnya" class="inline-flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-muted)] text-[var(--ui-fg-muted)] opacity-70">
                     <x-ui-icon name="chevron-left" class="h-4 w-4" />
                 </span>
             @endif
@@ -24,7 +24,7 @@
                     <x-ui-icon name="chevron-right" class="h-4 w-4" />
                 </a>
             @else
-                <span title="Tidak ada transaksi selanjutnya" aria-label="Tidak ada transaksi selanjutnya" class="inline-flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-muted)] text-[var(--ui-fg-muted)] opacity-50">
+                <span title="Tidak ada transaksi selanjutnya" aria-label="Tidak ada transaksi selanjutnya" class="inline-flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-muted)] text-[var(--ui-fg-muted)] opacity-70">
                     <x-ui-icon name="chevron-right" class="h-4 w-4" />
                 </span>
             @endif
@@ -45,12 +45,12 @@
         @if ($transaction->spjPackage)
             <x-ui.status-badge :status="$transaction->spjPackage->status" :label="'SPJ · '.$transaction->spjPackage->status" />
             <a href="{{ route('spj.index', ['tab' => 'paket', 'package_id' => $transaction->spjPackage->id]) }}"
-                class="ui-btn ui-btn-primary !min-h-0 !px-3 !py-1.5 !text-xs">
+                class="ui-btn ui-btn-primary txn-primary-action !px-4 !py-2 !text-sm">
                 Buka Paket SPJ
             </a>
         @elseif($transaction->items->isNotEmpty())
             <a href="{{ route('transactions.prepare-spj', $transaction->id) }}"
-                class="ui-btn ui-btn-primary !min-h-0 !px-3 !py-1.5 !text-xs">
+                class="ui-btn ui-btn-primary txn-primary-action !px-4 !py-2 !text-sm">
                 Siapkan Paket SPJ
             </a>
         @endif
@@ -70,18 +70,18 @@
     </x-ui.alert>
 @endif
 
-<x-page-header :title="$transaction->sourceValue('no_bukti')"
+<x-page-header :logo="false" :title="$transaction->sourceValue('no_bukti')"
     :subtitle="$transaction->sourceValue('description') ?: 'Uraian transaksi belum tersedia.'"
     kicker="{{ $headerVisual['label'] }} · Detail transaksi ARKAS / BKU">
     <div class="grid divide-y divide-[var(--ui-line)] sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
         <x-stat-item label="Nilai bruto" :value="$rupiah($transaction->sourceValue('gross_amount'))"
-            :hint="$transaction->sourceCarbon()?->translatedFormat('d F Y') ?? 'Tanggal belum tersedia'" value-class="text-slate-800" icon="budget" icon-class="text-slate-800" />
+            :hint="$transaction->sourceCarbon()?->translatedFormat('d F Y') ?? 'Tanggal belum tersedia'" value-class="text-[var(--ui-fg-strong)]" icon="budget" icon-class="text-emerald-700" />
         <x-stat-item label="Pajak" :value="$rupiah($transaction->sourceValue('tax_total'))"
-            hint="Total pajak sesuai sumber BKU/ARKAS" value-class="text-[var(--ui-fg-strong)]" icon="tax" icon-class="text-[var(--ui-fg-strong)]" />
+            hint="Total pajak sesuai sumber BKU/ARKAS" value-class="text-[var(--ui-fg-strong)]" icon="tax" icon-class="text-emerald-700" />
         <x-stat-item label="Nilai netto" :value="$rupiah($transaction->sourceValue('net_amount'))"
             hint="Nilai setelah potongan pajak" value-class="text-emerald-700" icon="balance" icon-class="text-emerald-700" />
         <x-stat-item label="Rincian barang/jasa" value="{{ $transaction->items->count() }} item"
-            :hint="'Akumulasi: '.$rupiah($totalItems)" value-class="text-indigo-700" icon="report" icon-class="text-indigo-700" />
+            :hint="'Akumulasi: '.$rupiah($totalItems)" value-class="text-emerald-700" icon="report" icon-class="text-emerald-700" />
     </div>
 </x-page-header>
 
@@ -95,17 +95,17 @@
         </x-slot:title>
 
         <div class="grid divide-y divide-[var(--ui-line)] md:grid-cols-2 md:divide-x md:divide-y-0 xl:grid-cols-3">
-            <div class="px-2.5 py-2">
-                <p class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Penerima / Penyedia</p>
+            <div class="flex flex-col px-2.5 py-2">
+                <p class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg)]">Penerima / Penyedia</p>
                 <p class="mt-1 font-semibold text-[var(--ui-fg-strong)]">{{ $transaction->sourceValue('recipient_name') ?: 'Belum diisi' }}</p>
             </div>
             <div class="px-2.5 py-2">
-                <p class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Kode Kegiatan</p>
-                <p class="mt-1 font-mono text-base font-semibold text-[var(--theme-content-accent)]">{{ $transaction->sourceValue('activity_code') ?: '—' }}</p>
+                <p class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg)]">Kode Kegiatan</p>
+                <p class="mt-1 font-mono text-base font-semibold text-[var(--theme-content-accent)]">{{ rtrim((string) $transaction->sourceValue('activity_code'), '.') ?: '—' }}</p>
                 <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">{{ $transaction->sourceValue('activity_name') ?: 'Kegiatan belum tersedia' }}</p>
             </div>
             <div class="px-2.5 py-2">
-                <p class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Kode Rekening</p>
+                <p class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg)]">Kode Rekening</p>
                 <p class="mt-1 font-mono text-base font-semibold text-[var(--theme-content-accent)]">{{ $transaction->sourceValue('account_code') ?: '—' }}</p>
                 <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">{{ $transaction->sourceValue('account_name') ?: 'Rekening belum tersedia' }}</p>
             </div>

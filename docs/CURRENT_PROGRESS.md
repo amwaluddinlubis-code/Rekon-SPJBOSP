@@ -1,5 +1,28 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Audit GUI Rincian Transaksi 15 + Rincian Paket 18 temuan (2026-12-11)
+
+- Rincian Transaksi: uraian item jadi textarea membungkus (tidak
+  terpotong), tombol utama solid beda badge, teks kecil kontras
+  naik, tombol Salin berlabel, tombol melayang diperkecil di
+  halaman ini, kolom No/Rekening dirampingkan dan uraian
+  dilebarkan, menu aktif sidebar dark diperkuat, ikon statistik
+  seragam, logo hero mati, referensi sejajar tanpa titik akhir
+  kode, kartu status paket grid, zebra tabel jelas, Satuan rata
+  tengah. Sidebar celah/logo global dan radius global tidak
+  diubah (di luar halaman).
+- Rincian Paket: tabel berkepala kolom No/Nama/Volume/Satuan/
+  Harga/Rek/Jumlah sekali di atas, angka rata kanan, baris
+  Total; uraian ber-title, kode kegiatan badge tanpa titik
+  akhir, metadata ber-Rp dan label kontras, panel SiPLah
+  auto-fit, wadah tab selebar isi, Validasi jadi kartu, label
+  tombol paket dibedakan (Pratinjau/Excel/PDF Paket), grid
+  dokumen satu kolom bila satu template, kapitalisasi Lihat
+  Transaksi disamakan.
+- Verifikasi: compile Blade bersih (nol direktif tak
+  terkompilasi), harness kaskade CSS terang+dark tombol utama
+  solid dan textarea radius 16px.
+
 ## Perbaikan ParseError halaman Checklist (2026-12-11)
 
 - Laporan operator: halaman checklist error ParseError

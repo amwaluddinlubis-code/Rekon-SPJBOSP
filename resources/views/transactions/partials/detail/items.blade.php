@@ -50,7 +50,7 @@
                         >{{ old('payment_description', $transaction->payment_description ?: $transaction->description) }}</x-ui.textarea>
                     </x-ui.field>
                     <div class="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] p-4">
-                        <p class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Uraian sumber ARKAS/BKU — read-only</p>
+                        <p class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg)]">Uraian sumber ARKAS/BKU — read-only</p>
                         <p class="mt-2 whitespace-pre-line text-sm leading-6 text-[var(--ui-fg)]">{{ $transaction->description ?: 'Tidak ada uraian sumber.' }}</p>
                         <p class="mt-3 text-xs leading-5 text-[var(--ui-fg-muted)]">Nilai ini tetap dipertahankan sebagai data sumber dan tidak ditimpa ketika operator menyimpan koreksi uraian SPJ.</p>
                     </div>
@@ -61,19 +61,19 @@
                 <x-ui.table pagination="none">
                     <thead class="bg-[var(--ui-surface-soft)]">
                         <tr>
-                            <th class="w-14 px-5 py-2 text-center text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">No</th>
-                            <th class="min-w-[320px] px-4 py-1 text-left text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Uraian Barang/Jasa untuk SPJ</th>
-                            <th class="min-w-[180px] px-4 py-1 text-left text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Rekening</th>
-                            <th class="px-4 py-1 text-right text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Volume</th>
-                            <th class="px-4 py-1 text-left text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Satuan</th>
-                            <th class="px-4 py-1 text-right text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Harga Satuan</th>
-                            <th class="px-5 py-2 text-right text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Nilai</th>
+                            <th class="w-12 px-3 py-2 text-center text-xs font-bold uppercase tracking-wide text-[var(--ui-fg)]">No</th>
+                            <th class="min-w-[420px] px-4 py-1 text-left text-xs font-bold uppercase tracking-wide text-[var(--ui-fg)]">Uraian Barang/Jasa untuk SPJ</th>
+                            <th class="min-w-[150px] px-3 py-1 text-left text-xs font-bold uppercase tracking-wide text-[var(--ui-fg)]">Rekening</th>
+                            <th class="px-4 py-1 text-right text-xs font-bold uppercase tracking-wide text-[var(--ui-fg)]">Volume</th>
+                            <th class="px-4 py-1 text-center text-xs font-bold uppercase tracking-wide text-[var(--ui-fg)]">Satuan</th>
+                            <th class="px-4 py-1 text-right text-xs font-bold uppercase tracking-wide text-[var(--ui-fg)]">Harga Satuan</th>
+                            <th class="px-5 py-2 text-right text-xs font-bold uppercase tracking-wide text-[var(--ui-fg)]">Nilai</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[var(--ui-line)] bg-[var(--ui-surface-base)]">
                         @forelse($transaction->items as $index => $item)
-                            <tr class="transition hover:bg-[var(--ui-surface-soft)]">
-                                <td class="w-16 px-3 py-1 text-center text-xs font-semibold text-[var(--ui-fg-muted)]">
+                            <tr class="transition odd:bg-[var(--ui-surface-soft)] hover:bg-[var(--ui-surface-muted)]">
+                                <td class="w-12 px-2 py-1 text-center text-xs font-semibold text-[var(--ui-fg-muted)]">
                                     <div class="flex items-center gap-1">
                                         <button type="button" title="Naikkan" wire:click="moveItem({{ $item->id }}, 'up')" class="rounded border border-[var(--ui-line)] px-1 py-0.5 text-[10px] leading-none hover:bg-[var(--ui-surface-soft)]">▲</button>
                                         <span>{{ $index + 1 }}</span>
@@ -82,23 +82,22 @@
                                 </td>
                                 <td class="max-w-xl px-4 py-1">
                                     <p class="mb-0.5 text-xs text-[var(--ui-fg-muted)]">{{ $transaction->is_siplah ? 'ARKAS: '.$item->sourceValue('description') : 'Asli: '.$item->sourceValue('description') }}
-                                        <button type="button" title="Salin uraian sumber ke kolom koreksi" @click="$wire.set('itemDescriptions.{{ $item->id }}', @js($item->item_description ?: $item->sourceValue('description') ?: ''))" class="inline-flex align-middle text-[var(--ui-fg-muted)] hover:text-[var(--ui-fg-strong)]"><x-ui.icon name="refresh" size="xs" /></button>
+                                        <button type="button" title="Salin uraian sumber ke kolom koreksi" @click="$wire.set('itemDescriptions.{{ $item->id }}', @js($item->item_description ?: $item->sourceValue('description') ?: ''))" class="ml-1 inline-flex items-center gap-1 rounded-md border border-[var(--ui-line)] px-1.5 py-0.5 align-middle text-[11px] font-semibold text-[var(--ui-fg)] hover:bg-[var(--ui-surface-soft)]"><x-ui.icon name="refresh" size="xs" />Salin</button>
                                     </p>
                                     <input type="hidden" name="items[{{ $index }}][id]" value="{{ $item->id }}">
                                     <div class="flex items-start gap-2">
-                                        <input name="items[{{ $index }}][item_description]"
+                                        <textarea name="items[{{ $index }}][item_description]" rows="2"
                                             wire:model="itemDescriptions.{{ $item->id }}"
-                                            value="{{ $item->item_description ?: ($transaction->is_siplah ? ($item->siplah_item_name ?: $siplahNameForItem($item) ?: $item->sourceValue('description')) : $item->sourceValue('description')) }}"
                                             @input="spjDescriptionsDirty = true"
-                                            class="ui-input w-full px-2 py-1 text-sm leading-4" placeholder="{{ $transaction->is_siplah ? 'Nama barang dari SiPLah' : 'Contoh: Buku tulis' }}">
+                                            class="ui-input w-full resize-y px-3 py-1.5 text-sm leading-5" placeholder="{{ $transaction->is_siplah ? 'Nama barang dari SiPLah' : 'Contoh: Buku tulis' }}">{{ $item->item_description ?: ($transaction->is_siplah ? ($item->siplah_item_name ?: $siplahNameForItem($item) ?: $item->sourceValue('description')) : $item->sourceValue('description')) }}</textarea>
                                     </div>
                                 </td>
-                                <td class="min-w-[180px] px-4 py-1 font-mono text-xs text-[var(--theme-content-accent)]">
+                                <td class="min-w-[150px] px-3 py-1 font-mono text-xs text-[var(--theme-content-accent)]">
                                     {{ $item->sourceValue('account_code') ?: $transaction->sourceValue('account_code') ?: '—' }}
-                                    <div class="mt-0.5 font-mono text-[10px] text-[var(--ui-fg-muted)]">ID {{ $item->source_item_id ?: '—' }}</div>
+                                    <div class="mt-0.5 font-mono text-[11px] font-semibold text-[var(--ui-fg)]">ID {{ $item->source_item_id ?: '—' }}</div>
                                 </td>
                                 <td class="px-4 py-1 text-right font-medium text-[var(--ui-fg)]">{{ rtrim(rtrim(number_format((float) $item->sourceValue('quantity'), 2, ',', '.'), '0'), ',') }}</td>
-                                <td class="px-4 py-1 text-[var(--ui-fg)]">{{ $item->sourceValue('unit') ?: '—' }}</td>
+                                <td class="px-4 py-1 text-center text-[var(--ui-fg)]">{{ $item->sourceValue('unit') ?: '—' }}</td>
                                 <td class="whitespace-nowrap px-4 py-1 text-right text-[var(--ui-fg)]">{{ $rupiah($item->sourceValue('unit_price')) }}</td>
                                 <td class="whitespace-nowrap px-5 py-1 text-right font-bold text-[var(--ui-fg-strong)]">{{ $rupiah($item->sourceValue('amount')) }}</td>
                             </tr>
@@ -125,7 +124,7 @@
                 <p x-show="spjDescriptionsDirty" x-cloak class="text-xs font-semibold text-amber-700">
                     Ada perubahan uraian SPJ yang belum tersimpan.
                 </p>
-                <button class="ui-btn ui-btn-primary px-4 py-1.5 text-sm">Simpan Koreksi Uraian</button>
+                <button class="ui-btn ui-btn-primary txn-primary-action px-5 py-2 text-sm">Simpan Koreksi Uraian</button>
             </div>
         </fieldset>
     </form>

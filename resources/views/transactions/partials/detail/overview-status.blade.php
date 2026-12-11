@@ -1,5 +1,5 @@
 <section class="rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] shadow-sm">
-    <div class="flex flex-col gap-4 p-5 lg:flex-row lg:items-center lg:justify-between">
+    <div class="grid gap-4 p-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div>
             <p class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Status Paket SPJ</p>
             @if ($transaction->spjPackage)
@@ -24,7 +24,7 @@
         </div>
 
         <div class="flex flex-col items-start gap-2 lg:items-end">
-            <div class="text-xs text-[var(--ui-fg-muted)]">
+            <div class="text-sm font-semibold text-[var(--ui-fg)]">
                 Uraian item SPJ: <strong class="text-[var(--ui-fg-strong)]">{{ $descriptionsFilled }}/{{ $transaction->items->count() }}</strong> lengkap
             </div>
 
@@ -48,12 +48,12 @@
                 <div x-show="!spjDescriptionsDirty" class="flex flex-col items-start gap-2 lg:items-end">
                     @if ($transaction->spjPackage)
                         <a href="{{ route('transactions.prepare-spj', $transaction->id) }}"
-                            class="ui-btn ui-btn-primary px-4 py-2 text-sm">
+                            class="ui-btn ui-btn-primary txn-primary-action px-4 py-2 text-sm">
                             Lihat Paket SPJ
                         </a>
                     @elseif($transaction->items->isNotEmpty())
                         <a href="{{ route('transactions.prepare-spj', $transaction->id) }}"
-                            class="ui-btn ui-btn-primary px-4 py-2 text-sm">
+                            class="ui-btn ui-btn-primary txn-primary-action px-4 py-2 text-sm">
                             Siapkan Paket SPJ
                         </a>
                     @endif

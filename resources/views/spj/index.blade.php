@@ -83,14 +83,14 @@
                     @endphp
                     <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-4">
                         <x-ui.button variant="secondary" :href="route('spj.index', ['tab' => 'persiapan'])">← Semua paket</x-ui.button>
-                        <x-ui.button variant="secondary" :href="route('transactions.show', $transaction->id)">Lihat transaksi</x-ui.button>
+                        <x-ui.button variant="secondary" :href="route('transactions.show', $transaction->id)">Lihat Transaksi</x-ui.button>
                     </div>
 
                     @include('spj.partials.package.transaction-summary')
                     @if(strtolower((string) $transaction->payment_method) === 'siplah' || $transaction->is_siplah)
                         <section class="mx-5 mt-5 rounded-xl border p-4 shadow-sm" style="border-color: var(--ui-line); background: var(--ui-surface-soft)">
                             <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="text-base font-bold" style="color: var(--ui-fg)">Metode Pembelian: SiPLah</h2><x-ui.badge>Pembelian SiPLah</x-ui.badge></div>
-                            <dl class="mt-3 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-5">
+                            <dl class="mt-3 grid gap-3 text-sm [grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))]">
                                 @foreach([
                                     'Penyedia' => $transaction->vendor_name,
                                     'Nomor Pesanan SiPLah' => $transaction->siplah_order_number,
@@ -106,7 +106,7 @@
 
                     <section class="mx-5 mt-5 overflow-hidden rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] shadow" x-data="{ packageTab: new URLSearchParams(window.location.search).get('package_tab') || 'rincian', selectPackageTab(name) { this.packageTab = name; const url = new URL(window.location.href); url.searchParams.set('package_tab', name); window.history.replaceState({}, '', url); } }">
                         <div class="ui-tabs">
-                            <nav class="ui-tabs-list" role="tablist" aria-label="Bagian Paket SPJ" @click="const button = $event.target.closest('[data-package-tab]'); if (button) selectPackageTab(button.dataset.packageTab)" @keydown="if ($event.key === 'ArrowRight' || $event.key === 'ArrowLeft') { const buttons = [...$el.querySelectorAll('[data-package-tab]')]; const current = buttons.indexOf($event.target); const next = $event.key === 'ArrowRight' ? (current + 1) % buttons.length : (current - 1 + buttons.length) % buttons.length; buttons[next].focus(); selectPackageTab(buttons[next].dataset.packageTab); }">
+                            <nav class="ui-tabs-list w-fit max-w-full" role="tablist" aria-label="Bagian Paket SPJ" @click="const button = $event.target.closest('[data-package-tab]'); if (button) selectPackageTab(button.dataset.packageTab)" @keydown="if ($event.key === 'ArrowRight' || $event.key === 'ArrowLeft') { const buttons = [...$el.querySelectorAll('[data-package-tab]')]; const current = buttons.indexOf($event.target); const next = $event.key === 'ArrowRight' ? (current + 1) % buttons.length : (current - 1 + buttons.length) % buttons.length; buttons[next].focus(); selectPackageTab(buttons[next].dataset.packageTab); }">
                                 <button type="button" role="tab" id="package-tab-rincian" aria-controls="package-panel-rincian" data-package-tab="rincian" :aria-selected="(packageTab === 'rincian').toString()" :class="packageTab === 'rincian' ? 'ui-tab ui-tab-active' : 'ui-tab'"><span class="ui-tab-icon"><x-ui.icon name="document" size="sm" /></span><span>Rincian</span> <span class="ml-1 rounded-full bg-[var(--ui-surface-muted)] px-1.5 py-0.5 text-[11px]">{{ $transaction->items->count() }}</span></button>
                                 <button type="button" role="tab" id="package-tab-isian" aria-controls="package-panel-isian" data-package-tab="isian" :aria-selected="(packageTab === 'isian').toString()" :class="packageTab === 'isian' ? 'ui-tab ui-tab-active' : 'ui-tab'"><span class="ui-tab-icon"><x-ui.icon name="edit" size="sm" /></span><span>Isian Manual</span></button>
                                 <button type="button" role="tab" id="package-tab-pajak" aria-controls="package-panel-pajak" data-package-tab="pajak" :aria-selected="(packageTab === 'pajak').toString()" :class="packageTab === 'pajak' ? 'ui-tab ui-tab-active' : 'ui-tab'"><span class="ui-tab-icon"><x-ui.icon name="tax" size="sm" /></span><span>Rincian Pajak</span></button>
@@ -116,11 +116,11 @@
 
                         <div x-show="packageTab === 'rincian'" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" id="package-panel-rincian" role="tabpanel" aria-labelledby="package-tab-rincian" data-panel="rincian" class="tab-panel">
                             @include('spj.partials.package.items-readonly')
-                            <div class="mt-5 border-t border-[var(--ui-line)] pt-1">
+                            <div class="mt-4 border-t border-[var(--ui-line)]">
                                 @include('spj.partials.package.validation')
                                 @include('spj.partials.package.documents')
                             </div>
-                            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ui-line)] px-4 py-3">
                                 @include('spj.partials.package.package-navigation', ['packageTab' => 'rincian'])
                             </div>
                         </div>
