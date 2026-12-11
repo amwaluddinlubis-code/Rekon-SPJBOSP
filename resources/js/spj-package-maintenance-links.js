@@ -34,10 +34,10 @@ const initializeMaintenanceBlock = (block) => {
     quickSlot.className = 'min-w-0';
 
     const wrapper = document.createElement('div');
-    wrapper.className = 'grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-end gap-2';
+    wrapper.className = 'relative min-w-0';
     wrapper.innerHTML = `
-        <label data-maintenance-quick-label class="pb-2 text-xs font-bold text-amber-900">Bahan</label>
-        <select data-maintenance-quick-select class="ui-select w-full !py-1.5 !text-sm" disabled>
+        <label data-maintenance-quick-label for="spj-maintenance-quick-select" class="text-xs font-bold text-amber-900">Bahan</label>
+        <select data-maintenance-quick-select id="spj-maintenance-quick-select" class="ui-select mt-1 w-full !py-1.5 !text-sm" disabled>
             <option value="">Memuat transaksi…</option>
         </select>
     `;

@@ -98,7 +98,7 @@ final class SpjDisplay
         $text = is_string($value) ? trim($value) : (is_scalar($value) ? (string) $value : '');
 
         if ($text === '') {
-            return '<span class="text-rose-500">'.e($empty).'</span>';
+            return '<span class="font-medium text-rose-600">'.e($empty).'</span>';
         }
 
         return e($text);

@@ -50,7 +50,7 @@
         rangeStart() { return this.matchingIndexes().length ? ((this.page - 1) * Number(this.perPage || 10)) + 1 : 0; },
         rangeEnd() { return Math.min(this.page * Number(this.perPage || 10), this.matchingIndexes().length); }
     }"
-    class="rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] p-3"
+    class="min-w-0 rounded-lg border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] p-3"
 >
     <div
         data-spj-maintenance-links
@@ -65,10 +65,10 @@
         <button type="button" @click="addWorker()" class="ui-btn ui-btn-secondary !min-h-8 px-2.5 py-1 text-xs font-bold"><span aria-hidden="true">＋</span> Pekerja</button>
     </div>
 
-    <div class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         <div class="sm:col-span-2">
             <x-ui.field label="Uraian pekerjaan" required>
-                <x-ui.textarea name="work_description" rows="2" required class="!min-h-16 !py-1.5 !text-sm">{{ old('work_description', $workDetails?->work_description ?: $transaction->work_description) }}</x-ui.textarea>
+                <x-ui.textarea name="work_description" rows="2" required class="!min-h-[3.25rem] !py-1.5 !text-sm">{{ old('work_description', $workDetails?->work_description ?: $transaction->work_description) }}</x-ui.textarea>
             </x-ui.field>
         </div>
         <x-ui.field label="Lokasi pekerjaan" required>
@@ -122,7 +122,7 @@
                     </tr>
                 </template>
             </tbody>
-            <tfoot class="bg-[var(--ui-surface-soft)]">
+            <tfoot x-show="rows.length > 0" class="bg-[var(--ui-surface-soft)]">
                 <tr><td colspan="5" class="px-2 py-1 text-right text-[11px] font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Total</td><td class="px-2 py-1 text-right font-mono text-xs font-bold text-[var(--ui-fg-strong)]" x-text="accounting(total())"></td><td colspan="2"></td></tr>
             </tfoot>
         </x-ui.table>

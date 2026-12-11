@@ -1,5 +1,26 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Audit GUI Isian Manual semua kategori: 11 temuan dikerjakan (2026-12-11)
+
+- (1) Label Bahan/Upah tautan Pemeliharaan kini duduk di border
+  select seperti label lain. (2) Select Salin dari paket jasa
+  native berlebar tetap, tidak terpotong. (3) Kontras dark panel
+  Acara diverifikasi harness kaskade asli: terbaca, tanpa
+  pucat-di-atas-pucat; verifikasi visual di PC tetap RVR.
+  (4) Tab rel pil terkonfirmasi benar di kode/harness (temuan
+  basi, PC belum build saat audit). (5) Textarea Uraian
+  pembayaran dipendekkan. (6) Placeholder NPWP berupa contoh
+  format, kontras placeholder dinaikkan, teks Belum diterbitkan
+  dan tombol Prev/Next nonaktif lebih terbaca. (7) Border kotak
+  radio SiPLah netral, Status invoice tampil kapital.
+  (8) Kartu kategori seimbang 2:2 mengurangi ruang mati, select
+  Salin Acara berlabel border, tombol Salin nonaktif lebih
+  terbaca, Jumlah Peserta rata kiri. (9) Textarea Uraian
+  pekerjaan dipendekkan, grid Work Order 3 kolom, kotak
+  peringatan peserta dilunakkan. (10/11) Tabel editor baris
+  (SPPD/Honor) berlebar minimum dan menggulir dalam kotaknya;
+  baris Total Pemeliharaan disembunyikan saat tabel kosong.
+
 ## Toolbar Susun cepat panel Acara dirapikan (2026-12-11)
 
 - Laporan operator: tampilan panel Acara hancur. Terkonfirmasi

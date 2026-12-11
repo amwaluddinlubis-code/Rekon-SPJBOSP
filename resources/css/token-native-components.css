@@ -10,7 +10,7 @@
     --ui-component-text: var(--text-comfort-primary, #334155);
     --ui-component-text-strong: var(--text-comfort-strong, #1f2937);
     --ui-component-text-muted: var(--text-comfort-muted, #718096);
-    --ui-component-placeholder: var(--text-comfort-subtle, #8793a5);
+    --ui-component-placeholder: var(--text-comfort-muted, #64748b);
 }
 
 /* Buttons */

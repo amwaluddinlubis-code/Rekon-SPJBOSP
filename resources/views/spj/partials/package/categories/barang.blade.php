@@ -27,7 +27,7 @@
                 <x-ui.input type="date" :name="$key.'_date'" :value="old($key.'_date', ['order' => $orderDate, 'bap' => $bapDate, 'bast' => $bastDate][$key])" :max="$transactionDateLimit" class="!py-1.5 !text-sm" />
             </x-ui.field>
         @endforeach
-        <x-ui.field label="Status invoice"><x-ui.input name="invoice_status" :value="old('invoice_status', $transaction->invoice_status)" class="!py-1.5 !text-sm" /></x-ui.field>
+        <x-ui.field label="Status invoice"><x-ui.input name="invoice_status" :value="old('invoice_status', $transaction->invoice_status)" placeholder="Contoh: Lunas" class="!py-1.5 capitalize !text-sm" /></x-ui.field>
     </fieldset>
 
     <fieldset data-spj-procurement="siplah" class="min-w-0 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
@@ -36,6 +36,6 @@
         <x-ui.field label="No pesanan">
             <x-ui.input name="siplah_order_number" :value="old('siplah_order_number', $siplahOrder)" class="!py-1.5 !text-sm" />
         </x-ui.field>
-        <x-ui.field label="Status invoice"><x-ui.input name="invoice_status" :value="old('invoice_status', $transaction->invoice_status)" class="!py-1.5 !text-sm" /></x-ui.field>
+        <x-ui.field label="Status invoice"><x-ui.input name="invoice_status" :value="old('invoice_status', $transaction->invoice_status)" placeholder="Contoh: Lunas" class="!py-1.5 capitalize !text-sm" /></x-ui.field>
     </fieldset>
 </fieldset>

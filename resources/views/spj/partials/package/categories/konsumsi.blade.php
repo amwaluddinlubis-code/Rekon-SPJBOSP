@@ -137,14 +137,17 @@
         <button type="button" @click="sortByRoster()" class="ui-btn ui-btn-secondary shrink-0 whitespace-nowrap !min-h-8 px-2.5 py-1 text-xs font-bold">Ikut roster</button>
         <button type="button" @click="saveOrder()" class="ui-btn ui-btn-secondary shrink-0 whitespace-nowrap !min-h-8 px-2.5 py-1 text-xs font-bold">Simpan urutan</button>
         <button type="button" x-show="savedOrder.length > 0" @click="applySavedOrder()" class="ui-btn ui-btn-secondary shrink-0 whitespace-nowrap !min-h-8 px-2.5 py-1 text-xs font-bold">Pakai tersimpan (<span x-text="savedOrder.length"></span>)</button>
-        <select x-show="orderSources.length > 0" x-model="copySourceId" class="h-8 w-56 max-w-full rounded border border-[var(--ui-line-strong)] bg-[var(--ui-surface-base)] px-2 py-0 text-xs" data-native-select aria-label="Salin dari paket konsumsi lain">
+        <div x-show="orderSources.length > 0" class="relative">
+            <label for="konsumsi-copy-source" class="text-xs font-semibold text-[var(--ui-fg-strong)]">Salin dari paket</label>
+            <select id="konsumsi-copy-source" x-model="copySourceId" class="mt-1 h-8 w-56 max-w-full rounded border border-[var(--ui-line-strong)] bg-[var(--ui-surface-base)] px-2 py-0 text-xs" data-native-select aria-label="Salin dari paket konsumsi lain">
             <option value="">Salin dari paket…</option>
             <template x-for="source in orderSources" :key="source.id">
                 <option :value="source.id" x-text="source.label"></option>
             </template>
-        </select>
-        <button type="button" x-show="orderSources.length > 0" @click="copyFromPackage()" :disabled="!copySourceId" class="ui-btn ui-btn-secondary shrink-0 whitespace-nowrap !min-h-8 px-2.5 py-1 text-xs font-bold disabled:opacity-35">Salin urutan</button>
-        <button type="button" x-show="orderSources.length > 0" @click="copyParticipants()" :disabled="!copySourceId" class="ui-btn ui-btn-secondary shrink-0 whitespace-nowrap !min-h-8 px-2.5 py-1 text-xs font-bold disabled:opacity-35">Salin peserta</button>
+            </select>
+        </div>
+        <button type="button" x-show="orderSources.length > 0" @click="copyFromPackage()" :disabled="!copySourceId" class="ui-btn ui-btn-secondary shrink-0 whitespace-nowrap !min-h-8 px-2.5 py-1 text-xs font-bold disabled:opacity-60">Salin urutan</button>
+        <button type="button" x-show="orderSources.length > 0" @click="copyParticipants()" :disabled="!copySourceId" class="ui-btn ui-btn-secondary shrink-0 whitespace-nowrap !min-h-8 px-2.5 py-1 text-xs font-bold disabled:opacity-60">Salin peserta</button>
     </div>
 
     <div class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
@@ -158,7 +161,7 @@
             <x-ui.input id="event_date" type="date" name="event_date" :value="old('event_date', $transaction->event_date?->format('Y-m-d') ?: $transactionDateLimit)" :max="$transactionDateLimit" required class="!py-1.5 !text-sm" />
         </x-ui.field>
         <x-ui.field label="Jumlah Peserta" for="participant_count" required :error="($errors ?? null)?->first('participant_count')">
-            <x-ui.input id="participant_count" type="number" min="1" step="1" inputmode="numeric" name="participant_count" x-model.number="participantCount" required class="!py-1.5 text-right font-mono !text-sm" ::class="participantCount === listedParticipantCount ? 'border-[var(--ui-line-strong)]' : 'border-rose-400 bg-rose-50'" />
+            <x-ui.input id="participant_count" type="number" min="1" step="1" inputmode="numeric" name="participant_count" x-model.number="participantCount" required class="!py-1.5 font-mono !text-sm" ::class="participantCount === listedParticipantCount ? 'border-[var(--ui-line-strong)]' : 'border-rose-400 bg-rose-50'" />
         </x-ui.field>
     </div>
 
@@ -168,7 +171,7 @@
         <span class="text-[var(--ui-fg-muted)]">Jumlah porsi boleh berbeda dari jumlah peserta.</span>
     </div>
 
-    <p x-show="participantCount !== listedParticipantCount" class="mt-2 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700" x-text="'Jumlah peserta harus sama dengan jumlah nama peserta terdaftar (' + listedParticipantCount + ').'"></p>
+    <p x-show="participantCount !== listedParticipantCount" class="mt-2 rounded-md border border-rose-200 bg-[var(--ui-surface-base)] px-3 py-2 text-xs font-semibold text-rose-700" x-text="'Jumlah peserta harus sama dengan jumlah nama peserta terdaftar (' + listedParticipantCount + ').'"></p>
 
     <input type="hidden" name="primary_recipient_group" value="participants">
     <input type="hidden" name="primary_recipient_index" :value="primaryIndex ?? ''">

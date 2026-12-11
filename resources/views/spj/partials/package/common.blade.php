@@ -31,7 +31,7 @@
                     class="text-rose-600">*</span></label>
             @php($siplahInvoice = data_get($transaction->siplah_metadata, 'siplahResponse.invoice_number'))
             @php($paymentDescriptionDefault = $transaction->is_siplah ? app(\App\Services\SpjDescriptionService::class)->siplahPaymentDescription($transaction) : null)
-            <x-ui.textarea id="{{ $fieldPrefix }}-payment-description" name="payment_description" rows="5" class="mt-1 flex-1 !min-h-[8.75rem] !py-1.5 !text-sm"
+            <x-ui.textarea id="{{ $fieldPrefix }}-payment-description" name="payment_description" rows="3" class="mt-1 flex-1 !min-h-[6rem] !py-1.5 !text-sm"
                 required>{{ old('payment_description', $transaction->payment_description ?: $paymentDescriptionDefault) }}</x-ui.textarea>
         </div>
 
@@ -83,7 +83,7 @@
             </div>
             <div>
                 <label for="{{ $fieldPrefix }}-vendor-npwp" class="text-xs font-semibold text-[var(--ui-fg-strong)]">NPWP penyedia</label>
-                <x-ui.input id="{{ $fieldPrefix }}-vendor-npwp" name="vendor_npwp" :value="old('vendor_npwp', $transaction->vendor_npwp)" class="mt-1 !py-1.5 !text-sm" />
+                <x-ui.input id="{{ $fieldPrefix }}-vendor-npwp" name="vendor_npwp" :value="old('vendor_npwp', $transaction->vendor_npwp)" placeholder="Contoh: 12.345.678.9-123.000" class="mt-1 !py-1.5 !text-sm" />
             </div>
             <div>
                 <label for="{{ $fieldPrefix }}-receipt-recipient" class="text-xs font-semibold text-[var(--ui-fg-strong)]">Penerima Utama (Kuitansi) <span class="text-rose-600">*</span></label>

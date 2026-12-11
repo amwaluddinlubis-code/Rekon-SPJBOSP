@@ -97,8 +97,8 @@
     <div class="mb-3 flex items-center justify-between gap-3">
         <p class="text-xs" style="color: var(--ui-fg-muted)">Isi penerima jasa dan nilai sampai totalnya sesuai dengan bruto transaksi.</p>
         <div class="flex flex-wrap gap-2">
-            <select x-show="orderSources.length > 0" x-model="copySourceId" class="h-8 min-w-48 max-w-full rounded border border-[var(--ui-line-strong)] bg-[var(--ui-surface-base)] px-2 py-0 text-xs" aria-label="Salin dari paket jasa lainnya">
-                <option value="">Salin dari paket jasa...</option>
+            <select x-show="orderSources.length > 0" x-model="copySourceId" class="h-8 w-64 max-w-full rounded border border-[var(--ui-line-strong)] bg-[var(--ui-surface-base)] px-2 py-0 text-xs" data-native-select aria-label="Salin dari paket jasa lainnya">
+                <option value="">Salin dari paket jasa lainnya…</option>
                 <template x-for="source in orderSources" :key="source.id"><option :value="source.id" x-text="source.label"></option></template>
             </select>
             <button type="button" x-show="orderSources.length > 0" @click="copyFromPackage()" :disabled="!copySourceId" class="ui-btn ui-btn-secondary !min-h-8 !px-2.5 !py-1 text-xs">Salin urutan</button>
