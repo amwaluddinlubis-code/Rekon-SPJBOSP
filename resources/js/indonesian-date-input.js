@@ -55,6 +55,23 @@ const visuallyHideNativeDateInput = (input) => {
     });
 };
 
+const openNativePicker = (nativeInput, { focusNative = true } = {}) => {
+    if (nativeInput.disabled || nativeInput.readOnly) return;
+
+    if (focusNative) nativeInput.focus({ preventScroll: true });
+    if (typeof nativeInput.showPicker === 'function') {
+        try {
+            nativeInput.showPicker();
+            return;
+        } catch {
+            // showPicker ditolak browser (mis. tanpa aktivasi pengguna);
+            // jatuh ke klik bawaan di bawah.
+        }
+    }
+
+    nativeInput.click();
+};
+
 const buildCalendarButton = (nativeInput) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -85,17 +102,7 @@ const buildCalendarButton = (nativeInput) => {
         cursor: 'pointer',
     });
 
-    button.addEventListener('click', () => {
-        if (nativeInput.disabled || nativeInput.readOnly) return;
-
-        nativeInput.focus({ preventScroll: true });
-        if (typeof nativeInput.showPicker === 'function') {
-            nativeInput.showPicker();
-            return;
-        }
-
-        nativeInput.click();
-    });
+    button.addEventListener('click', () => openNativePicker(nativeInput));
 
     return button;
 };
@@ -236,6 +243,21 @@ const initializeDateInput = (nativeInput) => {
     displayInput.addEventListener('input', () => validateDisplay());
     displayInput.addEventListener('change', () => validateDisplay({ final: true }));
     displayInput.addEventListener('blur', () => validateDisplay({ final: true }));
+
+    // Klik pertama pada field juga membuka kalender (keluhan operator
+    // 2026-12-11: klik field Tanggal invoice tidak menampilkan pilihan
+    // tanggal, hanya kursor ketik). Klik berikutnya saat field sudah
+    // fokus hanya menempatkan kursor, agar koreksi ketik manual tidak
+    // terganggu popup; fokus keyboard (Tab) tidak membuka kalender.
+    // Fokus tidak dipindah ke input native agar ketik manual tetap
+    // jalan sesudah popup ditutup dengan Escape.
+    let displayWasFocused = false;
+    displayInput.addEventListener('mousedown', () => {
+        displayWasFocused = document.activeElement === displayInput;
+    });
+    displayInput.addEventListener('click', () => {
+        if (!displayWasFocused) openNativePicker(nativeInput, { focusNative: false });
+    });
 
     nativeInput.addEventListener('input', () => requestAnimationFrame(syncDisplayFromNative));
     nativeInput.addEventListener('change', () => requestAnimationFrame(syncDisplayFromNative));

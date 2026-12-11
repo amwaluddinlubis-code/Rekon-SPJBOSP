@@ -1,5 +1,28 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Klik field tanggal kini membuka kalender (2026-12-11)
+
+- **Keluhan operator**: field Tanggal invoice tidak menampilkan
+  pilihan tanggal saat diklik. Pemeriksaan halaman asli (tab Isian
+  Manual paket BNU48) + kode: semua input tanggal aplikasi memakai
+  pembungkus yang sama (`resources/js/indonesian-date-input.js`) —
+  field tampil sebagai teks `dd/mm/yyyy` + tombol ikon kalender;
+  kalender hanya terbuka dari ikon, klik di badan field hanya
+  menempatkan kursor ketik. Jadi semua input tanggal berperilaku
+  sama, bukan kerusakan khusus Tanggal invoice.
+- **Perbaikan**: klik pertama pada field tanggal kini ikut membuka
+  kalender (`showPicker()`), tanpa memindah fokus dari field tampil
+  agar ketik manual tetap jalan sesudah popup ditutup (Escape).
+  Klik berikutnya saat field sudah fokus hanya menempatkan kursor,
+  dan fokus keyboard (Tab) tidak membuka kalender. Tombol ikon tetap
+  berfungsi seperti semula; `showPicker()` yang ditolak browser kini
+  jatuh ke klik bawaan.
+- **Verifikasi**: harness lokal (kaskade CSS + JS asli, markup panel
+  Isian): klik pertama field → `showPicker` terpanggil 1×; klik kedua
+  saat fokus → tidak terpanggil lagi; klik ikon → terpanggil; ketik
+  manual `05/12/2026` → nilai native `2026-12-05`. Di PC:
+  `git pull` + `npm run build`.
+
 ## Radius textarea dinormalkan — dikecualikan dari radius pil kontrol (2026-12-11)
 
 - **Keluhan operator**: border radius textarea `payment_description`
