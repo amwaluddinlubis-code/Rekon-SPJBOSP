@@ -33,7 +33,7 @@
                     bernomor</span><strong>{{ $workQueueCounts['numbered'] ?? 0 }}</strong></button>
         </nav>
         <div class="spj-filter-bar mt-3 rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] p-3">
-            <div class="grid gap-2 sm:grid-cols-2 md:grid-cols-6 lg:grid-cols-[minmax(12rem,1.3fr)_minmax(9rem,1fr)_minmax(9rem,1fr)_minmax(16.5rem,1.25fr)_auto_auto] lg:items-end">
+            <div class="spj-preparation-filter-grid grid gap-2 sm:grid-cols-2 md:grid-cols-6 lg:grid-cols-[minmax(12rem,1.3fr)_minmax(9rem,1fr)_minmax(9rem,1fr)_minmax(16.5rem,1.25fr)_auto_auto] lg:items-end">
                 <x-ui.field label="Cari paket" for="spj-preparation-search" class="md:col-span-6 lg:col-span-1">
                     <div class="relative">
                         <x-ui.icon name="search" size="sm" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
@@ -71,8 +71,7 @@
                         {{-- Mode Semua tidak butuh dropdown (satu-satunya opsi "Semua
                             periode" hanya menambah baris visual). --}}
                         @if($mode !== 'semua')
-                        <x-ui.select id="spj-preparation-period" wire:model.live="periode" class="w-full min-w-0 flex-1 !py-1.5 !text-sm"
-                            style="width: auto;">
+                        <x-ui.select id="spj-preparation-period" wire:model.live="periode" class="spj-period-value min-w-0 !py-1.5 !text-sm">
                             <option value="">{{ 'Pilih '.$mode }}</option>
                             @if($mode === 'semester')
                                 @foreach(range(1,2) as $semester)<option value="{{ $semester }}">Semester {{ $semester }}</option>@endforeach

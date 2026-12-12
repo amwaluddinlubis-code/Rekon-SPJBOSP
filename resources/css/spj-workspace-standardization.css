@@ -359,6 +359,37 @@ main[data-page="spj"] .spj-semantic-workspace div[x-show="tab === 'persiapan'"]>
     max-width: 100%;
 }
 
+/* Bilah filter Persiapan: benar-benar satu baris di desktop. Segment
+   periode dan dropdown nilainya berdampingan (tidak bertumpuk);
+   lebar diambil dari kolom Cari/Status/Kategori yang dipangkas.
+   Mode Semua tanpa dropdown: kolom periode menyusut, Cari melebar,
+   tinggi bilah tidak berubah. Layar sempit tetap membungkus wajar. */
+@media (min-width: 1024px) {
+    .spj-semantic-workspace .spj-preparation-filter-grid {
+        grid-template-columns: minmax(8.5rem, 1fr) 8.25rem 8.25rem auto auto auto !important;
+        align-items: end;
+    }
+
+    .spj-semantic-workspace .spj-preparation-filter-grid .ui-field {
+        min-width: 0;
+    }
+
+    .spj-semantic-workspace .spj-preparation-filter-grid .spj-period-filter {
+        flex-wrap: nowrap !important;
+    }
+
+    .spj-semantic-workspace .spj-preparation-filter-grid .ui-segment-group > button {
+        min-height: var(--profile-control-height, 35px);
+        padding-inline: .5rem !important;
+    }
+
+    .spj-semantic-workspace .spj-preparation-filter-grid .spj-period-value,
+    .spj-semantic-workspace .spj-preparation-filter-grid .ui-daisy-select:has(.spj-period-value) {
+        width: 8rem !important;
+        flex: 0 0 8rem;
+    }
+}
+
 @media (max-width: 1023px) {
     .spj-semantic-workspace .spj-period-filter {
         align-items: stretch;

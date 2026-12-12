@@ -1,5 +1,19 @@
 # SPJ BOSP Web — Current Progress / Open Issues
 
+## Bilah filter Persiapan satu baris (2026-12-12)
+
+- Laporan operator: bilah filter tab Persiapan menjadi dua
+  baris karena segment Periode dan dropdown nilainya
+  bertumpuk. Di desktop (>=1024px) bilah kini benar-benar
+  satu baris: segment dan dropdown berdampingan, dropdown
+  periode tetap 8rem, lebar diambil dari kolom
+  Cari/Status/Kategori yang dipangkas. Mode Semua tanpa
+  dropdown: kolom periode menyusut dan Cari melebar, tinggi
+  bilah tidak berubah. Layar sempit tetap membungkus wajar.
+  Ujicoba harness empat mode (Bulan/Triwulan/Semester/Semua)
+  terang+dark: semua kontrol sebaris, tinggi bilah 105px.
+  Logika filter dan nama parameter tidak berubah.
+
 ## Tombol ganda halaman Paket SPJ dihapus (2026-12-11)
 
 - Laporan operator: baris "Semua paket / Lihat Transaksi"
