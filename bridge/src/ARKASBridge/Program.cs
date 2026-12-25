@@ -10,6 +10,7 @@ namespace ARKASBridge;
 
 internal static class Program
 {
+    [STAThread]
     private static int Main(string[] args)
     {
         try
@@ -19,6 +20,22 @@ internal static class Program
             SQLitePCL.Batteries_V2.Init();
 
             Dictionary<string, string> parsed = ParseArgs(args);
+            if (parsed.TryGetValue("command", out var preCommand)
+                && preCommand.Trim().Equals("siplah-login", StringComparison.OrdinalIgnoreCase))
+            {
+                parsed.TryGetValue("server", out var server);
+                parsed.TryGetValue("code", out var code);
+                if (string.IsNullOrWhiteSpace(server) || string.IsNullOrWhiteSpace(code))
+                {
+                    return Fail("Command siplah-login membutuhkan --server dan --code.");
+                }
+#if SIPLAH_WEBVIEW
+                return SiplahLoginForm.Run(server.Trim(), code.Trim());
+#else
+                return Fail("Command siplah-login hanya tersedia pada build Windows ARKASBridge.");
+#endif
+            }
+
             if (!parsed.TryGetValue("db", out var dbPath) || string.IsNullOrWhiteSpace(dbPath))
             {
                 return Fail("Parameter --db wajib diisi.");

@@ -1,6 +1,6 @@
 # API / Route Reference
 
-Diverifikasi ulang terhadap output `php artisan route:list --except-vendor --json` pada **2026-10-05** (`raw-rkas`, branch `main`). Aplikasi tetap memakai session-authenticated web routes dan **tidak memiliki `routes/api.php`**.
+Diverifikasi ulang terhadap output `php artisan route:list --except-vendor --json` pada **2026-12-25** (`raw-rkas`, branch `main`). Aplikasi tetap memakai session-authenticated web routes dan **tidak memiliki `routes/api.php`**.
 
 Regenerasi:
 
@@ -172,6 +172,21 @@ Grup `web` dan `MeasureRequestPerformance` sengaja tidak ditampilkan pada tabel 
 | GET | `/data-sinkron/{type}` | synced-data.show | auth, active-school, active-year, spj-active-context |
 | POST | `/sinkronisasi/arkas` | arkas.sync | auth, active-school, active-year, spj-active-context, operator-or-administrator, throttle:3,1 |
 
+### Integrasi SiPLah (10)
+
+| Method | URI | Name | Middleware |
+|---|---|---|---|
+| GET | `/siplah` | siplah.index | auth, active-school, active-year, spj-active-context |
+| GET | `/siplah/{orderId}` | siplah.show | auth, active-school, active-year, spj-active-context |
+| GET | `/siplah/{orderId}/dokumen/{slug}` | siplah.documents.show | auth, active-school, active-year, spj-active-context, throttle:30,1 |
+| GET | `/siplah/{orderId}/paket-pdf` | siplah.documents.bundle | auth, active-school, active-year, spj-active-context, throttle:30,1 |
+| POST | `/siplah/helper/session` | siplah.helper.session | throttle:10,1 (tanpa auth; CSRF-exempt, pairing code sekali pakai) |
+| POST | `/siplah/hubungkan` | siplah.connect | auth, active-school, active-year, spj-active-context, operator-or-administrator, throttle:6,1 |
+| POST | `/siplah/putuskan` | siplah.disconnect | auth, active-school, active-year, spj-active-context, operator-or-administrator, throttle:6,1 |
+| POST | `/siplah/tarik` | siplah.pull | auth, active-school, active-year, spj-active-context, operator-or-administrator, throttle:6,1 |
+| POST | `/siplah/{orderId}/segarkan` | siplah.refresh | auth, active-school, active-year, spj-active-context, operator-or-administrator, throttle:12,1 |
+| POST | `/siplah/{orderId}/tautkan` | siplah.link | auth, active-school, active-year, spj-active-context, operator-or-administrator |
+
 ### Pengaturan, Sekolah, dan Konteks (51)
 
 | Method | URI | Name | Middleware |
@@ -245,4 +260,4 @@ untuk referensi API aplikasi:
 | `/_boost/browser-logs` | `boost.browser-logs` | Endpoint Laravel Boost, Closure |
 | `/storage/{path}` | `storage.local`, `storage.local.upload` | Penyajian file lokal, Closure |
 
-Jumlah route aplikasi yang didokumentasikan: **150**.
+Jumlah route aplikasi yang didokumentasikan: **160**.

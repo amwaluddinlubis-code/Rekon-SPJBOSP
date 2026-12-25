@@ -1,8 +1,8 @@
 # SiPLah — Status Core dan Verifikasi Output
 
-Status: **FUNCTIONAL CORE PASS / GENERATED-DOCUMENT E2E + OFFICIAL-TEMPLATE OUTPUT RVR**
+Status: **FUNCTIONAL CORE PASS / GENERATED-DOCUMENT E2E + OFFICIAL-TEMPLATE OUTPUT RVR; INTEGRASI SIPLAH MVP TERIMPLEMENTASI (FOCUSED TEST PASS, REAL-ACCOUNT RVR)**
 
-Terakhir diperbarui: **2026-09-16**
+Terakhir diperbarui: **2026-12-25**
 
 > Nama file ini dipertahankan untuk kompatibilitas dokumentasi lama. Isi dokumen tidak lagi menggambarkan SiPLah sebagai MVP yang baru dibangun.
 
@@ -182,12 +182,65 @@ Pekerjaan tersisa bukan membangun ulang core SiPLah, tetapi membuktikan output d
 
 ## 8. Di luar scope aktif
 
-- API eksternal SiPLah;
-- SSO SiPLah;
-- scraping portal;
-- marketplace sync langsung;
+- menulis/mengubah data langsung ke marketplace SiPLah (pull bersifat baca-saja);
+- SSO/Casdoor tiruan, scraping portal, atau bypass CAPTCHA/access control;
+- menyimpan/mengumpulkan kata sandi, OTP, atau seed autentikator SiPLah;
+- sinkronisasi marketplace dua arah atau pembuatan otomatis transaksi/BKU dari pesanan;
 - kategori `SIPLAH`;
 - numbering/lifecycle khusus SiPLah.
+
+## 8a. Integrasi SiPLah Toko Ladang — MVP (2026-12-25)
+
+Integrasi berikut sudah diimplementasikan dan terverifikasi lewat focused regression test; verifikasi akun nyata masih RVR.
+
+### Alur yang disetujui
+
+1. Di halaman **Integrasi SiPLah** (`/siplah`), operator/administrator membuat kode penghubung sekali pakai (hash SHA-256 disimpan, TTL default 10 menit) dan menjalankan perintah helper lokal:
+   `ARKASBridge.exe --command siplah-login --server "<url-aplikasi>" --code "<kode>"`.
+2. Helper WebView2 (`bridge/src/ARKASBridge/SiplahLoginForm.cs`, target `net10.0-windows`) membuka halaman login resmi `https://siplah.tokoladang.co.id/login`. Pengguna mengisi kredensial/OTP/kode autentikator hanya di halaman resmi SiPLah. Helper tidak membaca form atau menyimpan kredensial; ia hanya memantau `CoreWebView2.CookieManager` untuk dua cookie allowlist (`api_siplah_session`, `XSRF-TOKEN`) pada domain `tokoladang.co.id` dan mengirim JSON ke `POST /siplah/helper/session`.
+3. Endpoint helper (tanpa auth sesi, dikecualikan CSRF, throttle 10/menit) memvalidasi pairing code, cookie allowlist, dan memverifikasi `GET /buyer/profile` ke API resmi. Bila berhasil, cookie disimpan terenkripsi (`encrypted:array`) pada `siplah_sessions` per pengguna dan kode dikonsumsi. Bila belum login (401), kode tidak dikonsumsi dan helper mencoba lagi.
+4. Server memakai `SiplahApiClient` dengan cookie tersimpan (`Cookie` + `X-XSRF-TOKEN` = `urldecode(XSRF-TOKEN)`), tanpa redirect; 419 memicu refresh `/public/csrf-cookie` lalu retry sekali; 401/419/3xx menandai sesi `EXPIRED` dan menghapus cookie. Cookie tidak pernah dikirim ke browser.
+5. **Tarik Pesanan** (`POST /siplah/tarik`) memanggil `GET /buyer/orders` (filter `q`, `status`, `date_from`, `date_to`, paginasi 10/halaman hingga `max_pull_pages`), menormalkan status melalui peta kunci→label, dan melakukan upsert ke `siplah_orders` per `(school_id, siplah_order_id)`. Hanya ringkasan yang diperbarui; detail yang sudah tersimpan tidak dihapus.
+6. Halaman rincian memuat detail basi secara otomatis atau lewat **Segarkan Detail** (`GET /buyer/orders/{id}/details`): daftar barang (`name`, `mpid`, `quantity`, `received_quantity`, `unit_price`, `dpp`, `ppn`, `insurance_cost`, `packaging_cost`, `product_image`), merchant, invoice/pembayaran, dan tautan dokumen unggahan (`invoice_file`, `paymentFile`, `tax_invoice_file`).
+7. **Dokumen SiPLah**: katalog allowlist berupa 11 dokumen generated dari nomor pesanan (`https://api-siplah.tokoladang.co.id/document/{order_no}/{slug}?user=buyer`) dan 3 dokumen unggahan (`bast-upload`, `payment-proof`, `tax-invoice`). Hanya URL https pada host allowlist yang diterima; server mengunduh dengan sesi tersimpan, memvalidasi `Content-Type` PDF/JPEG/PNG/WebP dan magic bytes, ukuran maksimum 25 MB, menyimpan di disk privat `siplah/{school}/{order}/{slug}.{ext}`, lalu menyajikan ulang dari cache (`X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store`). Dokumen tersimpan tetap dapat dibuka saat sesi berakhir.
+8. **Tautkan ke Transaksi** (`POST /siplah/{orderId}/tautkan`) hanya untuk transaksi pada sekolah/tahun anggaran/sumber dana aktif dan kategori `BARANG` (kategori lain ditolak). Overlay mengisi `is_siplah=true`, `payment_method=siplah`, `siplah_order_number`, `siplah_transaction_id`, `spj_category=BARANG`, marketplace/alamat/NPWP/owner vendor, invoice (`invoice_number`, `invoice_date`, `invoice_status`, `payment_reference`), `siplah_payment_date`, `siplah_dq_passed`, dan `siplah_metadata` (`siplahResponse` + `siplahOrderLink`). Item dicocokkan berdasarkan nama ternormalisasi (atau satu item↔satu item) untuk mengisi kolom `siplah_item_*` dan `siplah_item_metadata`; tidak ada baris transaksi/item baru yang dibuat dan fakta sumber ARKAS/BKU tidak diubah.
+
+### Tabel pusat
+
+```text
+siplah_sessions        user_id unik, cookies terenkripsi (hidden), status CONNECTED/EXPIRED,
+                       account_name/email, connected_at, last_used_at, last_error
+siplah_pairing_codes   user_id, code_hash (SHA-256 unik), expires_at, consumed_at
+siplah_orders          school_id, siplah_order_id, order_no, order_date, status_key/label,
+                       merchant/marketplace, total/tax/shipping, summary, detail,
+                       detail_synced_at, last_synced_at, linked_transaction_id/at/by
+siplah_documents       order_id, slug, status CACHED, file_path, mime_type, file_size, fetched_at
+```
+
+### Konfigurasi (`config/spj.php` → `siplah`)
+
+`api_base` (`SPJ_SIPLAH_API_BASE`, default `https://siplah.tokoladang.co.id/api`), `document_base` (`SPJ_SIPLAH_DOCUMENT_BASE`, default `https://api-siplah.tokoladang.co.id`), `allowed_document_hosts`, `timeout`, `max_pull_pages`, `pairing_ttl_minutes`, `detail_refresh_minutes`.
+
+### Route
+
+Baca: `GET /siplah` (`siplah.index`), `GET /siplah/{orderId}` (`siplah.show`), `GET /siplah/{orderId}/dokumen/{slug}` (`siplah.documents.show`), `GET /siplah/{orderId}/paket-pdf` (`siplah.documents.bundle`, throttle 30/menit). Tulis (operator/administrator): `POST /siplah/hubungkan` (`siplah.connect`), `POST /siplah/putuskan` (`siplah.disconnect`), `POST /siplah/tarik` (`siplah.pull`), `POST /siplah/{orderId}/segarkan` (`siplah.refresh`), `POST /siplah/{orderId}/tautkan` (`siplah.link`). Helper: `POST /siplah/helper/session` (`siplah.helper.session`, tanpa auth, CSRF-exempt, throttle 10/menit).
+
+### Evidence dan RVR
+
+- Automated: `tests/Feature/SiplahIntegrationTest.php` (15 tes, 204 assertion) PASS — pairing hash/sekali pakai/kedaluwarsa, enkripsi cookie, endpoint helper, gate peran, pull + paginasi + header cookie/XSRF, refresh XSRF, sesi kedaluwarsa, refresh detail, render halaman tanpa bocor cookie, cache dokumen + validasi MIME/magic bytes + akses offline + allowlist, isolasi sekolah, overlay tautan + penolakan kategori/konteks.
+- Automated paket PDF: `tests/Feature/SiplahPdfBundleTest.php` (7 tes, 65 assertion) PASS — penggabungan berurutan, auto-fetch dokumen yang belum tersimpan dengan sesi terhubung, subset offline + flash warning, penolakan saat tidak ada dokumen, skip PDF rusak/non-PDF, isolasi sekolah + middleware, tombol halaman rincian. Regresi gabungan SiPLah: 39 tes, 376 assertion, PASS.
+- Build: `php -l` bersih, `php artisan view:cache` sukses, `php artisan route:list --path=siplah` 10 route, `dotnet build` `net10.0` + `net10.0-windows` sukses, publish `win-x64` dijalankan.
+- RVR: login nyata akun SiPLah via WebView2, panggilan API nyata, unduhan dokumen nyata, penggabungan paket PDF dari unduhan nyata via endpoint aplikasi, verifikasi bentuk respons API aktual terhadap normalizer, dan QA browser. Lihat `CURRENT_PROGRESS.md` untuk status terbaru.
+
+## 8b. Paket PDF dokumen SiPLah (2026-12-25)
+
+Setiap pesanan SiPLah dapat diunduh sebagai satu berkas PDF gabungan lewat tombol **Unduh Paket PDF** di halaman rincian pesanan (`GET /siplah/{orderId}/paket-pdf`, `siplah.documents.bundle`, middleware baca `auth + active-school + active-year + spj-active-context`, throttle 30/menit).
+
+- Urutan tetap: **Kuitansi** (`kuitansi`), **Invoice** (`invoice`), **BAST** (`bast`), **Gambar BAST** (`bast-image`), **Surat Hasil Pemeriksaan** (`shp`), lalu **Surat Pesanan** (`po`).
+- Sumber: cache privat SPJ-BOSP lebih dulu; dokumen yang belum tersimpan diambil dari SiPLah melalui `SiplahDocumentService::ensureCached()` (allowlist URL/host + validasi MIME/magic bytes yang sama) hanya bila sesi pengguna masih terhubung. Bila sesi tidak terhubung, dokumen yang sudah tersimpan tetap digabung.
+- Sebagian tersedia: PDF tetap dibuat dari dokumen yang tersedia; dokumen yang dilewati (belum tersimpan, gagal diambil, bukan PDF, PDF rusak, atau melewati batas total 50 MB) dilaporkan lewat flash warning. Bila tidak ada satu pun dokumen yang bisa digabung, pengguna dikembalikan ke halaman rincian dengan flash error.
+- Implementasi: `App\Services\Siplah\SiplahPdfBundleService` memakai `setasign/fpdi` 2.6.12 + `setasign/fpdf` 1.9.0 (ditambahkan ke `composer.json`/`composer.lock`) untuk mengimpor halaman PDF asli sesuai ukuran/orientasi masing-masing tanpa mengubah berkas sumber. Respons: `Content-Type: application/pdf`, `Content-Disposition: attachment; filename="SIPLah-{order_no}-paket-dokumen.pdf"`, `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store`.
+- Isolasi sekolah tetap berlaku: pesanan sekolah lain → 404; tidak ada cookie/sesi di respons.
 
 ## 9. Definition of Done untuk penutupan P1 SiPLah
 

@@ -1,6 +1,6 @@
 # SPJ BOSP Web — Dokumentasi
 
-Terakhir diperbarui: **2026-10-21** (status focused verification placeholder master SPJ v7 diperbarui; `MOBILE_VISUAL_QA_TODO.md` tetap tergabung di `GUI_RUNTIME_QA.md`)
+Terakhir diperbarui: **2026-12-25** (integrasi SiPLah Toko Ladang MVP ditambahkan; status/evidence di `CURRENT_PROGRESS.md`)
 
 Dokumen ini adalah indeks dokumentasi untuk branch aktif `main` pada repository mirror `raw-rkas`. Tujuannya membedakan sumber status, kontrak permanen, arsitektur, panduan teknis, verification guide, RVR, dan dokumen historis agar catatan lama tidak mengalahkan kondisi project terbaru.
 

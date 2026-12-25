@@ -21,7 +21,7 @@
             finance: {{ request()->routeIs('rkas-budget.*', 'rkas-reports.*', 'rkas-planning.*', 'transactions.*', 'taxes.*') ? 'true' : 'false' }},
             reference: {{ request()->routeIs('employees.*', 'students.*', 'references.*') ? 'true' : 'false' }},
             documents: {{ request()->routeIs('spj.*', 'reconciliation.*', 'audit-reports.*') ? 'true' : 'false' }},
-            data: {{ request()->routeIs('synced-data.*', 'arkas.settings*', 'arkas.mirror*', 'dapodik.*') ? 'true' : 'false' }},
+            data: {{ request()->routeIs('synced-data.*', 'arkas.settings*', 'arkas.mirror*', 'dapodik.*', 'siplah.*') ? 'true' : 'false' }},
             administration: {{ request()->routeIs('years.*', 'schools.*', 'users.*', 'school-backups.*', 'database-manager.*', 'impersonation.*', 'document-templates.*', 'document-number-formats.*') ? 'true' : 'false' }}
         },
         init() {
@@ -164,7 +164,7 @@
                 <div>
                     <button type="button" @click="toggleGroup('data')" :aria-expanded="groups.data.toString()"
                         aria-controls="nav-data"
-                        class="app-nav w-full text-left {{ request()->routeIs('synced-data.*', 'arkas.settings*', 'arkas.mirror*', 'dapodik.*') ? 'app-nav-section-active' : '' }}"
+                        class="app-nav w-full text-left {{ request()->routeIs('synced-data.*', 'arkas.settings*', 'arkas.mirror*', 'dapodik.*', 'siplah.*') ? 'app-nav-section-active' : '' }}"
                         title="Data & Integrasi"><x-ui.icon name="database" /><span x-show="!collapsed || open"
                             class="nav-label flex-1">Data & Integrasi</span><x-ui.icon x-show="!collapsed || open"
                             name="chevron-down" size="xs" class="transition-transform"
@@ -174,6 +174,9 @@
                         <a class="app-nav {{ request()->routeIs('synced-data.*') ? 'app-nav-active' : '' }}"
                             href="{{ route('synced-data.index') }}"><x-ui.icon name="database" /><span
                                 class="nav-label">Data Sinkronisasi</span></a>
+                        <a class="app-nav {{ request()->routeIs('siplah.*') ? 'app-nav-active' : '' }}"
+                            href="{{ route('siplah.index') }}"><x-ui.icon name="sync" /><span
+                                class="nav-label">Integrasi SiPLah</span></a>
                         @if (auth()->user()->isAdministrator())
                             <a class="app-nav {{ request()->routeIs('dapodik.*') ? 'app-nav-active' : '' }}"
                                 href="{{ route('dapodik.index') }}"><x-ui.icon name="sync" /><span
@@ -268,6 +271,7 @@
                 str_starts_with($currentRouteName, 'audit-reports.') => 'audit',
                 str_starts_with($currentRouteName, 'document-') => 'documents',
                 str_starts_with($currentRouteName, 'synced-data.') => 'synced-data',
+                str_starts_with($currentRouteName, 'siplah.') => 'siplah',
                 default => 'application',
             };
         @endphp

@@ -1,6 +1,17 @@
 # SPJ BOSP Web — Rencana Pengembangan
 
-Terakhir diperbarui: **2026-10-21**
+## Integrasi SiPLah Toko Ladang MVP (2026-12-25)
+
+- [x] Helper login resmi WebView2 (`--command siplah-login`) + pairing code sekali pakai;
+- [x] sesi SiPLah per pengguna dengan cookie terenkripsi, refresh XSRF, dan penanganan sesi berakhir;
+- [x] tarik/upsert pesanan + detail per sekolah untuk salinan offline;
+- [x] katalog dan cache dokumen SiPLah dengan allowlist + validasi MIME/magic bytes;
+- [x] tautkan pesanan ke transaksi BKU/ARKAS aktif sebagai overlay (`BARANG` saja, tanpa baris sumber baru);
+- [x] paket PDF gabungan per pesanan (Kuitansi, Invoice, BAST, Gambar BAST, SHP, PO) dengan `setasign/fpdi` + `setasign/fpdf`, auto-fetch dokumen belum tersimpan bila sesi terhubung;
+- [x] focused regression test `tests/Feature/SiplahIntegrationTest.php` hijau (15 tes, 204 assertion) dan `tests/Feature/SiplahPdfBundleTest.php` (7 tes, 65 assertion);
+- [ ] RVR akun nyata: login WebView2, API `/buyer/profile`, `/buyer/orders`, detail, unduhan dokumen, penggabungan paket PDF dari unduhan nyata, QA browser.
+
+Terakhir diperbarui: **2026-12-25**
 
 Roadmap ini memuat urutan pekerjaan aktif pada branch `main` di repository mirror `raw-rkas`. Latest full verified code gate sebelum Bulk Preview adalah workflow run #46 pada `e4ba5cf`, setelah regression revision-comparison RKAS diisolasi dan diperkuat tanpa mengubah business rule. Perubahan Bulk Preview, penyesuaian presentasi Format K7, dan alignment placeholder master v7 mendapat focused verification lokal; full CI dan browser/operator runtime masih pending. Status/evidence rinci berada di `CURRENT_PROGRESS.md`; code gate canonical berada di `P0_VERIFICATION_KIT.md`; keputusan bisnis permanen berada di `SPJ_DESIGN_DECISIONS.md`.
 
@@ -343,7 +354,7 @@ Bug yang langsung diperbaiki bila ditemukan: data kosong/salah, tanggal/nomor ti
 
 ## P1-04 — SiPLah generated-document E2E
 
-Core procurement policy functional PASS. Tersisa:
+Core procurement policy functional PASS. Integrasi SiPLah MVP (helper WebView2, tarik pesanan/detail/dokumen, tautan overlay, paket PDF gabungan) terimplementasi 2026-12-25 dengan focused test PASS; lihat bagian Integrasi SiPLah di atas dan `SIPLAH_MVP_PLAN.md`. Tersisa:
 
 - [ ] generated-document nyata;
 - [ ] official-template output;

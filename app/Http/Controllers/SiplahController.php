@@ -1,0 +1,335 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\SiplahDocument;
+use App\Models\SiplahOrder;
+use App\Models\SiplahPairingCode;
+use App\Models\SiplahSession;
+use App\Models\Transaction;
+use App\Services\Siplah\SiplahApiException;
+use App\Services\Siplah\SiplahDocumentService;
+use App\Services\Siplah\SiplahLinkException;
+use App\Services\Siplah\SiplahOrderNormalizer;
+use App\Services\Siplah\SiplahOverlayService;
+use App\Services\Siplah\SiplahPairingService;
+use App\Services\Siplah\SiplahPdfBundleService;
+use App\Services\Siplah\SiplahSessionExpiredException;
+use App\Services\Siplah\SiplahSyncService;
+use App\Support\ActiveSpjContext;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+
+class SiplahController
+{
+    public function index(Request $request, ActiveSpjContext $context): View
+    {
+        $schoolId = $context->schoolId();
+        $q = trim((string) $request->query('q', ''));
+        $status = trim((string) $request->query('status', ''));
+
+        $ordersQuery = SiplahOrder::query()->where('school_id', $schoolId);
+        if ($q !== '') {
+            $ordersQuery->where(function ($query) use ($q): void {
+                $query->where('order_no', 'like', '%'.$q.'%')
+                    ->orWhere('merchant_name', 'like', '%'.$q.'%');
+            });
+        }
+        if ($status !== '') {
+            $ordersQuery->where('status_key', $status);
+        }
+
+        $orders = $ordersQuery
+            ->orderByDesc('order_date')
+            ->orderByDesc('id')
+            ->paginate(20)
+            ->withQueryString();
+
+        $session = $this->userSession();
+        $lastSyncedAt = SiplahOrder::query()->where('school_id', $schoolId)->max('last_synced_at');
+
+        return view('siplah.index', [
+            'orders' => $orders,
+            'session' => $session,
+            'connected' => $session?->isConnected() ?? false,
+            'q' => $q,
+            'status' => $status,
+            'statusOptions' => SiplahOrderNormalizer::statusOptions(),
+            'totalOrders' => SiplahOrder::query()->where('school_id', $schoolId)->count(),
+            'lastSyncedAt' => filled($lastSyncedAt) ? Carbon::parse($lastSyncedAt) : null,
+            'cachedDocuments' => SiplahDocument::query()
+                ->whereHas('order', fn ($query) => $query->where('school_id', $schoolId))
+                ->where('status', 'CACHED')
+                ->count(),
+        ]);
+    }
+
+    public function connect(Request $request, SiplahPairingService $pairing): RedirectResponse
+    {
+        $result = $pairing->create($request->user());
+        $server = rtrim(url('/'), '/');
+        $command = 'ARKASBridge.exe --command siplah-login --server "'.$server.'" --code "'.$result['code'].'"';
+
+        return redirect()->route('siplah.index')->with('siplah_pairing', [
+            'server' => $server,
+            'command' => $command,
+            'expires_at' => $result['expires_at']->toIso8601String(),
+            'expires_at_label' => $result['expires_at']->timezone(config('app.timezone'))->translatedFormat('d F Y H:i'),
+        ]);
+    }
+
+    public function disconnect(Request $request): RedirectResponse
+    {
+        SiplahPairingCode::query()->where('user_id', $request->user()->id)->whereNull('consumed_at')->delete();
+        SiplahSession::query()->where('user_id', $request->user()->id)->delete();
+
+        return redirect()->route('siplah.index')->with(
+            'success',
+            'Akun SiPLah diputuskan dari sesi ini. Salinan pesanan dan dokumen yang sudah tersimpan tetap tersedia.'
+        );
+    }
+
+    public function pull(Request $request, ActiveSpjContext $context, SiplahSyncService $sync): RedirectResponse
+    {
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:120'],
+            'status' => ['nullable', 'string', 'max:60'],
+            'date_from' => ['nullable', 'date_format:Y-m-d'],
+            'date_to' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+        $filters = array_filter($filters, static fn (mixed $value): bool => $value !== null && $value !== '');
+
+        $session = $this->userSession();
+        if ($session === null || ! $session->isConnected()) {
+            return redirect()->route('siplah.index', $filters)
+                ->with('error', 'Akun SiPLah belum terhubung. Hubungkan akun terlebih dahulu untuk menarik pesanan.');
+        }
+
+        try {
+            $result = $sync->pull($context->schoolId(), $request->user()->id, $session, $filters);
+        } catch (SiplahSessionExpiredException $exception) {
+            return redirect()->route('siplah.index', $filters)->with('error', $exception->getMessage());
+        } catch (SiplahApiException $exception) {
+            return redirect()->route('siplah.index', $filters)->with('error', $exception->getMessage());
+        }
+
+        return redirect()->route('siplah.index', $filters)->with(
+            'success',
+            "Penarikan pesanan SiPLah selesai: {$result['orders']} pesanan dibaca dari {$result['pages']} halaman."
+        );
+    }
+
+    public function show(
+        Request $request,
+        int $orderId,
+        ActiveSpjContext $context,
+        SiplahSyncService $sync,
+        SiplahDocumentService $documents
+    ): View {
+        $order = $this->findOrder($context, $orderId);
+        $session = $this->userSession();
+        $warning = null;
+
+        if ($session !== null && $session->isConnected() && $this->detailIsStale($order)) {
+            try {
+                $order = $sync->refreshDetail($order, $session);
+            } catch (SiplahSessionExpiredException $exception) {
+                $warning = $exception->getMessage();
+            } catch (SiplahApiException $exception) {
+                $warning = 'Detail pesanan belum dapat disegarkan: '.$exception->getMessage();
+            }
+            $session = $this->userSession();
+        }
+
+        $transactions = Transaction::query()
+            ->forSpjContext($context)
+            ->where(function ($query): void {
+                $query->whereNull('spj_category')->orWhere('spj_category', 'BARANG');
+            })
+            ->orderByDesc('id')
+            ->limit(50)
+            ->get()
+            ->map(fn (Transaction $transaction): array => [
+                'id' => $transaction->id,
+                'no_bukti' => (string) ($transaction->sourceValue('no_bukti') ?? '-'),
+                'description' => (string) ($transaction->payment_description ?: $transaction->sourceValue('description') ?: 'Transaksi'),
+                'amount' => (float) ($transaction->sourceValue('gross_amount') ?? 0),
+            ])
+            ->values();
+
+        return view('siplah.show', [
+            'order' => $order,
+            'documents' => $documents->catalog($order),
+            'transactions' => $transactions,
+            'connected' => $session?->isConnected() ?? false,
+            'warning' => $warning,
+        ]);
+    }
+
+    public function refresh(
+        int $orderId,
+        ActiveSpjContext $context,
+        SiplahSyncService $sync
+    ): RedirectResponse {
+        $order = $this->findOrder($context, $orderId);
+        $session = $this->userSession();
+        if ($session === null || ! $session->isConnected()) {
+            return redirect()->route('siplah.show', ['orderId' => $order->id])
+                ->with('error', 'Akun SiPLah belum terhubung. Hubungkan ulang akun untuk menyegarkan detail pesanan.');
+        }
+
+        try {
+            $sync->refreshDetail($order, $session);
+        } catch (SiplahSessionExpiredException|SiplahApiException $exception) {
+            return redirect()->route('siplah.show', ['orderId' => $order->id])->with('error', $exception->getMessage());
+        }
+
+        return redirect()->route('siplah.show', ['orderId' => $order->id])
+            ->with('success', 'Detail pesanan SiPLah berhasil disegarkan.');
+    }
+
+    public function link(
+        Request $request,
+        int $orderId,
+        ActiveSpjContext $context,
+        SiplahSyncService $sync,
+        SiplahOverlayService $overlay
+    ): RedirectResponse {
+        $data = $request->validate([
+            'transaction_id' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $order = $this->findOrder($context, $orderId);
+        $transaction = Transaction::query()->find($data['transaction_id']);
+        if ($transaction === null || ! $context->matchesTransaction($transaction)) {
+            return back()->withInput()->with('error', 'Transaksi tidak ditemukan pada tahun anggaran dan sumber dana yang sedang aktif.');
+        }
+
+        if (! is_array($order->detail) || $order->detail === []) {
+            $session = $this->userSession();
+            if ($session !== null && $session->isConnected()) {
+                try {
+                    $order = $sync->refreshDetail($order, $session);
+                } catch (SiplahSessionExpiredException|SiplahApiException $exception) {
+                    return redirect()->route('siplah.show', ['orderId' => $order->id])->with('error', $exception->getMessage());
+                }
+            }
+        }
+
+        try {
+            $result = $overlay->link($order, $transaction, (int) $request->user()->id);
+        } catch (SiplahLinkException $exception) {
+            return redirect()->route('siplah.show', ['orderId' => $order->id])->with('error', $exception->getMessage());
+        }
+
+        return redirect()->route('siplah.show', ['orderId' => $order->id])->with(
+            'success',
+            "Pesanan {$order->order_no} ditautkan ke transaksi. {$result['items_mapped']} dari {$result['items_total']} rincian barang dipetakan sebagai overlay SIPLah tanpa membuat baris BKU/ARKAS baru."
+        );
+    }
+
+    public function document(
+        Request $request,
+        int $orderId,
+        string $slug,
+        ActiveSpjContext $context,
+        SiplahDocumentService $documents
+    ) {
+        $order = $this->findOrder($context, $orderId);
+
+        try {
+            $document = $documents->ensureCached($order, $slug, $this->userSession());
+        } catch (SiplahSessionExpiredException|SiplahApiException $exception) {
+            return redirect()->route('siplah.show', ['orderId' => $order->id])->with('error', $exception->getMessage());
+        }
+
+        $contents = Storage::disk('local')->get((string) $document->file_path);
+        if (! is_string($contents) || $contents === '') {
+            return redirect()->route('siplah.show', ['orderId' => $order->id])
+                ->with('error', 'Berkas dokumen SIPLah tidak ditemukan pada penyimpanan lokal.');
+        }
+
+        $filename = $documents->downloadFilename($order, $document);
+        $disposition = $request->boolean('download') ? 'attachment' : 'inline';
+
+        return response($contents, 200, [
+            'Content-Type' => (string) $document->mime_type,
+            'Content-Length' => (string) strlen($contents),
+            'Content-Disposition' => $disposition.'; filename="'.$filename.'"',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    public function bundle(
+        int $orderId,
+        ActiveSpjContext $context,
+        SiplahPdfBundleService $bundles
+    ) {
+        $order = $this->findOrder($context, $orderId);
+
+        try {
+            $result = $bundles->build($order, $this->userSession());
+        } catch (SiplahApiException $exception) {
+            return redirect()->route('siplah.show', ['orderId' => $order->id])
+                ->with('error', $exception->getMessage());
+        }
+
+        if ($result['contents'] === null) {
+            $details = implode('; ', array_map(
+                static fn (array $item): string => $item['label'].': '.$item['reason'],
+                $result['skipped']
+            ));
+
+            return redirect()->route('siplah.show', ['orderId' => $order->id])
+                ->with('error', 'Paket PDF SiPLah belum dapat dibuat karena belum ada dokumen yang tersedia. '.$details);
+        }
+
+        if ($result['skipped'] !== []) {
+            $skipped = implode(', ', array_map(
+                static fn (array $item): string => $item['label'].' ('.$item['reason'].')',
+                $result['skipped']
+            ));
+            session()->flash(
+                'warning',
+                'Paket PDF berisi '.$result['pages'].' halaman dari '.count($result['included']).' dari '.count(SiplahPdfBundleService::PACKAGE_DOCUMENTS).' dokumen. Dilewati: '.$skipped.'.'
+            );
+        }
+
+        $contents = $result['contents'];
+
+        return response($contents, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Length' => (string) strlen($contents),
+            'Content-Disposition' => 'attachment; filename="'.$result['filename'].'"',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    private function findOrder(ActiveSpjContext $context, int $orderId): SiplahOrder
+    {
+        return SiplahOrder::query()
+            ->where('school_id', $context->schoolId())
+            ->findOrFail($orderId);
+    }
+
+    private function userSession(): ?SiplahSession
+    {
+        return SiplahSession::query()->where('user_id', auth()->id())->first();
+    }
+
+    private function detailIsStale(SiplahOrder $order): bool
+    {
+        if (! is_array($order->detail) || $order->detail === [] || $order->detail_synced_at === null) {
+            return true;
+        }
+
+        $minutes = max(1, (int) config('spj.siplah.detail_refresh_minutes', 10));
+
+        return $order->detail_synced_at->lt(now()->subMinutes($minutes));
+    }
+}

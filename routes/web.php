@@ -31,6 +31,8 @@ use App\Http\Controllers\RpdDisbursementController;
 use App\Http\Controllers\SchoolBackupController;
 use App\Http\Controllers\SchoolConfigurationController;
 use App\Http\Controllers\SchoolSelectionController;
+use App\Http\Controllers\SiplahController;
+use App\Http\Controllers\SiplahHelperController;
 use App\Http\Controllers\SourceReconciliationController;
 use App\Http\Controllers\SpjController;
 use App\Http\Controllers\SpjExternalChecklistController;
@@ -50,6 +52,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/setup', [InitialSetupController::class, 'create'])->name('setup');
 Route::post('/setup', [InitialSetupController::class, 'store'])->middleware('throttle:6,1')->name('setup.store');
+// Penerima cookie sesi SIPLah dari helper WebView2 lokal; diautentikasi pairing code
+// sekali pakai (bukan sesi pengguna) sehingga dikecualikan dari CSRF di bootstrap/app.php.
+Route::post('/siplah/helper/session', [SiplahHelperController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('siplah.helper.session');
 Route::middleware('guest')->group(function () {
     Route::get('/masuk', [LoginController::class, 'create'])->name('login');
     Route::post('/masuk', [LoginController::class, 'store'])->middleware('throttle:5,1')->name('login.store');
@@ -249,5 +256,27 @@ Route::middleware('auth')->group(function () {
         Route::get('/transaksi/{transactionId}', [TransactionController::class, 'show'])->name('transactions.show');
         Route::get('/data-sinkron', [SyncedDataController::class, 'index'])->name('synced-data.index');
         Route::get('/data-sinkron/{type}', [SyncedDataController::class, 'index'])->name('synced-data.show');
+
+        // Integrasi SiPLah: baca-saja untuk semua peran; aksi tulis/unduh di grup operator-or-administrator.
+        Route::get('/siplah', [SiplahController::class, 'index'])->name('siplah.index');
+        Route::get('/siplah/{orderId}', [SiplahController::class, 'show'])->whereNumber('orderId')->name('siplah.show');
+        Route::get('/siplah/{orderId}/dokumen/{slug}', [SiplahController::class, 'document'])
+            ->whereNumber('orderId')
+            ->where('slug', '[a-z0-9-]+')
+            ->middleware('throttle:30,1')
+            ->name('siplah.documents.show');
+        Route::get('/siplah/{orderId}/paket-pdf', [SiplahController::class, 'bundle'])
+            ->whereNumber('orderId')
+            ->middleware('throttle:30,1')
+            ->name('siplah.documents.bundle');
+        Route::middleware('operator-or-administrator')->group(function () {
+            Route::post('/siplah/hubungkan', [SiplahController::class, 'connect'])->middleware('throttle:6,1')->name('siplah.connect');
+            Route::post('/siplah/putuskan', [SiplahController::class, 'disconnect'])->middleware('throttle:6,1')->name('siplah.disconnect');
+            Route::post('/siplah/tarik', [SiplahController::class, 'pull'])->middleware('throttle:6,1')->name('siplah.pull');
+            Route::post('/siplah/{orderId}/segarkan', [SiplahController::class, 'refresh'])
+                ->whereNumber('orderId')->middleware('throttle:12,1')->name('siplah.refresh');
+            Route::post('/siplah/{orderId}/tautkan', [SiplahController::class, 'link'])
+                ->whereNumber('orderId')->name('siplah.link');
+        });
     });
 });

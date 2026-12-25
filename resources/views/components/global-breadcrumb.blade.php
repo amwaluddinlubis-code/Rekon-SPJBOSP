@@ -116,6 +116,11 @@
                 default => 'Rincian Data',
             };
         }
+    } elseif (request()->routeIs('siplah.*')) {
+        $group = 'Data & Integrasi';
+        $page = 'Integrasi SiPLah';
+        $pageUrl = route('siplah.index');
+        $detail = request()->routeIs('siplah.show') ? 'Rincian Pesanan' : null;
     } elseif (request()->routeIs('arkas.settings*')) {
         $group = 'Data & Integrasi';
         $page = 'Integrasi ARKAS';

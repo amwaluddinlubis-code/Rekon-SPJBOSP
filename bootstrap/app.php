@@ -19,6 +19,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->trustProxies(at: '*');
         $middleware->append(MeasureRequestPerformance::class);
+        // Endpoint helper lokal diautentikasi pairing code sekali pakai, bukan sesi cookie pengguna.
+        $middleware->validateCsrfTokens(except: [
+            'siplah/helper/session',
+        ]);
         $middleware->alias([
             'active-year' => EnsureActiveFiscalYear::class,
             'active-school' => EnsureActiveSchool::class,

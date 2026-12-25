@@ -1,0 +1,128 @@
+<?php
+
+namespace App\Services\Siplah;
+
+use App\Models\SiplahOrder;
+use App\Models\SiplahSession;
+
+class SiplahSyncService
+{
+    public function __construct(private readonly SiplahApiClient $api) {}
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array{orders: int, pages: int}
+     */
+    public function pull(int $schoolId, int $userId, SiplahSession $session, array $filters = []): array
+    {
+        if (! $session->isConnected()) {
+            throw new SiplahSessionExpiredException('Akun SiPLah belum terhubung. Hubungkan ulang akun SIPLah terlebih dahulu.');
+        }
+
+        $maxPages = max(1, (int) config('spj.siplah.max_pull_pages', 10));
+        $pulled = 0;
+        $pages = 0;
+
+        for ($page = 1; $page <= $maxPages; $page++) {
+            $pageData = $this->api->ordersPage($session, $filters, $page);
+            $rawOrders = $pageData['orders'];
+            $pages++;
+
+            if ($rawOrders === []) {
+                break;
+            }
+
+            foreach ($rawOrders as $raw) {
+                $normalized = SiplahOrderNormalizer::normalizeListOrder($raw);
+                if ($normalized === null) {
+                    continue;
+                }
+
+                $order = SiplahOrder::query()->firstOrNew([
+                    'school_id' => $schoolId,
+                    'siplah_order_id' => $normalized['siplah_order_id'],
+                ]);
+
+                $attributes = [
+                    'user_id' => $userId,
+                    'order_no' => $normalized['order_no'],
+                    'total_price' => $normalized['total_price'],
+                    'tax_price' => $normalized['tax_price'],
+                    'shipping_cost' => $normalized['shipping_cost'],
+                    'summary' => $normalized['summary'],
+                    'last_synced_at' => now(),
+                ];
+
+                foreach ([
+                    'order_date',
+                    'status_key',
+                    'status_label',
+                    'merchant_name',
+                    'merchant_address',
+                    'merchant_npwp',
+                    'marketplace_name',
+                ] as $field) {
+                    if (filled($normalized[$field] ?? null)) {
+                        $attributes[$field] = $normalized[$field];
+                    }
+                }
+
+                $order->forceFill($attributes)->save();
+                $pulled++;
+            }
+
+            $lastPage = $pageData['last_page'];
+            if ($lastPage !== null) {
+                if ($page >= $lastPage) {
+                    break;
+                }
+
+                continue;
+            }
+
+            $perPage = $pageData['per_page'] ?? 10;
+            if (count($rawOrders) < $perPage) {
+                break;
+            }
+        }
+
+        return ['orders' => $pulled, 'pages' => $pages];
+    }
+
+    public function refreshDetail(SiplahOrder $order, SiplahSession $session): SiplahOrder
+    {
+        if (! $session->isConnected()) {
+            throw new SiplahSessionExpiredException('Akun SiPLah belum terhubung. Hubungkan ulang akun SIPLah terlebih dahulu.');
+        }
+
+        $raw = $this->api->orderDetail($session, $order->siplah_order_id);
+        $detail = SiplahOrderNormalizer::normalizeDetail($raw);
+
+        $attributes = [
+            'detail' => $detail,
+            'detail_synced_at' => now(),
+        ];
+
+        foreach ([
+            'order_no' => $detail['order_no'] ?? null,
+            'order_date' => $detail['order_date'] ?? null,
+            'status_key' => $detail['status_key'] ?? null,
+            'status_label' => $detail['status_label'] ?? null,
+            'marketplace_name' => $detail['marketplace_name'] ?? null,
+            'merchant_name' => data_get($detail, 'merchant.name'),
+            'merchant_address' => data_get($detail, 'merchant.address'),
+            'merchant_npwp' => data_get($detail, 'merchant.npwp'),
+            'total_price' => $detail['total_price'] ?? null,
+            'tax_price' => $detail['tax_price'] ?? null,
+            'shipping_cost' => $detail['shipping_cost'] ?? null,
+        ] as $field => $value) {
+            if (filled($value)) {
+                $attributes[$field] = $value;
+            }
+        }
+
+        $order->forceFill($attributes)->save();
+
+        return $order->refresh();
+    }
+}
