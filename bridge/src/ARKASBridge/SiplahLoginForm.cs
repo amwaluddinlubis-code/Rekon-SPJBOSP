@@ -18,7 +18,10 @@ namespace ARKASBridge;
 /// <summary>
 /// Helper login resmi SiPLah. Hanya membuka halaman login resmi di WebView2,
 /// membaca dua cookie sesi yang diizinkan untuk domain tokoladang.co.id, lalu
-/// mengirimkannya ke endpoint server aplikasi yang diautentikasi pairing code.
+/// mengirimkannya ke server aplikasi. Dengan --code, sesi langsung terikat ke
+/// pemilik kode pairing aplikasi. Tanpa --code (pairing terbalik), server
+/// menitipkan sesi dan helper menampilkan kode pendek yang dimasukkan pengguna
+/// di halaman Integrasi SiPLah untuk mengklaim sesi itu.
 /// Helper tidak pernah membaca/menyimpan kata sandi, OTP, atau kode autentikator.
 /// </summary>
 internal sealed class SiplahLoginForm : Form
@@ -33,8 +36,11 @@ internal sealed class SiplahLoginForm : Form
     private static readonly HttpClient Http = CreateHttpClient();
 
     private readonly string _server;
-    private readonly string _code;
+    private readonly string? _code;
     private readonly string _endpoint;
+    private string? _pendingCode;
+    private string? _claimToken;
+    private bool _awaitingClaim;
     private readonly WebView2 _webView = new() { Dock = DockStyle.Fill };
     private readonly Label _statusLabel = new()
     {
@@ -52,11 +58,11 @@ internal sealed class SiplahLoginForm : Form
     private bool _webViewReady;
     private int _resultCode = 1;
 
-    private SiplahLoginForm(string server, string code)
+    private SiplahLoginForm(string server, string? code)
     {
         _server = server;
         _code = code;
-        _endpoint = server.TrimEnd('/') + "/siplah/helper/session";
+        _endpoint = server.TrimEnd('/') + (code is null ? "/siplah/helper/pending" : "/siplah/helper/session");
 
         Text = "Hubungkan Akun SiPLah - ARKASBridge";
         Width = 1120;
@@ -118,7 +124,7 @@ internal sealed class SiplahLoginForm : Form
         };
     }
 
-    public static int Run(string server, string code)
+    public static int Run(string server, string? code)
     {
         if (!TryNormalizeServer(server, out var normalizedServer))
         {
@@ -139,7 +145,7 @@ internal sealed class SiplahLoginForm : Form
                 Console.WriteLine("OK: Akun SiPLah berhasil terhubung.");
                 break;
             case 2:
-                Console.Error.WriteLine("GAGAL: Kode penghubung tidak valid atau sudah kedaluwarsa. Buat kode baru dari halaman Integrasi SiPLah.");
+                Console.Error.WriteLine("GAGAL: Kode penghubung tidak valid atau sudah kedaluwarsa. Jalankan ulang helper untuk kode baru.");
                 break;
             case 3:
                 Console.Error.WriteLine("GAGAL: Jendela login WebView2 tidak dapat dijalankan pada komputer ini.");
@@ -227,6 +233,12 @@ internal sealed class SiplahLoginForm : Form
 
         try
         {
+            if (_awaitingClaim)
+            {
+                await PollClaimStatusAsync();
+                return;
+            }
+
             CoreWebView2 core = _webView.CoreWebView2;
             var collected = new Dictionary<string, CoreWebView2Cookie>(StringComparer.Ordinal);
 
@@ -282,11 +294,15 @@ internal sealed class SiplahLoginForm : Form
 
             SetStatus("Login terdeteksi. Menghubungkan akun ke aplikasi...");
 
-            string payload = JsonSerializer.Serialize(new Dictionary<string, object?>
+            var payloadData = new Dictionary<string, object?>
             {
-                ["code"] = _code,
                 ["cookies"] = payloadCookies,
-            });
+            };
+            if (_code is not null)
+            {
+                payloadData["code"] = _code;
+            }
+            string payload = JsonSerializer.Serialize(payloadData);
 
             using var request = new HttpRequestMessage(HttpMethod.Post, _endpoint)
             {
@@ -315,11 +331,26 @@ internal sealed class SiplahLoginForm : Form
                 return;
             }
 
+            if (response.IsSuccessStatusCode && string.Equals(status, "pending", StringComparison.OrdinalIgnoreCase))
+            {
+                _pendingCode = GetString(parsed, "code");
+                _claimToken = GetString(parsed, "claim_token");
+                if (!string.IsNullOrWhiteSpace(_pendingCode) && !string.IsNullOrWhiteSpace(_claimToken))
+                {
+                    _awaitingClaim = true;
+                    _pollTimer.Interval = 3000;
+                    Console.WriteLine("KODE PENGHUBUNG: " + _pendingCode);
+                    Console.WriteLine("Masukkan kode itu di halaman Integrasi SiPLah pada aplikasi SPJ BOSP.");
+                    SetStatus("Kode penghubung Anda: " + _pendingCode + " — masukkan kode ini di halaman Integrasi SiPLah. Jendela ini menunggu sampai kode diklaim.");
+                    return;
+                }
+            }
+
             if ((int)response.StatusCode == 422 || string.Equals(status, "invalid_code", StringComparison.OrdinalIgnoreCase))
             {
                 _resultCode = 2;
                 _pollTimer.Stop();
-                SetStatus(message ?? "Kode penghubung tidak valid atau sudah kedaluwarsa. Buat kode baru dari halaman Integrasi SiPLah.");
+                SetStatus(message ?? "Kode penghubung tidak valid atau sudah kedaluwarsa. Jalankan ulang helper untuk kode baru.");
                 return;
             }
 
@@ -341,6 +372,60 @@ internal sealed class SiplahLoginForm : Form
         {
             _polling = false;
         }
+    }
+
+    private async Task PollClaimStatusAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_claimToken))
+        {
+            return;
+        }
+
+        string payload = JsonSerializer.Serialize(new Dictionary<string, object?>
+        {
+            ["claim_token"] = _claimToken,
+        });
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, _server.TrimEnd('/') + "/siplah/helper/pending/status")
+        {
+            Content = new StringContent(payload, Encoding.UTF8, "application/json"),
+        };
+        request.Headers.Accept.ParseAdd("application/json");
+        request.Headers.TryAddWithoutValidation("User-Agent", "SPJ-BOSP-ARKASBridge/1.0");
+
+        using HttpResponseMessage response = await Http.SendAsync(request);
+        string body = await response.Content.ReadAsStringAsync();
+        JsonElement? parsed = TryParseJsonObject(body);
+        string? status = GetString(parsed, "status");
+
+        if (string.Equals(status, "claimed", StringComparison.OrdinalIgnoreCase))
+        {
+            _finished = true;
+            _resultCode = 0;
+            _pollTimer.Stop();
+            SetStatus("Berhasil. Akun SiPLah terhubung. Jendela akan ditutup...");
+            _closeTimer.Start();
+            return;
+        }
+
+        if (string.Equals(status, "expired", StringComparison.OrdinalIgnoreCase))
+        {
+            _resultCode = 2;
+            _pollTimer.Stop();
+            SetStatus("Kode penghubung kedaluwarsa sebelum dimasukkan di aplikasi. Tutup jendela ini lalu jalankan ulang helper untuk kode baru.");
+            return;
+        }
+
+        SetStatus("Kode penghubung Anda: " + _pendingCode + " — masukkan kode ini di halaman Integrasi SiPLah. Jendela ini menunggu sampai kode diklaim.");
+    }
+
+    private static string? GetString(JsonElement? parsed, string property)
+    {
+        return parsed is not null
+            && parsed.Value.TryGetProperty(property, out JsonElement element)
+            && element.ValueKind == JsonValueKind.String
+                ? element.GetString()
+                : null;
     }
 
     private void FailWith(string message, int resultCode)

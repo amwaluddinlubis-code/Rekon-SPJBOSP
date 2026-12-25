@@ -8,6 +8,7 @@ use App\Models\School;
 use App\Models\SiplahDocument;
 use App\Models\SiplahOrder;
 use App\Models\SiplahPairingCode;
+use App\Models\SiplahPendingSession;
 use App\Models\SiplahSession;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
@@ -16,6 +17,7 @@ use App\Services\Siplah\SiplahApiException;
 use App\Services\Siplah\SiplahDocumentService;
 use App\Services\Siplah\SiplahPairingException;
 use App\Services\Siplah\SiplahPairingService;
+use App\Services\Siplah\SiplahPendingSessionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Artisan;
@@ -192,10 +194,110 @@ class SiplahIntegrationTest extends TestCase
         $this->assertSame(0, SiplahSession::query()->count());
     }
 
+    public function test_reverse_pairing_pending_code_is_claimed_by_logged_in_operator_once(): void
+    {
+        Http::fake([
+            'https://siplah.tokoladang.co.id/api/buyer/profile' => Http::response([
+                'data' => ['name' => 'Bendahara SD Uji', 'email' => 'bendahara@example.test'],
+            ]),
+        ]);
+
+        $response = $this->postJson('/siplah/helper/pending', [
+            'cookies' => [
+                ['name' => 'api_siplah_session', 'value' => 'sesi-terbalik-rahasia', 'domain' => '.tokoladang.co.id', 'secure' => true, 'http_only' => true],
+                ['name' => 'XSRF-TOKEN', 'value' => 'xsrf%3Dterbalik', 'domain' => 'siplah.tokoladang.co.id'],
+            ],
+        ]);
+
+        $response->assertOk()->assertJson(['ok' => true, 'status' => 'pending']);
+        $response->assertDontSee('sesi-terbalik-rahasia');
+        $response->assertDontSee('bendahara@example.test');
+        $code = (string) $response->json('code');
+        $claimToken = (string) $response->json('claim_token');
+        $this->assertMatchesRegularExpression('/^[A-HJ-KM-NP-Z2-9]{4}-[A-HJ-KM-NP-Z2-9]{4}$/', $code);
+        $this->assertNotSame('', $claimToken);
+        $this->assertSame(0, SiplahSession::query()->count());
+        $this->assertStringNotContainsString('sesi-terbalik-rahasia', (string) DB::table('siplah_pending_sessions')->value('cookies'));
+        $this->assertArrayNotHasKey('cookies', SiplahPendingSession::query()->sole()->toArray());
+
+        $this->postJson('/siplah/helper/pending/status', ['claim_token' => $claimToken])
+            ->assertOk()->assertJson(['ok' => true, 'status' => 'pending']);
+
+        // Kode salah tidak mengklaim apa pun.
+        $this->actingAs($this->operator)
+            ->withoutMiddleware()
+            ->withSession($this->activeSession())
+            ->post('/siplah/klaim', ['code' => 'AAAA-AAAA'])
+            ->assertRedirect(route('siplah.index'))
+            ->assertSessionHas('error');
+        $this->assertSame(0, SiplahSession::query()->count());
+
+        // Klaim menerima huruf kecil tanpa tanda hubung.
+        $this->actingAs($this->operator)
+            ->withoutMiddleware()
+            ->withSession($this->activeSession())
+            ->post('/siplah/klaim', ['code' => strtolower(str_replace('-', '', $code))])
+            ->assertRedirect(route('siplah.index'))
+            ->assertSessionHas('success');
+
+        $session = SiplahSession::query()->sole();
+        $this->assertSame($this->operator->id, $session->user_id);
+        $this->assertTrue($session->isConnected());
+        $this->assertSame('Bendahara SD Uji', $session->account_name);
+        $this->assertStringNotContainsString('sesi-terbalik-rahasia', (string) DB::table('siplah_sessions')->value('cookies'));
+
+        $pending = SiplahPendingSession::query()->sole();
+        $this->assertNotNull($pending->claimed_at);
+        $this->assertSame($this->operator->id, $pending->claimed_by);
+        $this->assertNull(DB::table('siplah_pending_sessions')->value('cookies'));
+
+        $this->postJson('/siplah/helper/pending/status', ['claim_token' => $claimToken])
+            ->assertOk()->assertJson(['ok' => true, 'status' => 'claimed']);
+
+        // Kode yang sama tidak dapat diklaim dua kali.
+        $this->actingAs($this->operator)
+            ->withoutMiddleware()
+            ->withSession($this->activeSession())
+            ->post('/siplah/klaim', ['code' => $code])
+            ->assertRedirect(route('siplah.index'))
+            ->assertSessionHas('error');
+        $this->assertSame(1, SiplahSession::query()->count());
+    }
+
+    public function test_reverse_pairing_rejects_unauthenticated_cookie_and_expired_code(): void
+    {
+        Http::fake([
+            'https://siplah.tokoladang.co.id/api/buyer/profile' => Http::response(['message' => 'Unauthenticated'], 401),
+        ]);
+
+        $this->postJson('/siplah/helper/pending', [
+            'cookies' => [
+                ['name' => 'api_siplah_session', 'value' => 'belum-login', 'domain' => 'siplah.tokoladang.co.id'],
+            ],
+        ])->assertStatus(409)->assertJson(['ok' => false, 'status' => 'not_authenticated']);
+        $this->assertSame(0, SiplahPendingSession::query()->count());
+
+        $pending = app(SiplahPendingSessionService::class)->create([
+            ['name' => 'api_siplah_session', 'value' => 'sesi-kedaluwarsa', 'domain' => '.tokoladang.co.id'],
+        ], ['account_name' => 'Sekolah Uji']);
+        SiplahPendingSession::query()->update(['expires_at' => now()->subMinute()]);
+
+        $this->postJson('/siplah/helper/pending/status', ['claim_token' => $pending['claim_token']])
+            ->assertOk()->assertJson(['ok' => true, 'status' => 'expired']);
+
+        $this->actingAs($this->operator)
+            ->withoutMiddleware()
+            ->withSession($this->activeSession())
+            ->post('/siplah/klaim', ['code' => $pending['code']])
+            ->assertRedirect(route('siplah.index'))
+            ->assertSessionHas('error');
+        $this->assertSame(0, SiplahSession::query()->count());
+    }
+
     public function test_write_routes_require_operator_or_administrator_and_active_context(): void
     {
         $this->assertContains('operator-or-administrator', Route::getRoutes()->getByName('siplah.connect')->gatherMiddleware());
-        foreach (['siplah.disconnect', 'siplah.pull', 'siplah.refresh', 'siplah.link'] as $routeName) {
+        foreach (['siplah.disconnect', 'siplah.pull', 'siplah.refresh', 'siplah.link', 'siplah.claim'] as $routeName) {
             $route = Route::getRoutes()->getByName($routeName);
             $this->assertNotNull($route);
             $this->assertContains('operator-or-administrator', $route->gatherMiddleware(), $routeName.' tidak dibatasi operator/administrator.');

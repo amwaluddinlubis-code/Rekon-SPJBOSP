@@ -57,6 +57,14 @@ Route::post('/setup', [InitialSetupController::class, 'store'])->middleware('thr
 Route::post('/siplah/helper/session', [SiplahHelperController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('siplah.helper.session');
+// Pairing terbalik: helper login dulu lalu menitipkan sesi; kode pendek yang
+// ditampilkan helper diklaim pengguna dari halaman Integrasi SiPLah.
+Route::post('/siplah/helper/pending', [SiplahHelperController::class, 'pending'])
+    ->middleware('throttle:10,1')
+    ->name('siplah.helper.pending');
+Route::post('/siplah/helper/pending/status', [SiplahHelperController::class, 'pendingStatus'])
+    ->middleware('throttle:60,1')
+    ->name('siplah.helper.pending.status');
 Route::middleware('guest')->group(function () {
     Route::get('/masuk', [LoginController::class, 'create'])->name('login');
     Route::post('/masuk', [LoginController::class, 'store'])->middleware('throttle:5,1')->name('login.store');
@@ -271,6 +279,7 @@ Route::middleware('auth')->group(function () {
             ->name('siplah.documents.bundle');
         Route::middleware('operator-or-administrator')->group(function () {
             Route::post('/siplah/hubungkan', [SiplahController::class, 'connect'])->middleware('throttle:6,1')->name('siplah.connect');
+            Route::post('/siplah/klaim', [SiplahController::class, 'claim'])->middleware('throttle:10,1')->name('siplah.claim');
             Route::post('/siplah/putuskan', [SiplahController::class, 'disconnect'])->middleware('throttle:6,1')->name('siplah.disconnect');
             Route::post('/siplah/tarik', [SiplahController::class, 'pull'])->middleware('throttle:6,1')->name('siplah.pull');
             Route::post('/siplah/{orderId}/segarkan', [SiplahController::class, 'refresh'])

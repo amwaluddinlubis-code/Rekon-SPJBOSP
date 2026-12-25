@@ -12,8 +12,10 @@ use App\Services\Siplah\SiplahDocumentService;
 use App\Services\Siplah\SiplahLinkException;
 use App\Services\Siplah\SiplahOrderNormalizer;
 use App\Services\Siplah\SiplahOverlayService;
+use App\Services\Siplah\SiplahPairingException;
 use App\Services\Siplah\SiplahPairingService;
 use App\Services\Siplah\SiplahPdfBundleService;
+use App\Services\Siplah\SiplahPendingSessionService;
 use App\Services\Siplah\SiplahSessionExpiredException;
 use App\Services\Siplah\SiplahSyncService;
 use App\Support\ActiveSpjContext;
@@ -79,6 +81,30 @@ class SiplahController
             'expires_at' => $result['expires_at']->toIso8601String(),
             'expires_at_label' => $result['expires_at']->timezone(config('app.timezone'))->translatedFormat('d F Y H:i'),
         ]);
+    }
+
+    /**
+     * Pairing terbalik: klaim sesi yang dititipkan helper dengan kode pendek
+     * yang ditampilkan jendela helper sesudah login SiPLah selesai.
+     */
+    public function claim(Request $request, SiplahPendingSessionService $pendingSessions): RedirectResponse
+    {
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:32'],
+        ]);
+
+        try {
+            $session = $pendingSessions->claim($request->user(), $data['code']);
+        } catch (SiplahPairingException $exception) {
+            return redirect()->route('siplah.index')->with('error', $exception->getMessage());
+        }
+
+        $account = $session->account_name ?: 'Akun SiPLah';
+
+        return redirect()->route('siplah.index')->with(
+            'success',
+            $account.' berhasil terhubung. Tarik pesanan untuk mengisi salinan lokal.'
+        );
     }
 
     public function disconnect(Request $request): RedirectResponse

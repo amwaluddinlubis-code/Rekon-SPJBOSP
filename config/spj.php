@@ -10,6 +10,7 @@ return [
         'timeout' => (int) env('SPJ_SIPLAH_TIMEOUT', 20),
         'max_pull_pages' => (int) env('SPJ_SIPLAH_MAX_PULL_PAGES', 10),
         'pairing_ttl_minutes' => (int) env('SPJ_SIPLAH_PAIRING_TTL_MINUTES', 10),
+        'pending_ttl_minutes' => (int) env('SPJ_SIPLAH_PENDING_TTL_MINUTES', 10),
         'detail_refresh_minutes' => (int) env('SPJ_SIPLAH_DETAIL_REFRESH_MINUTES', 10),
     ],
     'xlsx_pdf_renderer' => env('SPJ_XLSX_PDF_RENDERER', 'libreoffice'),

@@ -25,12 +25,12 @@ internal static class Program
             {
                 parsed.TryGetValue("server", out var server);
                 parsed.TryGetValue("code", out var code);
-                if (string.IsNullOrWhiteSpace(server) || string.IsNullOrWhiteSpace(code))
+                if (string.IsNullOrWhiteSpace(server))
                 {
-                    return Fail("Command siplah-login membutuhkan --server dan --code.");
+                    return Fail("Command siplah-login membutuhkan --server. Tanpa --code, helper memakai pairing terbalik: kode pendek ditampilkan sesudah login untuk dimasukkan di aplikasi.");
                 }
 #if SIPLAH_WEBVIEW
-                return SiplahLoginForm.Run(server.Trim(), code.Trim());
+                return SiplahLoginForm.Run(server.Trim(), string.IsNullOrWhiteSpace(code) ? null : code.Trim());
 #else
                 return Fail("Command siplah-login hanya tersedia pada build Windows ARKASBridge.");
 #endif

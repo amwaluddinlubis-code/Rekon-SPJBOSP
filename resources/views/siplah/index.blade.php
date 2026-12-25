@@ -87,13 +87,27 @@
                             </form>
                         </div>
                     @else
-                        <form method="POST" action="{{ route('siplah.connect') }}" class="space-y-4">
-                            @csrf
-                            <p class="text-sm leading-6 text-[var(--ui-fg-muted)]">Klik tombol di bawah untuk membuat kode penghubung sekali pakai, lalu jalankan perintah <code class="rounded bg-[var(--ui-surface-soft)] px-1.5 py-0.5 font-mono text-xs">ARKASBridge.exe --command siplah-login</code> di komputer yang memiliki koneksi ke SiPLah.</p>
-                            <div class="ui-form-actions">
-                                <x-ui.button type="submit" icon="lock">Hubungkan Akun SiPLah</x-ui.button>
-                            </div>
-                        </form>
+                        <div class="space-y-4">
+                            <ol class="list-decimal space-y-2 pl-5 text-sm leading-6 text-[var(--ui-fg-muted)]">
+                                <li>Jalankan helper di komputer ini: <code class="rounded bg-[var(--ui-surface-soft)] px-1.5 py-0.5 font-mono text-xs">ARKASBridge.exe --command siplah-login --server "{{ rtrim(url('/'), '/') }}"</code></li>
+                                <li>Masuk ke akun SiPLah di jendela resmi yang terbuka.</li>
+                                <li>Sesudah login, helper menampilkan kode pendek. Masukkan kode itu di bawah ini untuk menghubungkan akun ke pengguna Anda.</li>
+                            </ol>
+                            <form method="POST" action="{{ route('siplah.claim') }}" class="space-y-4">
+                                @csrf
+                                <x-ui.field label="Kode dari helper" for="claim-code" hint="Delapan karakter yang ditampilkan jendela helper, misalnya ABCD-EFGH. Kode berlaku 10 menit sejak tampil dan hanya dapat dipakai sekali.">
+                                    <x-ui.input id="claim-code" name="code" :value="old('code')" placeholder="ABCD-EFGH" autocomplete="off" class="font-mono uppercase" />
+                                </x-ui.field>
+                                <div class="ui-form-actions">
+                                    <x-ui.button type="submit" icon="lock">Hubungkan dengan Kode</x-ui.button>
+                                </div>
+                            </form>
+                            <form method="POST" action="{{ route('siplah.connect') }}" class="border-t border-[var(--ui-line)] pt-4">
+                                @csrf
+                                <p class="mb-3 text-xs leading-5 text-[var(--ui-fg-muted)]">Cara lama: buat kode penghubung dari aplikasi ini, lalu jalankan perintah berkode yang ditampilkan.</p>
+                                <x-ui.button type="submit" variant="secondary">Buat Kode Penghubung</x-ui.button>
+                            </form>
+                        </div>
                     @endif
                 </x-ui.form-section>
 

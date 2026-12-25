@@ -195,9 +195,9 @@ Integrasi berikut sudah diimplementasikan dan terverifikasi lewat focused regres
 
 ### Alur yang disetujui
 
-1. Di halaman **Integrasi SiPLah** (`/siplah`), operator/administrator membuat kode penghubung sekali pakai (hash SHA-256 disimpan, TTL default 10 menit) dan menjalankan perintah helper lokal:
-   `ARKASBridge.exe --command siplah-login --server "<url-aplikasi>" --code "<kode>"`.
-2. Helper WebView2 (`bridge/src/ARKASBridge/SiplahLoginForm.cs`, target `net10.0-windows`) membuka halaman login resmi `https://siplah.tokoladang.co.id/login`. Pengguna mengisi kredensial/OTP/kode autentikator hanya di halaman resmi SiPLah. Helper tidak membaca form atau menyimpan kredensial; ia hanya memantau `CoreWebView2.CookieManager` untuk dua cookie allowlist (`api_siplah_session`, `XSRF-TOKEN`) pada domain `tokoladang.co.id` dan mengirim JSON ke `POST /siplah/helper/session`.
+1. Jalan utama adalah **pairing terbalik**: operator/administrator menjalankan helper lokal tanpa kode,
+   `ARKASBridge.exe --command siplah-login --server "<url-aplikasi>"`, login di jendela resmi, lalu helper menampilkan kode pendek 8 karakter (`XXXX-XXXX`, alfabet tanpa I/L/O/0/1) yang dimasukkan pengguna di halaman **Integrasi SiPLah** (`/siplah`, `POST /siplah/klaim`) untuk mengklaim sesi. Kode hanya lahir sesudah login selesai (TTL default 10 menit sejak tampil), hash SHA-256-nya disimpan di `siplah_pending_sessions` bersama cookie terenkripsi dan hash claim token untuk polling status helper; klaim mengikat sesi ke pengguna aplikasi yang sedang login dan menghapus cookie pending. Cara lama tetap tersedia sebagai cadangan: membuat kode penghubung sekali pakai dari aplikasi lalu menjalankan helper dengan `--code "<kode>"`.
+2. Helper WebView2 (`bridge/src/ARKASBridge/SiplahLoginForm.cs`, target `net10.0-windows`) membuka halaman login resmi `https://siplah.tokoladang.co.id/login`. Pengguna mengisi kredensial/OTP/kode autentikator hanya di halaman resmi SiPLah. Helper tidak membaca form atau menyimpan kredensial; ia hanya memantau `CoreWebView2.CookieManager` untuk dua cookie allowlist (`api_siplah_session`, `XSRF-TOKEN`) pada domain `tokoladang.co.id` dan mengirim JSON ke `POST /siplah/helper/pending` (pairing terbalik) atau `POST /siplah/helper/session` (cara lama berkode).
 3. Endpoint helper (tanpa auth sesi, dikecualikan CSRF, throttle 10/menit) memvalidasi pairing code, cookie allowlist, dan memverifikasi `GET /buyer/profile` ke API resmi. Bila berhasil, cookie disimpan terenkripsi (`encrypted:array`) pada `siplah_sessions` per pengguna dan kode dikonsumsi. Bila belum login (401), kode tidak dikonsumsi dan helper mencoba lagi.
 4. Server memakai `SiplahApiClient` dengan cookie tersimpan (`Cookie` + `X-XSRF-TOKEN` = `urldecode(XSRF-TOKEN)`), tanpa redirect; 419 memicu refresh `/public/csrf-cookie` lalu retry sekali; 401/419/3xx menandai sesi `EXPIRED` dan menghapus cookie. Cookie tidak pernah dikirim ke browser.
 5. **Tarik Pesanan** (`POST /siplah/tarik`) memanggil `GET /buyer/orders` (filter `q`, `status`, `date_from`, `date_to`, paginasi 10/halaman hingga `max_pull_pages`), menormalkan status melalui peta kunci→label, dan melakukan upsert ke `siplah_orders` per `(school_id, siplah_order_id)`. Hanya ringkasan yang diperbarui; detail yang sudah tersimpan tidak dihapus.
@@ -211,6 +211,8 @@ Integrasi berikut sudah diimplementasikan dan terverifikasi lewat focused regres
 siplah_sessions        user_id unik, cookies terenkripsi (hidden), status CONNECTED/EXPIRED,
                        account_name/email, connected_at, last_used_at, last_error
 siplah_pairing_codes   user_id, code_hash (SHA-256 unik), expires_at, consumed_at
+siplah_pending_sessions code_hash + claim_token_hash (SHA-256 unik), cookies terenkripsi,
+                       account_name/email, expires_at, claimed_at, claimed_by
 siplah_orders          school_id, siplah_order_id, order_no, order_date, status_key/label,
                        merchant/marketplace, total/tax/shipping, summary, detail,
                        detail_synced_at, last_synced_at, linked_transaction_id/at/by
@@ -219,11 +221,11 @@ siplah_documents       order_id, slug, status CACHED, file_path, mime_type, file
 
 ### Konfigurasi (`config/spj.php` → `siplah`)
 
-`api_base` (`SPJ_SIPLAH_API_BASE`, default `https://siplah.tokoladang.co.id/api`), `document_base` (`SPJ_SIPLAH_DOCUMENT_BASE`, default `https://api-siplah.tokoladang.co.id`), `allowed_document_hosts`, `timeout`, `max_pull_pages`, `pairing_ttl_minutes`, `detail_refresh_minutes`.
+`api_base` (`SPJ_SIPLAH_API_BASE`, default `https://siplah.tokoladang.co.id/api`), `document_base` (`SPJ_SIPLAH_DOCUMENT_BASE`, default `https://api-siplah.tokoladang.co.id`), `allowed_document_hosts`, `timeout`, `max_pull_pages`, `pairing_ttl_minutes`, `pending_ttl_minutes`, `detail_refresh_minutes`.
 
 ### Route
 
-Baca: `GET /siplah` (`siplah.index`), `GET /siplah/{orderId}` (`siplah.show`), `GET /siplah/{orderId}/dokumen/{slug}` (`siplah.documents.show`), `GET /siplah/{orderId}/paket-pdf` (`siplah.documents.bundle`, throttle 30/menit). Tulis (operator/administrator): `POST /siplah/hubungkan` (`siplah.connect`), `POST /siplah/putuskan` (`siplah.disconnect`), `POST /siplah/tarik` (`siplah.pull`), `POST /siplah/{orderId}/segarkan` (`siplah.refresh`), `POST /siplah/{orderId}/tautkan` (`siplah.link`). Helper: `POST /siplah/helper/session` (`siplah.helper.session`, tanpa auth, CSRF-exempt, throttle 10/menit).
+Baca: `GET /siplah` (`siplah.index`), `GET /siplah/{orderId}` (`siplah.show`), `GET /siplah/{orderId}/dokumen/{slug}` (`siplah.documents.show`), `GET /siplah/{orderId}/paket-pdf` (`siplah.documents.bundle`, throttle 30/menit). Tulis (operator/administrator): `POST /siplah/klaim` (`siplah.claim`, pairing terbalik), `POST /siplah/hubungkan` (`siplah.connect`), `POST /siplah/putuskan` (`siplah.disconnect`), `POST /siplah/tarik` (`siplah.pull`), `POST /siplah/{orderId}/segarkan` (`siplah.refresh`), `POST /siplah/{orderId}/tautkan` (`siplah.link`). Helper: `POST /siplah/helper/pending` + `POST /siplah/helper/pending/status` (pairing terbalik) dan `POST /siplah/helper/session` (cara lama), semuanya tanpa auth sesi, CSRF-exempt, throttle 10/menit (status 60/menit untuk polling helper).
 
 ### Evidence dan RVR
 

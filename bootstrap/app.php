@@ -22,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Endpoint helper lokal diautentikasi pairing code sekali pakai, bukan sesi cookie pengguna.
         $middleware->validateCsrfTokens(except: [
             'siplah/helper/session',
+            'siplah/helper/pending',
+            'siplah/helper/pending/status',
         ]);
         $middleware->alias([
             'active-year' => EnsureActiveFiscalYear::class,
