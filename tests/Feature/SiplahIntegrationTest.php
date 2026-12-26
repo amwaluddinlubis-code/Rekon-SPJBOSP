@@ -1193,6 +1193,35 @@ class SiplahIntegrationTest extends TestCase
             ->assertDontSee('SIPL-2026-901');
     }
 
+    public function test_linked_order_links_to_transaction_and_back(): void
+    {
+        $order = $this->createOrder($this->school->id, 951, 'SIPL-2026-951', [
+            'linked_transaction_id' => 4242,
+            'linked_at' => now(),
+            'linked_by' => $this->operator->id,
+        ]);
+
+        $this->actingAs($this->operator)
+            ->withoutMiddleware()
+            ->withSession($this->activeSession())
+            ->get(route('siplah.index'))
+            ->assertOk()
+            ->assertSee(route('transactions.show', 4242), false);
+
+        $this->actingAs($this->operator)
+            ->withoutMiddleware()
+            ->withSession($this->activeSession())
+            ->get(route('siplah.show', ['orderId' => $order->id]))
+            ->assertOk()
+            ->assertSee(route('transactions.show', 4242), false);
+
+        // Arah sebaliknya: header detail transaksi memuat tautan ke
+        // rincian pesanan SiPLah tertaut.
+        $header = file_get_contents(resource_path('views/transactions/partials/detail/overview-header.blade.php'));
+        $this->assertStringContainsString("route('siplah.show'", $header);
+        $this->assertStringContainsString('linked_transaction_id', $header);
+    }
+
     private function createOrder(int $schoolId, int $siplahId, string $orderNo, array $overrides = []): SiplahOrder
     {
         return SiplahOrder::query()->create(array_merge([

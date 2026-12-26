@@ -211,7 +211,7 @@
                             <td class="whitespace-nowrap text-right align-top text-[13px] font-semibold tabular-nums">Rp {{ number_format((float) $order->total_price, 0, ',', '.') }}</td>
                             <td class="whitespace-nowrap align-top text-xs">
                                 @if ($order->linked_transaction_id)
-                                    <span class="font-semibold text-emerald-700">Tertaut ke transaksi #{{ $order->linked_transaction_id }}</span>
+                                    <a href="{{ route('transactions.show', $order->linked_transaction_id) }}" class="font-semibold text-emerald-700 hover:underline" title="Buka transaksi tertaut">Tertaut ke transaksi #{{ $order->linked_transaction_id }} ↗</a>
                                 @else
                                     <span class="text-[var(--ui-fg-muted)]">Belum ditautkan</span>
                                 @endif

@@ -104,7 +104,7 @@
                 @else
                     @if ($linkedId)
                         <x-ui.alert type="success" title="Sudah tertaut">
-                            <p>Pesanan ini tertaut ke transaksi #{{ $linkedId }}{{ $order->linked_by ? ' oleh pengguna #' . $order->linked_by : '' }}. Memilih transaksi lain akan memperbarui tautan dan overlay SiPLah pada transaksi tersebut.</p>
+                            <p>Pesanan ini tertaut ke <a href="{{ route('transactions.show', $linkedId) }}" class="font-bold underline">transaksi #{{ $linkedId }} ↗</a>{{ $order->linked_by ? ' oleh pengguna #' . $order->linked_by : '' }}. Memilih transaksi lain akan memperbarui tautan dan overlay SiPLah pada transaksi tersebut.</p>
                         </x-ui.alert>
                     @endif
 

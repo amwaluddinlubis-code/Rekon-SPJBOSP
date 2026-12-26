@@ -42,6 +42,19 @@
             <x-ui.status-badge status="REQUIRES_RECONCILIATION" />
         @endif
 
+        @php
+            $linkedSiplahOrder = \App\Models\SiplahOrder::query()
+                ->where('linked_transaction_id', $transaction->id)
+                ->first();
+        @endphp
+        @if ($linkedSiplahOrder)
+            <a href="{{ route('siplah.show', ['orderId' => $linkedSiplahOrder->id]) }}"
+                class="ui-btn ui-btn-secondary !px-4 !py-2 !text-sm"
+                title="Buka rincian pesanan SiPLah tertaut">
+                Pesanan SiPLah {{ $linkedSiplahOrder->order_no }} ↗
+            </a>
+        @endif
+
         @if ($transaction->spjPackage)
             <x-ui.status-badge :status="$transaction->spjPackage->status" :label="'SPJ · '.$transaction->spjPackage->status" />
             <a href="{{ route('spj.index', ['tab' => 'paket', 'package_id' => $transaction->spjPackage->id]) }}"
