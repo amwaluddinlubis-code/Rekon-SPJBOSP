@@ -409,14 +409,14 @@ const initializeScrollToTop = () => {
     // tengah bawah menutupi baris aksi terakhir pada daftar panjang
     // (terbukti menutupi link "Cetak" pada /laporan-periode). Bentuk
     // ikon-saja juga mengecilkan area yang menutupi konten.
-    button.className = 'ui-btn ui-btn-secondary fixed bottom-5 right-5 z-40 hidden h-12 w-12 place-items-center !rounded-full shadow-lg ring-1 ring-black/10 backdrop-blur transition hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 active:translate-y-0';
+    button.className = 'ui-btn ui-btn-secondary fixed bottom-4 right-4 z-40 hidden h-10 w-10 opacity-80 hover:opacity-100 place-items-center !rounded-full shadow-lg ring-1 ring-black/10 backdrop-blur transition hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 active:translate-y-0';
     button.setAttribute('aria-label', 'Kembali ke atas halaman');
     button.setAttribute('title', 'Kembali ke atas');
     button.innerHTML = '<svg aria-hidden="true" class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-7 7 7-7 7 7" /></svg>';
 
     const update = () => {
-        button.classList.toggle('hidden', window.scrollY <= 320);
-        button.classList.toggle('grid', window.scrollY > 320);
+        button.classList.toggle('hidden', window.scrollY <= 600);
+        button.classList.toggle('grid', window.scrollY > 600);
     };
 
     button.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));

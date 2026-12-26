@@ -80,3 +80,39 @@ html[data-ui-appearance='dark'] body .ui-btn-ghost:hover,
 .dark body .ui-btn-ghost:hover {
     color: #5eead4;
 }
+
+/* Audit GUI 26 Des 2026 */
+html body .ui-segment-group {
+    gap: .35rem;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+html body .ui-segment-group > button,
+html body .ui-segment-group > a {
+    border: 1px solid var(--ui-btn-border);
+    border-radius: 999px;
+    background: var(--ui-component-surface, #fff);
+    box-shadow: var(--ui-btn-shadow);
+    font-weight: 700;
+    color: var(--ui-teal);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+html body .ui-segment-group > button:hover,
+html body .ui-segment-group > a:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--ui-btn-shadow-hover);
+}
+
+html body .ui-segment-group > button[aria-pressed='true'],
+html body .ui-segment-group > a[aria-current='page'] {
+    background: var(--ui-teal);
+    border-color: var(--ui-teal);
+    color: #fff;
+}
+
+#app-scroll-to-top {
+    padding: 0;
+}

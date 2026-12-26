@@ -200,20 +200,20 @@
                             </td>
                             <td class="whitespace-nowrap align-top text-[13px]">{{ $order->order_date?->translatedFormat('d M Y') ?: '-' }}</td>
                             <td class="align-top text-[13px]">
-                                <span class="font-medium">{{ $order->merchant_name ?: '-' }}</span>
+                                <span class="block max-w-56 truncate font-medium" title="{{ $order->merchant_name }}">{{ $order->merchant_name ?: '-' }}</span>
                                 @if ($order->marketplace_name)
                                     <span class="mt-0.5 block text-xs text-[var(--ui-fg-muted)]">{{ $order->marketplace_name }}</span>
                                 @endif
                             </td>
                             <td class="align-top text-[13px]">
-                                <span class="inline-flex rounded-full bg-[var(--ui-surface-soft)] px-2.5 py-1 text-xs font-semibold">{{ $order->status_label ?: ($order->status_key ?: '-') }}</span>
+                                <span class="inline-flex whitespace-nowrap rounded-full bg-[var(--ui-surface-soft)] px-2.5 py-1 text-[11px] font-semibold">{{ $order->status_label ?: ($order->status_key ?: '-') }}</span>
                             </td>
                             <td class="whitespace-nowrap text-right align-top text-[13px] font-semibold tabular-nums">Rp {{ number_format((float) $order->total_price, 0, ',', '.') }}</td>
                             <td class="whitespace-nowrap align-top text-xs">
                                 @if ($order->linked_transaction_id)
-                                    <a href="{{ route('transactions.show', $order->linked_transaction_id) }}" class="font-semibold text-emerald-700 hover:underline" title="Buka transaksi tertaut">Tertaut ke transaksi #{{ $order->linked_transaction_id }} ↗</a>
+                                    <a href="{{ route('transactions.show', $order->linked_transaction_id) }}" class="font-semibold text-teal-700 underline decoration-teal-300 underline-offset-2 hover:text-teal-900" title="Buka transaksi tertaut">Tertaut ke transaksi #{{ $order->linked_transaction_id }} ↗</a>
                                 @else
-                                    <span class="text-[var(--ui-fg-muted)]">Belum ditautkan</span>
+                                    <span class="font-medium text-slate-600 dark:text-slate-300">Belum ditautkan</span>
                                 @endif
                             </td>
                             <td class="align-top text-center">
@@ -223,7 +223,7 @@
                                         <form method="POST" action="{{ route('siplah.destroy-order', ['orderId' => $order->id]) }}"
                                             data-confirm="Hapus pesanan {{ $order->order_no }} beserta dokumen ter-cache-nya dari salinan lokal? Data di SiPLah tidak terpengaruh dan pesanan dapat ditarik lagi.">
                                             @csrf
-                                            <x-ui.button type="submit" variant="danger">Hapus</x-ui.button>
+                                            <x-ui.button type="submit" variant="danger" class="!bg-rose-50 !text-rose-700 dark:!bg-rose-950">Hapus</x-ui.button>
                                         </form>
                                     @endif
                                 </div>
