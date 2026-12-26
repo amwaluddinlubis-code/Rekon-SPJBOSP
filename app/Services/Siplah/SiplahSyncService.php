@@ -99,7 +99,17 @@ class SiplahSyncService
         $detailFailed = 0;
         $detailLimit = max(0, (int) config('spj.siplah.detail_fill_limit', 200));
 
+        $detailDelayMs = max(0, (int) config('spj.siplah.detail_fill_delay_ms', 250));
+        $firstDetail = true;
+
         foreach (array_slice($missingMerchant, 0, $detailLimit, true) as $order) {
+            // Jeda antarpermintaan detail: tarikan besar yang menembak
+            // detail beruntun tanpa jeda memicu penolakan 403 upstream.
+            if (! $firstDetail && $detailDelayMs > 0) {
+                usleep($detailDelayMs * 1000);
+            }
+            $firstDetail = false;
+
             try {
                 $refreshed = $this->refreshDetail($order, $session);
                 if (filled($refreshed->merchant_name)) {
@@ -110,8 +120,16 @@ class SiplahSyncService
             } catch (SiplahSessionExpiredException) {
                 $detailFailed++;
                 break;
-            } catch (SiplahApiException) {
+            } catch (SiplahApiException $exception) {
                 $detailFailed++;
+
+                // 403/429 berarti upstream menolak laju permintaan;
+                // berhenti melengkapi sisanya daripada memperparah
+                // penolakan. Penarikan berikutnya melanjutkan yang
+                // masih kosong.
+                if (in_array($exception->upstreamStatus(), [403, 429], true)) {
+                    break;
+                }
             }
         }
 

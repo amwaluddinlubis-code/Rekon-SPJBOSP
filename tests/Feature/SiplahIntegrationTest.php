@@ -511,6 +511,49 @@ class SiplahIntegrationTest extends TestCase
         $this->assertNull($unfilled->merchant_name);
     }
 
+    public function test_pull_stops_detail_fill_on_upstream_403(): void
+    {
+        $this->connectSession($this->operator);
+        config(['spj.siplah.detail_fill_delay_ms' => 0]);
+        $detailCalls = 0;
+
+        Http::preventStrayRequests();
+        Http::fake(function (HttpRequest $request) use (&$detailCalls) {
+            $url = $request->url();
+
+            if (str_contains($url, '/details')) {
+                $detailCalls++;
+
+                return Http::response(['message' => 'Forbidden'], 403);
+            }
+
+            if (str_contains($url, '/buyer/orders')) {
+                return Http::response([
+                    'data' => [
+                        ['id' => 701, 'order_no' => 'SIPL-2026-701', 'order_date' => '2026-12-02', 'purchase_status' => 'paid', 'total_price' => 100000],
+                        ['id' => 702, 'order_no' => 'SIPL-2026-702', 'order_date' => '2026-12-02', 'purchase_status' => 'paid', 'total_price' => 200000],
+                        ['id' => 703, 'order_no' => 'SIPL-2026-703', 'order_date' => '2026-12-02', 'purchase_status' => 'paid', 'total_price' => 300000],
+                    ],
+                    'last_page' => 1,
+                    'per_page' => 10,
+                ]);
+            }
+
+            return Http::response([], 404);
+        });
+
+        $this->actingAs($this->operator)
+            ->withoutMiddleware()
+            ->withSession($this->activeSession())
+            ->post(route('siplah.pull'))
+            ->assertRedirect(route('siplah.index'));
+
+        // Penolakan 403 menghentikan pelengkapan sisanya, bukan
+        // menembak detail berikutnya beruntun.
+        $this->assertSame(1, $detailCalls);
+        $this->assertSame(3, SiplahOrder::query()->whereNull('merchant_name')->count());
+    }
+
     public function test_pull_refreshes_missing_xsrf_cookie_before_calling_orders(): void
     {
         $this->connectSession($this->operator, [
