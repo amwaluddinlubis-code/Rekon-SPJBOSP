@@ -11,14 +11,14 @@
         };
     @endphp
 
-    <div class="space-y-6">
+    <div class="space-y-4">
         <x-page-header
             title="Integrasi SiPLah"
             subtitle="Tarik pesanan dari akun SiPLah yang terhubung, simpan salinannya untuk dibuka saat offline, lalu tautkan ke transaksi BKU/ARKAS yang sudah ada."
             kicker="Data & Integrasi"
             icon="sync"
         >
-            <div class="grid divide-y divide-[var(--ui-line)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+            <div class="grid divide-y divide-[var(--ui-line)] sm:grid-cols-3 xl:grid-cols-6 sm:divide-x sm:divide-y-0">
                 <x-stat-item
                     label="Akun SiPLah"
                     :value="$statusBadge['label']"
@@ -40,6 +40,20 @@
                     hint="Berkas PDF/gambar tersimpan"
                     icon="archive"
                     icon-class="text-emerald-700"
+                />
+                <x-stat-item
+                    label="Nilai Pesanan"
+                    value="Rp {{ number_format($totalValue, 0, ',', '.') }}"
+                    hint="Total salinan lokal"
+                    icon="document"
+                    icon-class="text-sky-700"
+                />
+                <x-stat-item
+                    label="Tertaut"
+                    :value="number_format($linkedOrders, 0, ',', '.').' / '.number_format($totalOrders, 0, ',', '.')"
+                    :hint="$missingMerchant > 0 ? $missingMerchant.' penyedia belum terisi' : 'Semua penyedia terisi'"
+                    icon="check"
+                    :icon-class="$missingMerchant > 0 ? 'text-amber-700' : 'text-emerald-700'"
                 />
                 <x-stat-item
                     label="Tarik Terakhir"
@@ -66,7 +80,7 @@
         @endif
 
         @if ($canManage)
-            <section class="grid gap-6 lg:grid-cols-2 lg:items-start">
+            <section class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:items-start">
                 <x-ui.form-section title="Akun SiPLah" description="Koneksi memakai halaman login resmi SiPLah melalui helper lokal; cookie sesi disimpan terenkripsi di server dan tidak pernah ditampilkan ke browser.">
                     @if ($connected)
                         <div class="space-y-4">
@@ -112,9 +126,9 @@
                 </x-ui.form-section>
 
                 <x-ui.form-section title="Tarik Pesanan" description="Menarik daftar pesanan dari API resmi SiPLah memakai sesi akun yang terhubung. Data yang sudah tersimpan tidak dihapus bila tidak muncul dalam filter.">
-                    <form method="POST" action="{{ route('siplah.pull') }}" class="space-y-4">
+                    <form method="POST" action="{{ route('siplah.pull') }}" class="space-y-3">
                         @csrf
-                        <div class="grid gap-4 sm:grid-cols-2">
+                        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                             <x-ui.field label="Kata kunci" for="pull-q" hint="Nomor pesanan atau nama penyedia (opsional).">
                                 <x-ui.input id="pull-q" name="q" :value="old('q', $q)" placeholder="Cari pesanan" />
                             </x-ui.field>
@@ -127,10 +141,10 @@
                                 </x-ui.select>
                             </x-ui.field>
                             <x-ui.field label="Tanggal dari" for="pull-date-from">
-                                <x-ui.input id="pull-date-from" type="date" name="date_from" :value="old('date_from')" />
+                                <x-ui.input id="pull-date-from" type="date" name="date_from" :value="old('date_from', $dateFrom)" />
                             </x-ui.field>
                             <x-ui.field label="Tanggal sampai" for="pull-date-to">
-                                <x-ui.input id="pull-date-to" type="date" name="date_to" :value="old('date_to')" />
+                                <x-ui.input id="pull-date-to" type="date" name="date_to" :value="old('date_to', $dateTo)" />
                             </x-ui.field>
                         </div>
                         @if ($connected)
@@ -147,40 +161,78 @@
             <x-ui.alert type="info">Peran Anda hanya dapat melihat salinan pesanan dan dokumen SiPLah yang sudah tersimpan. Aksi menghubungkan akun, menarik pesanan, dan menautkan transaksi membutuhkan peran operator atau administrator.</x-ui.alert>
         @endif
 
-        @if ($canManage)
-            <x-ui.danger-zone title="Hapus Data Tarikan SiPLah" description="Menghapus seluruh salinan lokal pesanan dan dokumen ter-cache untuk sekolah aktif, misalnya sesudah menarik dari akun yang salah. Koneksi akun SiPLah tidak diputuskan dan data di SiPLah tidak terpengaruh. Pesanan yang sudah tertaut ke transaksi SPJ dipertahankan.">
-                <form method="POST" action="{{ route('siplah.destroy-data') }}"
-                    data-confirm="Hapus semua data tarikan SiPLah sekolah ini dari salinan lokal? Pesanan yang belum tertaut beserta dokumen ter-cache-nya akan dihapus permanen dari aplikasi ini.">
-                    @csrf
-                    <x-ui.button type="submit" variant="danger">Hapus Semua Data Tarikan</x-ui.button>
-                </form>
-            </x-ui.danger-zone>
+        @if ($canManage && $totalOrders > 0)
+            <details class="rounded-2xl border border-rose-200 bg-rose-50/60 px-4 py-3 dark:border-rose-900 dark:bg-rose-950/30">
+                <summary class="cursor-pointer text-sm font-bold text-rose-800 dark:text-rose-200">Hapus Data Tarikan SiPLah</summary>
+                <div class="mt-3 flex flex-wrap items-center gap-3">
+                    <p class="min-w-64 flex-1 text-xs leading-5 text-[var(--ui-fg-muted)]">Menghapus salinan lokal pesanan dan dokumen ter-cache sekolah aktif, misalnya sesudah menarik dari akun yang salah. Koneksi akun tidak diputuskan, data di SiPLah tidak terpengaruh, dan pesanan yang sudah tertaut ke transaksi SPJ dipertahankan.</p>
+                    <form method="POST" action="{{ route('siplah.destroy-data') }}"
+                        data-confirm="Hapus semua data tarikan SiPLah sekolah ini dari salinan lokal? Pesanan yang belum tertaut beserta dokumen ter-cache-nya akan dihapus permanen dari aplikasi ini.">
+                        @csrf
+                        <x-ui.button type="submit" variant="danger">Hapus Semua Data Tarikan</x-ui.button>
+                    </form>
+                </div>
+            </details>
         @endif
 
         <section class="overflow-hidden rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] shadow">
-            <div class="border-b border-[var(--ui-line)] px-5 py-4 sm:px-6">
-                <form method="GET" action="{{ route('siplah.index') }}" class="flex flex-wrap items-end gap-3">
-                    <div class="min-w-[12rem] flex-1">
-                        <label class="ui-field-label block text-sm font-semibold" for="filter-q">Cari pesanan tersimpan</label>
+            <div class="border-b border-[var(--ui-line)] px-4 py-3">
+                <form method="GET" action="{{ route('siplah.index') }}" class="flex flex-wrap items-end gap-2">
+                    <div class="min-w-48 flex-1">
+                        <label class="ui-field-label block text-xs font-semibold" for="filter-q">Cari pesanan</label>
                         <input id="filter-q" type="search" name="q" value="{{ $q }}" placeholder="Nomor pesanan atau penyedia"
                             class="select ui-select mt-1 w-full">
                     </div>
-                    <div class="w-full sm:w-56">
-                        <label class="ui-field-label block text-sm font-semibold" for="filter-status">Status</label>
-                        <select id="filter-status" name="status" class="select ui-select mt-1 w-full">
+                    <div>
+                        <label class="ui-field-label block text-xs font-semibold" for="filter-periode">Periode</label>
+                        <select id="filter-periode" name="periode" class="select ui-select mt-1">
+                            <option value="" @selected($periode === '')>Semua periode</option>
+                            <option value="bulan-ini" @selected($periode === 'bulan-ini')>Bulan ini</option>
+                            <option value="triwulan-ini" @selected($periode === 'triwulan-ini')>Triwulan ini</option>
+                            <option value="semester-ini" @selected($periode === 'semester-ini')>Semester ini</option>
+                            <option value="tahun-ini" @selected($periode === 'tahun-ini')>Tahun ini</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="ui-field-label block text-xs font-semibold" for="filter-date-from">Dari</label>
+                        <input id="filter-date-from" type="date" name="date_from" value="{{ $dateFrom }}" class="select ui-select mt-1">
+                    </div>
+                    <div>
+                        <label class="ui-field-label block text-xs font-semibold" for="filter-date-to">Sampai</label>
+                        <input id="filter-date-to" type="date" name="date_to" value="{{ $dateTo }}" class="select ui-select mt-1">
+                    </div>
+                    <div>
+                        <label class="ui-field-label block text-xs font-semibold" for="filter-status">Status</label>
+                        <select id="filter-status" name="status" class="select ui-select mt-1">
                             <option value="">Semua status</option>
                             @foreach ($statusOptions as $key => $label)
                                 <option value="{{ $key }}" @selected($status === $key)>{{ $label }}</option>
                             @endforeach
                         </select>
                     </div>
+                    <div>
+                        <label class="ui-field-label block text-xs font-semibold" for="filter-linked">Tautan</label>
+                        <select id="filter-linked" name="linked" class="select ui-select mt-1">
+                            <option value="" @selected($linked === '')>Semua</option>
+                            <option value="tertaut" @selected($linked === 'tertaut')>Sudah tertaut</option>
+                            <option value="belum" @selected($linked === 'belum')>Belum tertaut</option>
+                            <option value="penyedia-kosong" @selected($linked === 'penyedia-kosong')>Penyedia kosong</option>
+                        </select>
+                    </div>
                     <div class="flex gap-2">
                         <x-ui.button type="submit" variant="secondary" icon="search">Terapkan</x-ui.button>
-                        @if ($q !== '' || $status !== '')
+                        @if ($q !== '' || $status !== '' || $linked !== '' || $periode !== '' || $dateFrom !== '' || $dateTo !== '')
                             <x-ui.button variant="secondary" :href="route('siplah.index')">Reset</x-ui.button>
                         @endif
                     </div>
                 </form>
+                <p class="mt-2 text-xs text-[var(--ui-fg-muted)]">
+                    Menampilkan <strong class="text-[var(--ui-fg-strong)]">{{ number_format($filteredCount, 0, ',', '.') }} pesanan</strong>
+                    senilai <strong class="text-[var(--ui-fg-strong)]">Rp {{ number_format($filteredTotal, 0, ',', '.') }}</strong>
+                    @if ($dateFrom !== '' || $dateTo !== '')
+                        pada periode {{ $dateFrom !== '' ? \Illuminate\Support\Carbon::parse($dateFrom)->translatedFormat('d M Y') : '…' }} – {{ $dateTo !== '' ? \Illuminate\Support\Carbon::parse($dateTo)->translatedFormat('d M Y') : '…' }}
+                    @endif
+                </p>
             </div>
 
             <x-ui.table min-width="920px">
@@ -201,17 +253,17 @@
                             <td class="align-top">
                                 <a href="{{ route('siplah.show', ['orderId' => $order->id]) }}" class="font-mono text-xs font-semibold text-[var(--theme-content-accent)] hover:underline">{{ $order->order_no }}</a>
                             </td>
-                            <td class="whitespace-nowrap align-top text-sm">{{ $order->order_date?->translatedFormat('d M Y') ?: '-' }}</td>
-                            <td class="align-top text-sm">
+                            <td class="whitespace-nowrap align-top text-[13px]">{{ $order->order_date?->translatedFormat('d M Y') ?: '-' }}</td>
+                            <td class="align-top text-[13px]">
                                 <span class="font-medium">{{ $order->merchant_name ?: '-' }}</span>
                                 @if ($order->marketplace_name)
                                     <span class="mt-0.5 block text-xs text-[var(--ui-fg-muted)]">{{ $order->marketplace_name }}</span>
                                 @endif
                             </td>
-                            <td class="align-top text-sm">
+                            <td class="align-top text-[13px]">
                                 <span class="inline-flex rounded-full bg-[var(--ui-surface-soft)] px-2.5 py-1 text-xs font-semibold">{{ $order->status_label ?: ($order->status_key ?: '-') }}</span>
                             </td>
-                            <td class="whitespace-nowrap text-right align-top text-sm font-semibold tabular-nums">Rp {{ number_format((float) $order->total_price, 0, ',', '.') }}</td>
+                            <td class="whitespace-nowrap text-right align-top text-[13px] font-semibold tabular-nums">Rp {{ number_format((float) $order->total_price, 0, ',', '.') }}</td>
                             <td class="whitespace-nowrap align-top text-xs">
                                 @if ($order->linked_transaction_id)
                                     <span class="font-semibold text-emerald-700">Tertaut ke transaksi #{{ $order->linked_transaction_id }}</span>

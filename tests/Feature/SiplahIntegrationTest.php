@@ -1154,6 +1154,45 @@ class SiplahIntegrationTest extends TestCase
         $this->assertNull(SiplahOrder::query()->find($single->id));
     }
 
+    public function test_index_filters_by_period_and_link_status(): void
+    {
+        $this->createOrder($this->school->id, 901, 'SIPL-2026-901', ['order_date' => '2026-01-15']);
+        $this->createOrder($this->school->id, 902, 'SIPL-2026-902', [
+            'order_date' => '2026-06-15',
+            'merchant_name' => null,
+        ]);
+        $this->createOrder($this->school->id, 903, 'SIPL-2026-903', [
+            'order_date' => '2026-06-20',
+            'linked_transaction_id' => 999,
+        ]);
+
+        $this->actingAs($this->operator)
+            ->withoutMiddleware()
+            ->withSession($this->activeSession())
+            ->get(route('siplah.index', ['date_from' => '2026-06-01', 'date_to' => '2026-06-30']))
+            ->assertOk()
+            ->assertSee('SIPL-2026-902')
+            ->assertSee('SIPL-2026-903')
+            ->assertDontSee('SIPL-2026-901')
+            ->assertSee('2 pesanan');
+
+        $this->actingAs($this->operator)
+            ->withoutMiddleware()
+            ->withSession($this->activeSession())
+            ->get(route('siplah.index', ['linked' => 'penyedia-kosong']))
+            ->assertOk()
+            ->assertSee('SIPL-2026-902')
+            ->assertDontSee('SIPL-2026-903');
+
+        $this->actingAs($this->operator)
+            ->withoutMiddleware()
+            ->withSession($this->activeSession())
+            ->get(route('siplah.index', ['linked' => 'tertaut']))
+            ->assertOk()
+            ->assertSee('SIPL-2026-903')
+            ->assertDontSee('SIPL-2026-901');
+    }
+
     private function createOrder(int $schoolId, int $siplahId, string $orderNo, array $overrides = []): SiplahOrder
     {
         return SiplahOrder::query()->create(array_merge([

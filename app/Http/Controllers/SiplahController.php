@@ -32,6 +32,25 @@ class SiplahController
         $schoolId = $context->schoolId();
         $q = trim((string) $request->query('q', ''));
         $status = trim((string) $request->query('status', ''));
+        $linked = trim((string) $request->query('linked', ''));
+        $periode = trim((string) $request->query('periode', ''));
+        $dateFrom = trim((string) $request->query('date_from', ''));
+        $dateTo = trim((string) $request->query('date_to', ''));
+
+        // Preset periode mengisi rentang tanggal bila tanggal kustom
+        // tidak diisi manual.
+        if ($dateFrom === '' && $dateTo === '') {
+            $today = Carbon::today();
+            [$dateFrom, $dateTo] = match ($periode) {
+                'bulan-ini' => [$today->copy()->startOfMonth()->toDateString(), $today->copy()->endOfMonth()->toDateString()],
+                'triwulan-ini' => [$today->copy()->startOfQuarter()->toDateString(), $today->copy()->endOfQuarter()->toDateString()],
+                'semester-ini' => $today->month <= 6
+                    ? [$today->copy()->startOfYear()->toDateString(), $today->copy()->month(6)->endOfMonth()->toDateString()]
+                    : [$today->copy()->month(7)->startOfMonth()->toDateString(), $today->copy()->endOfYear()->toDateString()],
+                'tahun-ini' => [$today->copy()->startOfYear()->toDateString(), $today->copy()->endOfYear()->toDateString()],
+                default => ['', ''],
+            };
+        }
 
         $ordersQuery = SiplahOrder::query()->where('school_id', $schoolId);
         if ($q !== '') {
@@ -43,6 +62,22 @@ class SiplahController
         if ($status !== '') {
             $ordersQuery->where('status_key', $status);
         }
+        if ($dateFrom !== '') {
+            $ordersQuery->whereDate('order_date', '>=', $dateFrom);
+        }
+        if ($dateTo !== '') {
+            $ordersQuery->whereDate('order_date', '<=', $dateTo);
+        }
+        if ($linked === 'tertaut') {
+            $ordersQuery->whereNotNull('linked_transaction_id');
+        } elseif ($linked === 'belum') {
+            $ordersQuery->whereNull('linked_transaction_id');
+        } elseif ($linked === 'penyedia-kosong') {
+            $ordersQuery->where(fn ($query) => $query->whereNull('merchant_name')->orWhere('merchant_name', ''));
+        }
+
+        $filteredCount = (clone $ordersQuery)->count();
+        $filteredTotal = (float) (clone $ordersQuery)->sum('total_price');
 
         $orders = $ordersQuery
             ->orderByDesc('order_date')
@@ -59,8 +94,19 @@ class SiplahController
             'connected' => $session?->isConnected() ?? false,
             'q' => $q,
             'status' => $status,
+            'linked' => $linked,
+            'periode' => $periode,
+            'dateFrom' => $dateFrom,
+            'dateTo' => $dateTo,
+            'filteredCount' => $filteredCount,
+            'filteredTotal' => $filteredTotal,
             'statusOptions' => SiplahOrderNormalizer::statusOptions(),
             'totalOrders' => SiplahOrder::query()->where('school_id', $schoolId)->count(),
+            'totalValue' => (float) SiplahOrder::query()->where('school_id', $schoolId)->sum('total_price'),
+            'linkedOrders' => SiplahOrder::query()->where('school_id', $schoolId)->whereNotNull('linked_transaction_id')->count(),
+            'missingMerchant' => SiplahOrder::query()->where('school_id', $schoolId)
+                ->where(fn ($query) => $query->whereNull('merchant_name')->orWhere('merchant_name', ''))
+                ->count(),
             'lastSyncedAt' => filled($lastSyncedAt) ? Carbon::parse($lastSyncedAt) : null,
             'cachedDocuments' => SiplahDocument::query()
                 ->whereHas('order', fn ($query) => $query->where('school_id', $schoolId))
