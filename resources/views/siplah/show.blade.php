@@ -10,14 +10,17 @@
         $linkedId = $order->linked_transaction_id;
     @endphp
 
-    <div class="space-y-6">
-        <x-page-header
-            :title="'Pesanan ' . $order->order_no"
-            subtitle="Rincian pesanan SiPLah yang tersimpan lokal untuk sekolah aktif. Tautkan ke transaksi BKU/ARKAS untuk mengisi overlay SiPLah tanpa membuat baris sumber baru."
-            kicker="Integrasi SiPLah"
-            icon="document"
-        >
-            <x-slot:actions>
+    <div class="space-y-3">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-4 py-3 shadow">
+            <div class="min-w-0">
+                <h1 class="text-base font-bold leading-tight text-[var(--ui-fg-strong)]">Pesanan {{ $order->order_no }}</h1>
+                <p class="text-xs text-[var(--ui-fg-muted)]">{{ $order->status_label ?: $order->status_key }} · {{ $order->order_date?->translatedFormat('d F Y') ?: '-' }} · Rp {{ number_format((float) $order->total_price, 0, ',', '.') }} (pajak Rp {{ number_format((float) $order->tax_price, 0, ',', '.') }}, ongkir Rp {{ number_format((float) $order->shipping_cost, 0, ',', '.') }})</p>
+            </div>
+            <dl class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs">
+                <div><dt class="inline text-[var(--ui-fg-muted)]">Tautan</dt> <dd class="inline font-bold {{ $linkedId ? 'text-emerald-700' : 'text-amber-700' }}">@if ($linkedId)<a href="{{ route('transactions.show', $linkedId) }}" class="underline decoration-emerald-300 underline-offset-2">Transaksi #{{ $linkedId }} ↗</a>@else Belum ditautkan @endif</dd></div>
+                <div><dt class="inline text-[var(--ui-fg-muted)]">Detail tersimpan</dt> <dd class="inline font-bold text-[var(--ui-fg-strong)]">{{ $order->detail_synced_at ? $order->detail_synced_at->translatedFormat('d M Y H:i') : 'Belum ada' }}</dd></div>
+            </dl>
+            <div class="ml-auto flex flex-wrap gap-2">
                 <x-ui.button variant="secondary" :href="route('siplah.index')">Kembali ke Daftar</x-ui.button>
                 @if ($canManage && $connected)
                     <form method="POST" action="{{ route('siplah.refresh', ['orderId' => $order->id]) }}">
@@ -25,40 +28,8 @@
                         <x-ui.button type="submit" variant="secondary" icon="refresh">Segarkan Detail</x-ui.button>
                     </form>
                 @endif
-            </x-slot:actions>
-
-            <div class="grid divide-y divide-[var(--ui-line)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-                <x-stat-item
-                    label="Status Pesanan"
-                    :value="$order->status_label ?: ($order->status_key ?: '-')"
-                    :hint="$order->order_date?->translatedFormat('d F Y') ?: 'Tanggal pesanan belum tersedia'"
-                    icon="sync"
-                    icon-class="text-sky-700"
-                />
-                <x-stat-item
-                    label="Total Pesanan"
-                    :value="'Rp ' . number_format((float) $order->total_price, 0, ',', '.')"
-                    :hint="'Pajak Rp ' . number_format((float) $order->tax_price, 0, ',', '.') . ' · Ongkir Rp ' . number_format((float) $order->shipping_cost, 0, ',', '.')"
-                    icon="transaction"
-                    icon-class="text-emerald-700"
-                />
-                <x-stat-item
-                    label="Tautan Transaksi"
-                    :value="$linkedId ? 'Transaksi #' . $linkedId : 'Belum ditautkan'"
-                    :hint="$linkedId && $order->linked_at ? 'Ditautkan ' . $order->linked_at->translatedFormat('d M Y H:i') : 'Tautkan ke transaksi BKU/ARKAS yang sudah ada'"
-                    :value-class="$linkedId ? 'text-emerald-700' : 'text-amber-700'"
-                    icon="external-link"
-                    icon-class="$linkedId ? 'text-emerald-700' : 'text-amber-700'"
-                />
-                <x-stat-item
-                    label="Detail Tersimpan"
-                    :value="$order->detail_synced_at ? $order->detail_synced_at->translatedFormat('d M Y H:i') : 'Belum ada'"
-                    hint="Salinan lokal rincian barang dan dokumen"
-                    icon="clock"
-                    icon-class="text-[var(--ui-fg-muted)]"
-                />
             </div>
-        </x-page-header>
+        </div>
 
         @if ($warning)
             <x-ui.alert type="warning" title="Sebagian data belum dapat disegarkan">{{ $warning }}</x-ui.alert>
@@ -70,9 +41,9 @@
             </x-ui.alert>
         @endif
 
-        <section class="grid gap-6 lg:grid-cols-[1.15fr_.85fr] lg:items-start">
-            <x-ui.form-section title="Informasi Pesanan" description="Nilai berikut berasal dari salinan respons resmi SiPLah untuk sekolah aktif.">
-                <dl class="grid gap-4 text-sm sm:grid-cols-2">
+        <section class="grid gap-3 lg:grid-cols-[1.15fr_.85fr] lg:items-start">
+            <x-ui.form-section title="Informasi Pesanan">
+                <dl class="grid gap-2 text-sm sm:grid-cols-3">
                     @foreach ([
                         'Nomor Pesanan' => $order->order_no,
                         'Tanggal Pesanan' => $order->order_date?->translatedFormat('d F Y'),
@@ -86,19 +57,29 @@
                         'Referensi Pembayaran' => $detail['payment_reference'] ?? null,
                         'Tanggal Pembayaran' => filled($detail['payment_date'] ?? null) ? \Illuminate\Support\Carbon::parse((string) $detail['payment_date'])->translatedFormat('d F Y H:i') : null,
                     ] as $label => $value)
-                        <div class="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] p-3">
+                        @if (filled($value))
+                        <div class="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] px-3 py-2">
                             <dt class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">{{ $label }}</dt>
-                            <dd class="mt-1 break-words font-semibold text-[var(--ui-fg-strong)]">{{ filled($value) ? $value : '-' }}</dd>
+                            <dd class="mt-0.5 break-words font-semibold text-[var(--ui-fg-strong)]">{{ $value }}</dd>
                         </div>
+                        @endif
                     @endforeach
-                    <div class="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] p-3 sm:col-span-2">
-                        <dt class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Alamat Penyedia</dt>
-                        <dd class="mt-1 break-words font-semibold text-[var(--ui-fg-strong)]">{{ filled($merchant['address'] ?? $order->merchant_address) ? ($merchant['address'] ?? $order->merchant_address) : '-' }}</dd>
-                    </div>
+                    @if (filled($merchant['owner'] ?? null))
+                        <div class="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] px-3 py-2">
+                            <dt class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Pemilik Penyedia</dt>
+                            <dd class="mt-0.5 break-words font-semibold text-[var(--ui-fg-strong)]">{{ $merchant['owner'] }}</dd>
+                        </div>
+                    @endif
+                    @if (filled($merchant['address'] ?? $order->merchant_address))
+                        <div class="rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] px-3 py-2 sm:col-span-3">
+                            <dt class="text-xs font-bold uppercase tracking-wide text-[var(--ui-fg-muted)]">Alamat Penyedia</dt>
+                            <dd class="mt-0.5 break-words font-semibold text-[var(--ui-fg-strong)]">{{ $merchant['address'] ?? $order->merchant_address }}</dd>
+                        </div>
+                    @endif
                 </dl>
             </x-ui.form-section>
 
-            <x-ui.form-section title="Tautkan ke Transaksi" description="Pilih transaksi BKU/ARKAS pada tahun anggaran dan sumber dana aktif. SiPLah hanya berlaku untuk transaksi kategori Barang.">
+            <x-ui.form-section title="Tautkan ke Transaksi" description="Transaksi kategori Barang pada tahun anggaran dan sumber dana aktif.">
                 @if (! $canManage)
                     <x-ui.alert type="info">Peran Anda hanya dapat melihat rincian. Penautan transaksi membutuhkan peran operator atau administrator.</x-ui.alert>
                 @else
@@ -111,7 +92,7 @@
                     @if ($transactions->isEmpty())
                         <x-ui.alert type="warning">Belum ada transaksi kategori Barang pada tahun anggaran dan sumber dana aktif yang dapat ditautkan.</x-ui.alert>
                     @else
-                        <form method="POST" action="{{ route('siplah.link', ['orderId' => $order->id]) }}" class="space-y-4"
+                        <form method="POST" action="{{ route('siplah.link', ['orderId' => $order->id]) }}" class="space-y-3"
                             data-confirm="Tautkan pesanan ini ke transaksi terpilih? Kolom SiPLah pada transaksi dan rinciannya akan diisi dari data pesanan; baris BKU/ARKAS tidak dibuat atau diubah.">
                             @csrf
                             <x-ui.field label="Transaksi tujuan" for="link-transaction-id" hint="Hanya transaksi pada tahun anggaran dan sumber dana aktif yang ditampilkan." required>
@@ -135,7 +116,7 @@
         </section>
 
         <x-ui.form-section title="Rincian Barang" :description="$items->isEmpty() ? 'Belum ada rincian barang pada salinan lokal.' : 'Sebanyak ' . $items->count() . ' barang tercatat pada pesanan SiPLah ini.'">
-            <x-ui.table min-width="820px">
+            <div class="[&_td]:!py-1.5 [&_th]:!py-2"><x-ui.table min-width="820px">
                 <thead>
                     <tr>
                         <th class="w-12 text-center">No</th>
@@ -172,17 +153,15 @@
                         </tr>
                     @endforelse
                 </tbody>
-            </x-ui.table>
+            </x-ui.table></div>
         </x-ui.form-section>
 
-        <x-ui.form-section title="Dokumen SiPLah" description="Dokumen diambil server dari alamat resmi SiPLah yang diizinkan, disimpan di penyimpanan privat, lalu disajikan ulang tanpa membocorkan sesi akun. Dokumen yang sudah tersimpan tetap dapat dibuka saat sesi berakhir.">
+        <x-ui.form-section title="Dokumen SiPLah" description="Tersimpan privat di server; yang sudah tersimpan tetap dapat dibuka saat sesi berakhir.">
             <x-slot:actions>
                 <x-ui.button variant="secondary" icon="download" :href="route('siplah.documents.bundle', ['orderId' => $order->id])">Unduh Paket PDF</x-ui.button>
             </x-slot:actions>
-            <p class="mb-4 text-xs leading-5 text-[var(--ui-fg-muted)]">
-                <strong>Unduh Paket PDF</strong> menggabungkan dokumen yang tersedia dengan urutan Kuitansi, Invoice, BAST, Gambar BAST, Surat Hasil Pemeriksaan, lalu Surat Pesanan. Dokumen yang belum tersimpan diambil terlebih dahulu dari SiPLah bila sesi akun masih terhubung; dokumen yang sudah tersimpan tetap dapat digabung saat offline.
-            </p>
-            <x-ui.table min-width="760px">
+            <p class="mb-2 text-xs leading-5 text-[var(--ui-fg-muted)]">Paket PDF menggabungkan Kuitansi, Invoice, BAST, Gambar BAST, Surat Hasil Pemeriksaan, lalu Surat Pesanan.</p>
+            <div class="[&_td]:!py-1.5 [&_th]:!py-2"><x-ui.table min-width="760px">
                 <thead>
                     <tr>
                         <th>Jenis Dokumen</th>
@@ -196,7 +175,7 @@
                         <tr>
                             <td class="align-top">
                                 <span class="font-medium">{{ $document['label'] }}</span>
-                                <span class="mt-0.5 block font-mono text-xs text-[var(--ui-fg-muted)]">{{ $document['slug'] }}</span>
+                                <span class="ml-1 font-mono text-[11px] text-[var(--ui-fg-muted)]">{{ $document['slug'] }}</span>
                             </td>
                             <td class="align-top text-sm">
                                 {{ $document['kind'] === 'generated' ? 'Dokumen marketplace' : 'Unggahan pembeli' }}
@@ -222,7 +201,7 @@
                         </tr>
                     @endforeach
                 </tbody>
-            </x-ui.table>
+            </x-ui.table></div>
         </x-ui.form-section>
     </div>
 </x-layouts.tailwind-app>
