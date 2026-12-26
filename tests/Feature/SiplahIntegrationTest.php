@@ -311,7 +311,7 @@ class SiplahIntegrationTest extends TestCase
     public function test_write_routes_require_operator_or_administrator_and_active_context(): void
     {
         $this->assertContains('operator-or-administrator', Route::getRoutes()->getByName('siplah.connect')->gatherMiddleware());
-        foreach (['siplah.disconnect', 'siplah.pull', 'siplah.refresh', 'siplah.link', 'siplah.claim'] as $routeName) {
+        foreach (['siplah.disconnect', 'siplah.pull', 'siplah.refresh', 'siplah.link', 'siplah.claim', 'siplah.destroy-data', 'siplah.destroy-order'] as $routeName) {
             $route = Route::getRoutes()->getByName($routeName);
             $this->assertNotNull($route);
             $this->assertContains('operator-or-administrator', $route->gatherMiddleware(), $routeName.' tidak dibatasi operator/administrator.');
@@ -1061,6 +1061,64 @@ class SiplahIntegrationTest extends TestCase
     }
 
     /** @param array<string, mixed> $overrides */
+    public function test_destroy_pulled_data_deletes_unlinked_orders_and_cached_files_but_keeps_linked(): void
+    {
+        Storage::fake('local');
+
+        $unlinked = $this->createOrder($this->school->id, 801, 'SIPL-2026-801');
+        $linked = $this->createOrder($this->school->id, 802, 'SIPL-2026-802', [
+            'linked_transaction_id' => 999,
+            'linked_at' => now(),
+            'linked_by' => $this->operator->id,
+        ]);
+        $schoolLain = School::query()->create(['npsn' => '10000002', 'name' => 'SD Uji Lain']);
+        $otherSchool = $this->createOrder($schoolLain->id, 803, 'SIPL-2026-803');
+
+        Storage::disk('local')->put('siplah/801/invoice.pdf', '%PDF-uji');
+        $document = SiplahDocument::query()->create([
+            'order_id' => $unlinked->id,
+            'slug' => 'invoice',
+            'status' => 'CACHED',
+            'file_path' => 'siplah/801/invoice.pdf',
+            'mime_type' => 'application/pdf',
+            'file_size' => 8,
+            'fetched_at' => now(),
+        ]);
+
+        $this->actingAs($this->operator)
+            ->withoutMiddleware()
+            ->withSession($this->activeSession())
+            ->post(route('siplah.destroy-data'))
+            ->assertRedirect(route('siplah.index'))
+            ->assertSessionHas('success', fn (string $message): bool => str_contains($message, '1 pesanan')
+                && str_contains($message, '1 dokumen')
+                && str_contains($message, '1 pesanan yang sudah tertaut'));
+
+        $this->assertNull(SiplahOrder::query()->find($unlinked->id));
+        $this->assertNull(SiplahDocument::query()->find($document->id));
+        Storage::disk('local')->assertMissing('siplah/801/invoice.pdf');
+        $this->assertNotNull(SiplahOrder::query()->find($linked->id));
+        $this->assertNotNull(SiplahOrder::query()->find($otherSchool->id));
+
+        // Hapus per pesanan: yang tertaut ditolak, yang bebas terhapus.
+        $this->actingAs($this->operator)
+            ->withoutMiddleware()
+            ->withSession($this->activeSession())
+            ->post(route('siplah.destroy-order', ['orderId' => $linked->id]))
+            ->assertRedirect(route('siplah.index'))
+            ->assertSessionHas('error');
+        $this->assertNotNull(SiplahOrder::query()->find($linked->id));
+
+        $single = $this->createOrder($this->school->id, 804, 'SIPL-2026-804');
+        $this->actingAs($this->operator)
+            ->withoutMiddleware()
+            ->withSession($this->activeSession())
+            ->post(route('siplah.destroy-order', ['orderId' => $single->id]))
+            ->assertRedirect(route('siplah.index'))
+            ->assertSessionHas('success');
+        $this->assertNull(SiplahOrder::query()->find($single->id));
+    }
+
     private function createOrder(int $schoolId, int $siplahId, string $orderNo, array $overrides = []): SiplahOrder
     {
         return SiplahOrder::query()->create(array_merge([

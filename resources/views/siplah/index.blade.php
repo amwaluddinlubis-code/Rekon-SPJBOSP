@@ -147,6 +147,16 @@
             <x-ui.alert type="info">Peran Anda hanya dapat melihat salinan pesanan dan dokumen SiPLah yang sudah tersimpan. Aksi menghubungkan akun, menarik pesanan, dan menautkan transaksi membutuhkan peran operator atau administrator.</x-ui.alert>
         @endif
 
+        @if ($canManage)
+            <x-ui.danger-zone title="Hapus Data Tarikan SiPLah" description="Menghapus seluruh salinan lokal pesanan dan dokumen ter-cache untuk sekolah aktif, misalnya sesudah menarik dari akun yang salah. Koneksi akun SiPLah tidak diputuskan dan data di SiPLah tidak terpengaruh. Pesanan yang sudah tertaut ke transaksi SPJ dipertahankan.">
+                <form method="POST" action="{{ route('siplah.destroy-data') }}"
+                    data-confirm="Hapus semua data tarikan SiPLah sekolah ini dari salinan lokal? Pesanan yang belum tertaut beserta dokumen ter-cache-nya akan dihapus permanen dari aplikasi ini.">
+                    @csrf
+                    <x-ui.button type="submit" variant="danger">Hapus Semua Data Tarikan</x-ui.button>
+                </form>
+            </x-ui.danger-zone>
+        @endif
+
         <section class="overflow-hidden rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] shadow">
             <div class="border-b border-[var(--ui-line)] px-5 py-4 sm:px-6">
                 <form method="GET" action="{{ route('siplah.index') }}" class="flex flex-wrap items-end gap-3">
@@ -210,7 +220,16 @@
                                 @endif
                             </td>
                             <td class="align-top text-center">
-                                <x-ui.button variant="secondary" :href="route('siplah.show', ['orderId' => $order->id])">Rincian</x-ui.button>
+                                <div class="flex flex-wrap justify-center gap-2">
+                                    <x-ui.button variant="secondary" :href="route('siplah.show', ['orderId' => $order->id])">Rincian</x-ui.button>
+                                    @if ($canManage && ! $order->linked_transaction_id)
+                                        <form method="POST" action="{{ route('siplah.destroy-order', ['orderId' => $order->id]) }}"
+                                            data-confirm="Hapus pesanan {{ $order->order_no }} beserta dokumen ter-cache-nya dari salinan lokal? Data di SiPLah tidak terpengaruh dan pesanan dapat ditarik lagi.">
+                                            @csrf
+                                            <x-ui.button type="submit" variant="danger">Hapus</x-ui.button>
+                                        </form>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty

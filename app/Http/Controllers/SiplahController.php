@@ -153,6 +153,35 @@ class SiplahController
         return redirect()->route('siplah.index', $filters)->with('success', $message);
     }
 
+    public function destroyData(Request $request, ActiveSpjContext $context, SiplahSyncService $sync): RedirectResponse
+    {
+        $result = $sync->deletePulledData($context->schoolId());
+
+        $message = "Data tarikan SiPLah dihapus: {$result['deleted_orders']} pesanan dan {$result['deleted_documents']} dokumen ter-cache.";
+        if ($result['skipped_linked'] > 0) {
+            $message .= " {$result['skipped_linked']} pesanan yang sudah tertaut ke transaksi SPJ dipertahankan.";
+        }
+
+        return redirect()->route('siplah.index')->with('success', $message);
+    }
+
+    public function destroyOrder(Request $request, int $orderId, ActiveSpjContext $context, SiplahSyncService $sync): RedirectResponse
+    {
+        $order = $this->findOrder($context, $orderId);
+
+        if (! $sync->deletePulledOrder($order)) {
+            return redirect()->route('siplah.index')->with(
+                'error',
+                "Pesanan {$order->order_no} sudah tertaut ke transaksi SPJ sehingga tidak dapat dihapus."
+            );
+        }
+
+        return redirect()->route('siplah.index')->with(
+            'success',
+            "Pesanan {$order->order_no} dan dokumen ter-cache-nya dihapus dari salinan lokal."
+        );
+    }
+
     public function show(
         Request $request,
         int $orderId,

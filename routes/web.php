@@ -286,6 +286,10 @@ Route::middleware('auth')->group(function () {
                 ->whereNumber('orderId')->middleware('throttle:12,1')->name('siplah.refresh');
             Route::post('/siplah/{orderId}/tautkan', [SiplahController::class, 'link'])
                 ->whereNumber('orderId')->name('siplah.link');
+            Route::post('/siplah/hapus-data', [SiplahController::class, 'destroyData'])
+                ->middleware('throttle:6,1')->name('siplah.destroy-data');
+            Route::post('/siplah/{orderId}/hapus', [SiplahController::class, 'destroyOrder'])
+                ->whereNumber('orderId')->name('siplah.destroy-order');
         });
     });
 });

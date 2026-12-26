@@ -2,8 +2,11 @@
 
 namespace App\Services\Siplah;
 
+use App\Models\SiplahDocument;
 use App\Models\SiplahOrder;
 use App\Models\SiplahSession;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class SiplahSyncService
 {
@@ -176,5 +179,73 @@ class SiplahSyncService
         $order->forceFill($attributes)->save();
 
         return $order->refresh();
+    }
+
+    /**
+     * Hapus salinan lokal hasil tarikan SiPLah untuk satu sekolah:
+     * pesanan beserta dokumen ter-cache (baris + berkas). Pesanan yang
+     * sudah tertaut ke transaksi SPJ TIDAK dihapus agar overlay
+     * transaksi tidak kehilangan sumbernya; jumlahnya dilaporkan.
+     * Koneksi akun SiPLah tidak disentuh.
+     *
+     * @return array{deleted_orders: int, deleted_documents: int, skipped_linked: int}
+     */
+    public function deletePulledData(int $schoolId): array
+    {
+        $orders = SiplahOrder::query()
+            ->where('school_id', $schoolId)
+            ->whereNull('linked_transaction_id')
+            ->get();
+        $skippedLinked = SiplahOrder::query()
+            ->where('school_id', $schoolId)
+            ->whereNotNull('linked_transaction_id')
+            ->count();
+
+        $deletedDocuments = 0;
+
+        DB::transaction(function () use ($orders, &$deletedDocuments): void {
+            foreach ($orders as $order) {
+                $deletedDocuments += $this->deleteOrderDocuments($order);
+                $order->delete();
+            }
+        });
+
+        return [
+            'deleted_orders' => $orders->count(),
+            'deleted_documents' => $deletedDocuments,
+            'skipped_linked' => $skippedLinked,
+        ];
+    }
+
+    /**
+     * Hapus satu pesanan hasil tarikan beserta dokumen ter-cache-nya.
+     * Mengembalikan false bila pesanan sudah tertaut ke transaksi.
+     */
+    public function deletePulledOrder(SiplahOrder $order): bool
+    {
+        if ($order->linked_transaction_id !== null) {
+            return false;
+        }
+
+        DB::transaction(function () use ($order): void {
+            $this->deleteOrderDocuments($order);
+            $order->delete();
+        });
+
+        return true;
+    }
+
+    private function deleteOrderDocuments(SiplahOrder $order): int
+    {
+        $documents = SiplahDocument::query()->where('order_id', $order->id)->get();
+
+        foreach ($documents as $document) {
+            if (filled($document->file_path)) {
+                Storage::disk('local')->delete((string) $document->file_path);
+            }
+            $document->delete();
+        }
+
+        return $documents->count();
     }
 }
