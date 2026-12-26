@@ -15,6 +15,12 @@ use Illuminate\Support\Facades\Http;
  */
 class SiplahApiClient
 {
+    /**
+     * Origin portal SIPLah. API pembeli bersifat stateful dan mengabaikan cookie
+     * sesi (HTTP 401) bila request tidak menyertakan Origin/Referer portal resmi.
+     */
+    private const PORTAL_ORIGIN = 'https://siplah.tokoladang.co.id';
+
     public function profile(SiplahSession $session): array
     {
         return $this->json($session, 'GET', $this->apiUrl('/buyer/profile'));
@@ -188,6 +194,8 @@ class SiplahApiClient
             'Accept' => 'application/json',
             'X-Requested-With' => 'XMLHttpRequest',
             'User-Agent' => 'SPJ-BOSP-SiPLah/1.0',
+            'Origin' => self::PORTAL_ORIGIN,
+            'Referer' => self::PORTAL_ORIGIN.'/',
         ];
 
         if ($withXsrf) {

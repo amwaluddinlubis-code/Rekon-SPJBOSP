@@ -57,6 +57,11 @@ internal sealed class SiplahLoginForm : Form
     private bool _finished;
     private bool _webViewReady;
     private int _resultCode = 1;
+    private string _lastAttemptSignature = string.Empty;
+    private DateTimeOffset _nextAttemptAt = DateTimeOffset.MinValue;
+
+    private const int RetryDelaySeconds = 8;
+    private const int RateLimitDelaySeconds = 20;
 
     private SiplahLoginForm(string server, string? code)
     {
@@ -275,6 +280,24 @@ internal sealed class SiplahLoginForm : Form
                 return;
             }
 
+            // Halaman SiPLah dapat menyetel api_siplah_session untuk tamu sebelum
+            // login selesai. Kirim ulang hanya bila nilai cookie berubah atau jeda
+            // retry sudah lewat agar tidak menghabiskan throttle server (10/menit).
+            string signature = string.Join("\n", collected.Values
+                .OrderBy(cookie => cookie.Name, StringComparer.Ordinal)
+                .ThenBy(cookie => cookie.Domain, StringComparer.Ordinal)
+                .ThenBy(cookie => cookie.Path, StringComparer.Ordinal)
+                .Select(cookie => cookie.Name + "|" + cookie.Value + "|" + cookie.Domain + "|" + cookie.Path));
+
+            DateTimeOffset now = DateTimeOffset.UtcNow;
+            if (signature == _lastAttemptSignature && now < _nextAttemptAt)
+            {
+                return;
+            }
+
+            _lastAttemptSignature = signature;
+            _nextAttemptAt = now.AddSeconds(RetryDelaySeconds);
+
             var payloadCookies = new List<Dictionary<string, object?>>();
             foreach (CoreWebView2Cookie cookie in collected.Values)
             {
@@ -354,18 +377,37 @@ internal sealed class SiplahLoginForm : Form
                 return;
             }
 
-            SetStatus("Menunggu sesi SiPLah siap... (" + (message ?? "mencoba lagi") + ")");
+            if ((int)response.StatusCode == 429)
+            {
+                int delay = RetryAfterSeconds(response) ?? RateLimitDelaySeconds;
+                _nextAttemptAt = DateTimeOffset.UtcNow.AddSeconds(delay);
+                SetStatus("Terlalu banyak percobaan ke server aplikasi. Mencoba lagi dalam " + delay + " detik...");
+                return;
+            }
+
+            if ((int)response.StatusCode == 409)
+            {
+                _nextAttemptAt = DateTimeOffset.UtcNow.AddSeconds(RetryDelaySeconds);
+                SetStatus((message ?? "Server belum dapat memverifikasi sesi SiPLah.") + " Mencoba lagi...");
+                return;
+            }
+
+            _nextAttemptAt = DateTimeOffset.UtcNow.AddSeconds(RetryDelaySeconds);
+            SetStatus("Menunggu sesi SiPLah siap... (" + (message ?? "HTTP " + (int)response.StatusCode) + ")");
         }
         catch (HttpRequestException)
         {
+            _nextAttemptAt = DateTimeOffset.UtcNow.AddSeconds(RetryDelaySeconds);
             SetStatus("Server aplikasi belum dapat dihubungi. Mencoba lagi...");
         }
         catch (TaskCanceledException)
         {
+            _nextAttemptAt = DateTimeOffset.UtcNow.AddSeconds(RetryDelaySeconds);
             SetStatus("Server aplikasi tidak menjawab. Mencoba lagi...");
         }
         catch (Exception)
         {
+            _nextAttemptAt = DateTimeOffset.UtcNow.AddSeconds(RetryDelaySeconds);
             SetStatus("Gagal membaca sesi SiPLah. Mencoba lagi...");
         }
         finally
@@ -417,6 +459,21 @@ internal sealed class SiplahLoginForm : Form
         }
 
         SetStatus("Kode penghubung Anda: " + _pendingCode + " — masukkan kode ini di halaman Integrasi SiPLah. Jendela ini menunggu sampai kode diklaim.");
+    }
+
+    private static int? RetryAfterSeconds(HttpResponseMessage response)
+    {
+        var retryAfter = response.Headers.RetryAfter;
+        if (retryAfter?.Delta is TimeSpan delta)
+        {
+            return Math.Max(5, (int)Math.Ceiling(delta.TotalSeconds));
+        }
+        if (retryAfter?.Date is DateTimeOffset date)
+        {
+            return Math.Max(5, (int)Math.Ceiling((date - DateTimeOffset.UtcNow).TotalSeconds));
+        }
+
+        return null;
     }
 
     private static string? GetString(JsonElement? parsed, string property)
@@ -490,7 +547,7 @@ internal sealed class SiplahLoginForm : Form
 
     private static HttpClient CreateHttpClient()
     {
-        var client = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var client = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
         return client;
     }
 }

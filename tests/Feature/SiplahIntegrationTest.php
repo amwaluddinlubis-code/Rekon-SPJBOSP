@@ -337,6 +337,8 @@ class SiplahIntegrationTest extends TestCase
                 $seenHeaders[] = [
                     'cookie' => $request->header('Cookie')[0] ?? '',
                     'xsrf' => $request->header('X-XSRF-TOKEN')[0] ?? '',
+                    'origin' => $request->header('Origin')[0] ?? '',
+                    'referer' => $request->header('Referer')[0] ?? '',
                 ];
                 parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
                 $page = (int) ($query['page'] ?? 1);
@@ -403,6 +405,8 @@ class SiplahIntegrationTest extends TestCase
             $this->assertStringContainsString('api_siplah_session=rahasia-sesi', $headers['cookie']);
             $this->assertStringContainsString('XSRF-TOKEN=xsrf%3Dtoken', $headers['cookie']);
             $this->assertSame('xsrf=token', $headers['xsrf']);
+            $this->assertSame('https://siplah.tokoladang.co.id', $headers['origin']);
+            $this->assertSame('https://siplah.tokoladang.co.id/', $headers['referer']);
         }
 
         $orders = SiplahOrder::query()->where('school_id', $this->school->id)->orderBy('siplah_order_id')->get();
