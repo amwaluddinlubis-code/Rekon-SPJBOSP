@@ -97,7 +97,7 @@ class SiplahSyncService
         // satu detail gagal tidak menggagalkan penarikan daftar yang berhasil.
         $detailFilled = 0;
         $detailFailed = 0;
-        $detailLimit = max(0, (int) config('spj.siplah.detail_fill_limit', 50));
+        $detailLimit = max(0, (int) config('spj.siplah.detail_fill_limit', 200));
 
         foreach (array_slice($missingMerchant, 0, $detailLimit, true) as $order) {
             try {
