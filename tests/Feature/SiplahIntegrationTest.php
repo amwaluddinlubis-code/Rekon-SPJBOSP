@@ -124,7 +124,14 @@ class SiplahIntegrationTest extends TestCase
     public function test_helper_endpoint_rejects_unauthenticated_upstream_cookie_and_does_not_consume_code(): void
     {
         $created = app(SiplahPairingService::class)->create($this->operator);
+        // Cookie tanpa XSRF membuat klien menyegarkan CSRF lebih dulu;
+        // endpoint itu wajib ikut dipalsukan agar tes tidak menyentuh
+        // jaringan nyata dan hasilnya tidak tergantung koneksi.
+        Http::preventStrayRequests();
         Http::fake([
+            'https://siplah.tokoladang.co.id/api/public/csrf-cookie' => Http::response('', 204, [
+                'Set-Cookie' => 'XSRF-TOKEN=token-uji; Path=/; Secure',
+            ]),
             'https://siplah.tokoladang.co.id/api/buyer/profile' => Http::response(['message' => 'Unauthenticated'], 401),
         ]);
 
@@ -266,7 +273,14 @@ class SiplahIntegrationTest extends TestCase
 
     public function test_reverse_pairing_rejects_unauthenticated_cookie_and_expired_code(): void
     {
+        // Cookie tanpa XSRF membuat klien menyegarkan CSRF lebih dulu;
+        // endpoint itu wajib ikut dipalsukan agar tes tidak menyentuh
+        // jaringan nyata dan hasilnya tidak tergantung koneksi.
+        Http::preventStrayRequests();
         Http::fake([
+            'https://siplah.tokoladang.co.id/api/public/csrf-cookie' => Http::response('', 204, [
+                'Set-Cookie' => 'XSRF-TOKEN=token-uji; Path=/; Secure',
+            ]),
             'https://siplah.tokoladang.co.id/api/buyer/profile' => Http::response(['message' => 'Unauthenticated'], 401),
         ]);
 
@@ -420,6 +434,77 @@ class SiplahIntegrationTest extends TestCase
         $this->assertSame(3, SiplahOrder::query()->count());
         $this->assertSame('SIPL-2026-001', $first->fresh()->detail['order_no']);
         $this->assertTrue($session->fresh()->isConnected());
+    }
+
+    public function test_pull_fills_missing_merchant_name_from_detail_and_tolerates_detail_failure(): void
+    {
+        $this->connectSession($this->operator);
+
+        Http::preventStrayRequests();
+        Http::fake(function (HttpRequest $request) {
+            $url = $request->url();
+
+            if (str_contains($url, '/buyer/orders/601/details')) {
+                return Http::response([
+                    'data' => [
+                        'id' => 601,
+                        'order_no' => 'SIPL-2026-601',
+                        'purchase_status' => 'paid',
+                        'merchant' => ['name' => 'WADAH ILMU', 'address' => 'Jl. Detail 1'],
+                        'total_price' => 225225,
+                        'customer_order_items' => [],
+                    ],
+                ]);
+            }
+
+            if (str_contains($url, '/buyer/orders/602/details')) {
+                return Http::response(['message' => 'Server Error'], 500);
+            }
+
+            if (str_contains($url, '/buyer/orders')) {
+                // Respons daftar nyata sering tanpa merchant sama sekali.
+                return Http::response([
+                    'data' => [
+                        [
+                            'id' => 601,
+                            'order_no' => 'SIPL-2026-601',
+                            'order_date' => '2026-12-02',
+                            'purchase_status' => 'paid',
+                            'total_price' => 225225,
+                        ],
+                        [
+                            'id' => 602,
+                            'order_no' => 'SIPL-2026-602',
+                            'order_date' => '2026-12-02',
+                            'purchase_status' => 'paid',
+                            'total_price' => 360355,
+                        ],
+                    ],
+                    'last_page' => 1,
+                    'per_page' => 10,
+                ]);
+            }
+
+            return Http::response([], 404);
+        });
+
+        $response = $this->actingAs($this->operator)
+            ->withoutMiddleware()
+            ->withSession($this->activeSession())
+            ->post(route('siplah.pull'));
+
+        $response->assertRedirect(route('siplah.index'));
+        $response->assertSessionHas('success', fn (string $message): bool => str_contains($message, '2 pesanan dibaca')
+            && str_contains($message, 'dilengkapi dari detail untuk 1 pesanan')
+            && str_contains($message, '1 pesanan belum dapat dilengkapi'));
+
+        $filled = SiplahOrder::query()->where('siplah_order_id', '601')->sole();
+        $this->assertSame('WADAH ILMU', $filled->merchant_name);
+        $this->assertSame('Jl. Detail 1', $filled->merchant_address);
+        $this->assertNotNull($filled->detail_synced_at);
+
+        $unfilled = SiplahOrder::query()->where('siplah_order_id', '602')->sole();
+        $this->assertNull($unfilled->merchant_name);
     }
 
     public function test_pull_refreshes_missing_xsrf_cookie_before_calling_orders(): void

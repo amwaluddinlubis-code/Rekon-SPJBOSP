@@ -142,10 +142,15 @@ class SiplahController
             return redirect()->route('siplah.index', $filters)->with('error', $exception->getMessage());
         }
 
-        return redirect()->route('siplah.index', $filters)->with(
-            'success',
-            "Penarikan pesanan SiPLah selesai: {$result['orders']} pesanan dibaca dari {$result['pages']} halaman."
-        );
+        $message = "Penarikan pesanan SiPLah selesai: {$result['orders']} pesanan dibaca dari {$result['pages']} halaman.";
+        if (($result['detail_filled'] ?? 0) > 0) {
+            $message .= " Nama penyedia dilengkapi dari detail untuk {$result['detail_filled']} pesanan.";
+        }
+        if (($result['detail_failed'] ?? 0) > 0) {
+            $message .= " {$result['detail_failed']} pesanan belum dapat dilengkapi penyedianya; buka Rinciannya untuk menyegarkan detail.";
+        }
+
+        return redirect()->route('siplah.index', $filters)->with('success', $message);
     }
 
     public function show(

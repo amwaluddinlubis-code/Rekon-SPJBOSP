@@ -11,7 +11,7 @@ class SiplahSyncService
 
     /**
      * @param  array<string, mixed>  $filters
-     * @return array{orders: int, pages: int}
+     * @return array{orders: int, pages: int, detail_filled: int, detail_failed: int}
      */
     public function pull(int $schoolId, int $userId, SiplahSession $session, array $filters = []): array
     {
@@ -22,6 +22,7 @@ class SiplahSyncService
         $maxPages = max(1, (int) config('spj.siplah.max_pull_pages', 10));
         $pulled = 0;
         $pages = 0;
+        $missingMerchant = [];
 
         for ($page = 1; $page <= $maxPages; $page++) {
             $pageData = $this->api->ordersPage($session, $filters, $page);
@@ -69,6 +70,10 @@ class SiplahSyncService
 
                 $order->forceFill($attributes)->save();
                 $pulled++;
+
+                if (blank($order->merchant_name)) {
+                    $missingMerchant[$order->id] = $order;
+                }
             }
 
             $lastPage = $pageData['last_page'];
@@ -86,7 +91,36 @@ class SiplahSyncService
             }
         }
 
-        return ['orders' => $pulled, 'pages' => $pages];
+        // Respons daftar SiPLah nyata sering tidak menyertakan merchant;
+        // nama penyedia baru ada di detail pesanan. Lengkapi pesanan yang
+        // penyedianya masih kosong lewat detail, terbatas dan toleran gagal:
+        // satu detail gagal tidak menggagalkan penarikan daftar yang berhasil.
+        $detailFilled = 0;
+        $detailFailed = 0;
+        $detailLimit = max(0, (int) config('spj.siplah.detail_fill_limit', 50));
+
+        foreach (array_slice($missingMerchant, 0, $detailLimit, true) as $order) {
+            try {
+                $refreshed = $this->refreshDetail($order, $session);
+                if (filled($refreshed->merchant_name)) {
+                    $detailFilled++;
+                } else {
+                    $detailFailed++;
+                }
+            } catch (SiplahSessionExpiredException) {
+                $detailFailed++;
+                break;
+            } catch (SiplahApiException) {
+                $detailFailed++;
+            }
+        }
+
+        return [
+            'orders' => $pulled,
+            'pages' => $pages,
+            'detail_filled' => $detailFilled,
+            'detail_failed' => $detailFailed,
+        ];
     }
 
     public function refreshDetail(SiplahOrder $order, SiplahSession $session): SiplahOrder
