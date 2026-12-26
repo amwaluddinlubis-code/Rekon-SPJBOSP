@@ -1,0 +1,82 @@
+/* Tombol melayang ala PBJ-REVIT (permintaan AMWAL 26 Des 2026):
+   pil penuh, border tipis abu muda, bayangan lembut dua lapis,
+   teks+ikon teal tebal pada latar terang; warna latar varian tetap.
+   Hover naik 1px, aktif turun. Dimuat paling akhir agar menang
+   atas lapisan tema sebelumnya. */
+
+:root {
+    --ui-teal: #0f766e;
+    --ui-btn-border: #e2e8f0;
+    --ui-btn-shadow: 0 1px 2px rgb(15 23 42 / .06), 0 4px 12px rgb(15 23 42 / .08);
+    --ui-btn-shadow-hover: 0 2px 4px rgb(15 23 42 / .08), 0 8px 20px rgb(15 23 42 / .12);
+}
+
+html body .ui-btn {
+    border: 1px solid var(--ui-btn-border);
+    border-radius: 999px;
+    box-shadow: var(--ui-btn-shadow);
+    font-weight: 700;
+    white-space: nowrap;
+    transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+html body .ui-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: var(--ui-btn-shadow-hover);
+}
+
+html body .ui-btn:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: var(--ui-btn-shadow);
+}
+
+html body .ui-btn svg {
+    stroke-width: 2.2;
+}
+
+/* Latar terang: teks+ikon teal tebal */
+html body .ui-btn-secondary,
+html body .ui-btn-ghost {
+    background: var(--ui-component-surface, #fff);
+    color: var(--ui-teal);
+}
+
+html body .ui-btn-secondary:hover,
+html body .ui-btn-ghost:hover {
+    background: var(--ui-component-surface-soft, #f8fafc);
+    color: var(--ui-teal);
+}
+
+/* Primer tetap aksen tema, teks tebal aksen */
+html body .ui-btn-primary {
+    border-color: var(--ui-btn-border);
+    color: var(--theme-content-accent, var(--ui-teal));
+}
+
+/* Solid: teks putih tebal */
+html body .ui-btn-success,
+html body .ui-btn-danger {
+    color: #fff;
+}
+
+/* Gelap: border slate, teal terang */
+html[data-ui-appearance='dark'] body .ui-btn,
+.dark body .ui-btn {
+    --ui-btn-border: #334155;
+    --ui-btn-shadow: 0 1px 2px rgb(0 0 0 / .35), 0 4px 12px rgb(0 0 0 / .35);
+    --ui-btn-shadow-hover: 0 2px 4px rgb(0 0 0 / .4), 0 8px 20px rgb(0 0 0 / .45);
+}
+
+html[data-ui-appearance='dark'] body .ui-btn-secondary,
+html[data-ui-appearance='dark'] body .ui-btn-ghost,
+.dark body .ui-btn-secondary,
+.dark body .ui-btn-ghost {
+    color: #5eead4;
+}
+
+html[data-ui-appearance='dark'] body .ui-btn-secondary:hover,
+html[data-ui-appearance='dark'] body .ui-btn-ghost:hover,
+.dark body .ui-btn-secondary:hover,
+.dark body .ui-btn-ghost:hover {
+    color: #5eead4;
+}
