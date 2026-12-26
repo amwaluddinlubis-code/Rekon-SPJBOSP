@@ -11,59 +11,22 @@
         };
     @endphp
 
-    <div class="space-y-4">
-        <x-page-header
-            title="Integrasi SiPLah"
-            subtitle="Tarik pesanan dari akun SiPLah yang terhubung, simpan salinannya untuk dibuka saat offline, lalu tautkan ke transaksi BKU/ARKAS yang sudah ada."
-            kicker="Data & Integrasi"
-            icon="sync"
-        >
-            <div class="grid divide-y divide-[var(--ui-line)] sm:grid-cols-3 xl:grid-cols-6 sm:divide-x sm:divide-y-0">
-                <x-stat-item
-                    label="Akun SiPLah"
-                    :value="$statusBadge['label']"
-                    :hint="$connected ? ($accountName ?: 'Sesi aktif di server') : 'Hubungkan lewat helper resmi di komputer ini'"
-                    :value-class="$connected ? 'text-emerald-700' : ($session?->status === 'EXPIRED' ? 'text-rose-700' : 'text-amber-700')"
-                    icon="lock"
-                    :icon-class="$connected ? 'text-emerald-700' : ($session?->status === 'EXPIRED' ? 'text-rose-700' : 'text-amber-700')"
-                />
-                <x-stat-item
-                    label="Pesanan Tersimpan"
-                    :value="number_format($totalOrders, 0, ',', '.')"
-                    hint="Salinan lokal sekolah aktif"
-                    icon="document"
-                    icon-class="text-sky-700"
-                />
-                <x-stat-item
-                    label="Dokumen Offline"
-                    :value="number_format($cachedDocuments, 0, ',', '.')"
-                    hint="Berkas PDF/gambar tersimpan"
-                    icon="archive"
-                    icon-class="text-emerald-700"
-                />
-                <x-stat-item
-                    label="Nilai Pesanan"
-                    value="Rp {{ number_format($totalValue, 0, ',', '.') }}"
-                    hint="Total salinan lokal"
-                    icon="document"
-                    icon-class="text-sky-700"
-                />
-                <x-stat-item
-                    label="Tertaut"
-                    :value="number_format($linkedOrders, 0, ',', '.').' / '.number_format($totalOrders, 0, ',', '.')"
-                    :hint="$missingMerchant > 0 ? $missingMerchant.' penyedia belum terisi' : 'Semua penyedia terisi'"
-                    icon="check"
-                    :icon-class="$missingMerchant > 0 ? 'text-amber-700' : 'text-emerald-700'"
-                />
-                <x-stat-item
-                    label="Tarik Terakhir"
-                    :value="$lastSyncedAt ? $lastSyncedAt->translatedFormat('d M Y H:i') : '-'"
-                    hint="Waktu penarikan terakhir"
-                    icon="clock"
-                    icon-class="text-[var(--ui-fg-muted)]"
-                />
+    <div class="space-y-3">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-4 py-3 shadow">
+            <div class="min-w-0">
+                <h1 class="text-base font-bold leading-tight text-[var(--ui-fg-strong)]">Integrasi SiPLah</h1>
+                <p class="text-xs text-[var(--ui-fg-muted)]">Tarik pesanan, simpan salinan offline, tautkan ke transaksi BKU/ARKAS.</p>
             </div>
-        </x-page-header>
+            <dl class="ml-auto flex flex-wrap items-center gap-x-5 gap-y-1 text-xs">
+                <div><dt class="inline text-[var(--ui-fg-muted)]">Akun</dt> <dd class="inline font-bold {{ $connected ? 'text-emerald-700' : 'text-amber-700' }}">{{ $statusBadge['label'] }}{{ $connected && $accountName ? ' · '.$accountName : '' }}</dd></div>
+                <div><dt class="inline text-[var(--ui-fg-muted)]">Pesanan</dt> <dd class="inline font-bold text-[var(--ui-fg-strong)]">{{ number_format($totalOrders, 0, ',', '.') }}</dd></div>
+                <div><dt class="inline text-[var(--ui-fg-muted)]">Nilai</dt> <dd class="inline font-bold text-[var(--ui-fg-strong)]">Rp {{ number_format($totalValue, 0, ',', '.') }}</dd></div>
+                <div><dt class="inline text-[var(--ui-fg-muted)]">Tertaut</dt> <dd class="inline font-bold text-[var(--ui-fg-strong)]">{{ number_format($linkedOrders, 0, ',', '.') }}/{{ number_format($totalOrders, 0, ',', '.') }}</dd></div>
+                <div><dt class="inline text-[var(--ui-fg-muted)]">Penyedia kosong</dt> <dd class="inline font-bold {{ $missingMerchant > 0 ? 'text-amber-700' : 'text-emerald-700' }}">{{ number_format($missingMerchant, 0, ',', '.') }}</dd></div>
+                <div><dt class="inline text-[var(--ui-fg-muted)]">Dokumen offline</dt> <dd class="inline font-bold text-[var(--ui-fg-strong)]">{{ number_format($cachedDocuments, 0, ',', '.') }}</dd></div>
+                <div><dt class="inline text-[var(--ui-fg-muted)]">Tarik terakhir</dt> <dd class="inline font-bold text-[var(--ui-fg-strong)]">{{ $lastSyncedAt ? $lastSyncedAt->translatedFormat('d M Y H:i') : '-' }}</dd></div>
+            </dl>
+        </div>
 
         @if ($pairing)
             <x-ui.alert type="warning" title="Kode penghubung aktif">
@@ -79,106 +42,88 @@
             </x-ui.alert>
         @endif
 
-        @if ($canManage)
-            <section class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:items-start">
-                <x-ui.form-section title="Akun SiPLah" description="Koneksi memakai halaman login resmi SiPLah melalui helper lokal; cookie sesi disimpan terenkripsi di server dan tidak pernah ditampilkan ke browser.">
-                    @if ($connected)
-                        <div class="space-y-4">
-                            <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--ui-line)] bg-[var(--ui-surface-soft)] p-4">
-                                <div class="min-w-0">
-                                    <p class="text-sm font-bold text-[var(--ui-fg-strong)]">{{ $accountName ?: 'Akun SiPLah terhubung' }}</p>
-                                    @if ($accountEmail)
-                                        <p class="mt-0.5 truncate text-xs text-[var(--ui-fg-muted)]">{{ $accountEmail }}</p>
-                                    @endif
-                                    <p class="mt-1 text-xs text-[var(--ui-fg-muted)]">Terhubung {{ $session?->connected_at?->translatedFormat('d F Y H:i') ?: '-' }}</p>
-                                </div>
-                                <span class="rounded-full px-2.5 py-1 text-xs font-bold {{ $statusBadge['class'] }}">{{ $statusBadge['label'] }}</span>
+        @if ($canManage && $connected)
+            <div class="flex flex-wrap items-end gap-2 rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] px-4 py-3 shadow">
+                <form method="POST" action="{{ route('siplah.pull') }}" class="flex flex-wrap items-end gap-2">
+                    @csrf
+                    <div>
+                        <label class="ui-field-label block text-xs font-semibold" for="pull-q">Tarik pesanan — kata kunci</label>
+                        <input id="pull-q" type="search" name="q" value="{{ old('q', $q) }}" placeholder="Nomor / penyedia" class="select ui-select mt-1 w-44">
+                    </div>
+                    <div>
+                        <label class="ui-field-label block text-xs font-semibold" for="pull-status">Status</label>
+                        <select id="pull-status" name="status" class="select ui-select mt-1">
+                            <option value="">Semua status</option>
+                            @foreach ($statusOptions as $key => $label)
+                                <option value="{{ $key }}" @selected(old('status', $status) === $key)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="ui-field-label block text-xs font-semibold" for="pull-date-from">Dari</label>
+                        <input id="pull-date-from" type="date" name="date_from" value="{{ old('date_from', $dateFrom) }}" class="select ui-select mt-1">
+                    </div>
+                    <div>
+                        <label class="ui-field-label block text-xs font-semibold" for="pull-date-to">Sampai</label>
+                        <input id="pull-date-to" type="date" name="date_to" value="{{ old('date_to', $dateTo) }}" class="select ui-select mt-1">
+                    </div>
+                    <x-ui.button type="submit" icon="sync">Tarik Pesanan SiPLah</x-ui.button>
+                </form>
+                <div class="ml-auto flex flex-wrap items-center gap-2">
+                    @if ($totalOrders > 0)
+                        <details class="relative">
+                            <summary class="cursor-pointer list-none rounded-full border border-rose-200 px-3 py-1.5 text-xs font-bold text-rose-700 dark:border-rose-900 dark:text-rose-300">Hapus data tarikan</summary>
+                            <div class="absolute right-0 z-20 mt-2 w-72 rounded-xl border border-rose-200 bg-[var(--ui-surface-base)] p-3 shadow-lg dark:border-rose-900">
+                                <p class="text-xs leading-5 text-[var(--ui-fg-muted)]">Menghapus salinan lokal pesanan dan dokumen ter-cache sekolah aktif. Koneksi akun tidak diputuskan, data di SiPLah tidak terpengaruh, pesanan tertaut dipertahankan.</p>
+                                <form method="POST" action="{{ route('siplah.destroy-data') }}" class="mt-2"
+                                    data-confirm="Hapus semua data tarikan SiPLah sekolah ini dari salinan lokal? Pesanan yang belum tertaut beserta dokumen ter-cache-nya akan dihapus permanen dari aplikasi ini.">
+                                    @csrf
+                                    <x-ui.button type="submit" variant="danger">Hapus Semua Data Tarikan</x-ui.button>
+                                </form>
                             </div>
-                            <form method="POST" action="{{ route('siplah.disconnect') }}"
-                                data-confirm="Putuskan akun SiPLah dari sesi ini? Salinan pesanan dan dokumen yang sudah tersimpan tetap tersedia.">
-                                @csrf
-                                <x-ui.button type="submit" variant="secondary">Putuskan Akun SiPLah</x-ui.button>
-                            </form>
-                        </div>
-                    @else
-                        <div class="space-y-4">
-                            <ol class="list-decimal space-y-2 pl-5 text-sm leading-6 text-[var(--ui-fg-muted)]">
-                                <li>Jalankan helper di komputer ini: <code class="rounded bg-[var(--ui-surface-soft)] px-1.5 py-0.5 font-mono text-xs">ARKASBridge.exe --command siplah-login --server "{{ rtrim(url('/'), '/') }}"</code></li>
-                                <li>Masuk ke akun SiPLah di jendela resmi yang terbuka.</li>
-                                <li>Sesudah login, helper menampilkan kode pendek. Masukkan kode itu di bawah ini untuk menghubungkan akun ke pengguna Anda.</li>
-                            </ol>
-                            <form method="POST" action="{{ route('siplah.claim') }}" class="space-y-4">
-                                @csrf
-                                <x-ui.field label="Kode dari helper" for="claim-code" hint="Delapan karakter yang ditampilkan jendela helper, misalnya ABCD-EFGH. Kode berlaku 10 menit sejak tampil dan hanya dapat dipakai sekali.">
-                                    <x-ui.input id="claim-code" name="code" :value="old('code')" placeholder="ABCD-EFGH" autocomplete="off" class="font-mono uppercase" />
-                                </x-ui.field>
-                                <div class="ui-form-actions">
-                                    <x-ui.button type="submit" icon="lock">Hubungkan dengan Kode</x-ui.button>
-                                </div>
-                            </form>
-                            <form method="POST" action="{{ route('siplah.connect') }}" class="border-t border-[var(--ui-line)] pt-4">
-                                @csrf
-                                <p class="mb-3 text-xs leading-5 text-[var(--ui-fg-muted)]">Cara lama: buat kode penghubung dari aplikasi ini, lalu jalankan perintah berkode yang ditampilkan.</p>
-                                <x-ui.button type="submit" variant="secondary">Buat Kode Penghubung</x-ui.button>
-                            </form>
-                        </div>
+                        </details>
                     @endif
-                </x-ui.form-section>
-
-                <x-ui.form-section title="Tarik Pesanan" description="Menarik daftar pesanan dari API resmi SiPLah memakai sesi akun yang terhubung. Data yang sudah tersimpan tidak dihapus bila tidak muncul dalam filter.">
-                    <form method="POST" action="{{ route('siplah.pull') }}" class="space-y-3">
+                    <form method="POST" action="{{ route('siplah.disconnect') }}"
+                        data-confirm="Putuskan akun SiPLah dari sesi ini? Salinan pesanan dan dokumen yang sudah tersimpan tetap tersedia.">
                         @csrf
-                        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                            <x-ui.field label="Kata kunci" for="pull-q" hint="Nomor pesanan atau nama penyedia (opsional).">
-                                <x-ui.input id="pull-q" name="q" :value="old('q', $q)" placeholder="Cari pesanan" />
-                            </x-ui.field>
-                            <x-ui.field label="Status" for="pull-status">
-                                <x-ui.select id="pull-status" name="status">
-                                    <option value="">Semua status</option>
-                                    @foreach ($statusOptions as $key => $label)
-                                        <option value="{{ $key }}" @selected(old('status', $status) === $key)>{{ $label }}</option>
-                                    @endforeach
-                                </x-ui.select>
-                            </x-ui.field>
-                            <x-ui.field label="Tanggal dari" for="pull-date-from">
-                                <x-ui.input id="pull-date-from" type="date" name="date_from" :value="old('date_from', $dateFrom)" />
-                            </x-ui.field>
-                            <x-ui.field label="Tanggal sampai" for="pull-date-to">
-                                <x-ui.input id="pull-date-to" type="date" name="date_to" :value="old('date_to', $dateTo)" />
-                            </x-ui.field>
-                        </div>
-                        @if ($connected)
-                            <div class="ui-form-actions">
-                                <x-ui.button type="submit" icon="sync">Tarik Pesanan SiPLah</x-ui.button>
-                            </div>
-                        @else
-                            <x-ui.alert type="info">Hubungkan akun SiPLah terlebih dahulu untuk menarik pesanan.</x-ui.alert>
-                        @endif
+                        <x-ui.button type="submit" variant="secondary">Putuskan Akun</x-ui.button>
                     </form>
-                </x-ui.form-section>
-            </section>
+                </div>
+                <p class="w-full text-[11px] text-[var(--ui-fg-muted)]">{{ $accountName ?: 'Akun SiPLah' }}{{ $accountEmail ? ' · '.$accountEmail : '' }} · terhubung {{ $session?->connected_at?->translatedFormat('d F Y H:i') ?: '-' }} · data tersimpan tidak dihapus bila tidak muncul dalam filter tarik.</p>
+            </div>
+        @elseif ($canManage)
+            <x-ui.form-section title="Hubungkan Akun SiPLah" description="Koneksi memakai halaman login resmi SiPLah melalui helper lokal; cookie sesi disimpan terenkripsi di server dan tidak pernah ditampilkan ke browser.">
+                <div class="grid gap-4 lg:grid-cols-2">
+                    <ol class="list-decimal space-y-1.5 pl-5 text-sm leading-6 text-[var(--ui-fg-muted)]">
+                        <li>Jalankan helper di komputer ini: <code class="rounded bg-[var(--ui-surface-soft)] px-1.5 py-0.5 font-mono text-xs">ARKASBridge.exe --command siplah-login --server "{{ rtrim(url('/'), '/') }}"</code></li>
+                        <li>Masuk ke akun SiPLah di jendela resmi yang terbuka.</li>
+                        <li>Sesudah login, helper menampilkan kode pendek. Masukkan kode itu untuk menghubungkan akun ke pengguna Anda.</li>
+                    </ol>
+                    <div class="space-y-3">
+                        <form method="POST" action="{{ route('siplah.claim') }}" class="flex flex-wrap items-end gap-2">
+                            @csrf
+                            <div class="min-w-48 flex-1">
+                                <label class="ui-field-label block text-xs font-semibold" for="claim-code">Kode dari helper (berlaku 10 menit, sekali pakai)</label>
+                                <input id="claim-code" name="code" value="{{ old('code') }}" placeholder="ABCD-EFGH" autocomplete="off" class="select ui-select mt-1 w-full font-mono uppercase">
+                            </div>
+                            <x-ui.button type="submit" icon="lock">Hubungkan dengan Kode</x-ui.button>
+                        </form>
+                        <form method="POST" action="{{ route('siplah.connect') }}" class="flex flex-wrap items-center gap-2 border-t border-[var(--ui-line)] pt-3">
+                            @csrf
+                            <p class="text-xs text-[var(--ui-fg-muted)]">Cara lama: buat kode penghubung dari aplikasi ini.</p>
+                            <x-ui.button type="submit" variant="secondary">Buat Kode Penghubung</x-ui.button>
+                        </form>
+                    </div>
+                </div>
+            </x-ui.form-section>
         @else
             <x-ui.alert type="info">Peran Anda hanya dapat melihat salinan pesanan dan dokumen SiPLah yang sudah tersimpan. Aksi menghubungkan akun, menarik pesanan, dan menautkan transaksi membutuhkan peran operator atau administrator.</x-ui.alert>
         @endif
 
-        @if ($canManage && $totalOrders > 0)
-            <details class="rounded-2xl border border-rose-200 bg-rose-50/60 px-4 py-3 dark:border-rose-900 dark:bg-rose-950/30">
-                <summary class="cursor-pointer text-sm font-bold text-rose-800 dark:text-rose-200">Hapus Data Tarikan SiPLah</summary>
-                <div class="mt-3 flex flex-wrap items-center gap-3">
-                    <p class="min-w-64 flex-1 text-xs leading-5 text-[var(--ui-fg-muted)]">Menghapus salinan lokal pesanan dan dokumen ter-cache sekolah aktif, misalnya sesudah menarik dari akun yang salah. Koneksi akun tidak diputuskan, data di SiPLah tidak terpengaruh, dan pesanan yang sudah tertaut ke transaksi SPJ dipertahankan.</p>
-                    <form method="POST" action="{{ route('siplah.destroy-data') }}"
-                        data-confirm="Hapus semua data tarikan SiPLah sekolah ini dari salinan lokal? Pesanan yang belum tertaut beserta dokumen ter-cache-nya akan dihapus permanen dari aplikasi ini.">
-                        @csrf
-                        <x-ui.button type="submit" variant="danger">Hapus Semua Data Tarikan</x-ui.button>
-                    </form>
-                </div>
-            </details>
-        @endif
-
-        <section class="overflow-hidden rounded-2xl border border-[var(--ui-line)] bg-[var(--ui-surface-base)] shadow">
-            <div class="border-b border-[var(--ui-line)] px-4 py-3">
+        <section class="overflow-hidden rounded-2xl [&_td]:!py-1.5 [&_th]:!py-2 border border-[var(--ui-line)] bg-[var(--ui-surface-base)] shadow">
+            <div class="border-b border-[var(--ui-line)] px-4 py-2.5">
                 <form method="GET" action="{{ route('siplah.index') }}" class="flex flex-wrap items-end gap-2">
-                    <div class="min-w-48 flex-1">
+                    <div class="min-w-40 flex-1">
                         <label class="ui-field-label block text-xs font-semibold" for="filter-q">Cari pesanan</label>
                         <input id="filter-q" type="search" name="q" value="{{ $q }}" placeholder="Nomor pesanan atau penyedia"
                             class="select ui-select mt-1 w-full">
@@ -272,7 +217,7 @@
                                 @endif
                             </td>
                             <td class="align-top text-center">
-                                <div class="flex flex-wrap justify-center gap-2">
+                                <div class="flex flex-nowrap justify-center gap-1.5">
                                     <x-ui.button variant="secondary" :href="route('siplah.show', ['orderId' => $order->id])">Rincian</x-ui.button>
                                     @if ($canManage && ! $order->linked_transaction_id)
                                         <form method="POST" action="{{ route('siplah.destroy-order', ['orderId' => $order->id]) }}"
