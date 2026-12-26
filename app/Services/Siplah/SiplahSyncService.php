@@ -14,7 +14,7 @@ class SiplahSyncService
 
     /**
      * @param  array<string, mixed>  $filters
-     * @return array{orders: int, pages: int, detail_filled: int, detail_failed: int}
+     * @return array{orders: int, pages: int, detail_filled: int, detail_failed: int, detail_remaining: int}
      */
     public function pull(int $schoolId, int $userId, SiplahSession $session, array $filters = []): array
     {
@@ -104,8 +104,22 @@ class SiplahSyncService
 
         $detailDelayMs = max(0, (int) config('spj.siplah.detail_fill_delay_ms', 250));
         $firstDetail = true;
+        // Anggaran waktu pelengkapan: tarikan besar (mis. sesudah data
+        // lokal dihapus) tidak boleh menabrak batas eksekusi PHP.
+        // Sisanya dilengkapi pada tarikan berikutnya.
+        $detailDeadline = microtime(true) + max(0, (int) config('spj.siplah.detail_fill_budget_seconds', 18));
+        $detailRemaining = 0;
 
-        foreach (array_slice($missingMerchant, 0, $detailLimit, true) as $order) {
+        $detailQueue = array_slice($missingMerchant, 0, $detailLimit, true);
+
+        $queuePosition = 0;
+
+        foreach ($detailQueue as $order) {
+            if (microtime(true) >= $detailDeadline) {
+                $detailRemaining = count($detailQueue) - $queuePosition;
+                break;
+            }
+            $queuePosition++;
             // Jeda antarpermintaan detail: tarikan besar yang menembak
             // detail beruntun tanpa jeda memicu penolakan 403 upstream.
             if (! $firstDetail && $detailDelayMs > 0) {
@@ -141,6 +155,7 @@ class SiplahSyncService
             'pages' => $pages,
             'detail_filled' => $detailFilled,
             'detail_failed' => $detailFailed,
+            'detail_remaining' => $detailRemaining,
         ];
     }
 

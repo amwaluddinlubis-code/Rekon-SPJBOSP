@@ -554,6 +554,41 @@ class SiplahIntegrationTest extends TestCase
         $this->assertSame(3, SiplahOrder::query()->whereNull('merchant_name')->count());
     }
 
+    public function test_pull_detail_fill_respects_time_budget(): void
+    {
+        $this->connectSession($this->operator);
+        config(['spj.siplah.detail_fill_budget_seconds' => 0]);
+        $detailCalls = 0;
+
+        Http::preventStrayRequests();
+        Http::fake(function (HttpRequest $request) use (&$detailCalls) {
+            if (str_contains($request->url(), '/details')) {
+                $detailCalls++;
+
+                return Http::response(['data' => ['merchant' => ['name' => 'Toko Uji']]]);
+            }
+
+            return Http::response([
+                'data' => [
+                    ['id' => 711, 'order_no' => 'SIPL-2026-711', 'order_date' => '2026-12-02', 'purchase_status' => 'paid', 'total_price' => 100000],
+                    ['id' => 712, 'order_no' => 'SIPL-2026-712', 'order_date' => '2026-12-02', 'purchase_status' => 'paid', 'total_price' => 200000],
+                ],
+                'last_page' => 1,
+                'per_page' => 10,
+            ]);
+        });
+
+        $this->actingAs($this->operator)
+            ->withoutMiddleware()
+            ->withSession($this->activeSession())
+            ->post(route('siplah.pull'))
+            ->assertRedirect(route('siplah.index'))
+            ->assertSessionHas('success', fn (string $message): bool => str_contains($message, '2 pesanan menunggu dilengkapi'));
+
+        $this->assertSame(0, $detailCalls);
+        $this->assertSame(2, SiplahOrder::query()->count());
+    }
+
     public function test_pull_refreshes_missing_xsrf_cookie_before_calling_orders(): void
     {
         $this->connectSession($this->operator, [

@@ -149,6 +149,9 @@ class SiplahController
         if (($result['detail_failed'] ?? 0) > 0) {
             $message .= " {$result['detail_failed']} pesanan belum dapat dilengkapi penyedianya; buka Rinciannya untuk menyegarkan detail.";
         }
+        if (($result['detail_remaining'] ?? 0) > 0) {
+            $message .= " {$result['detail_remaining']} pesanan menunggu dilengkapi penyedianya; klik Tarik Pesanan lagi untuk melanjutkannya.";
+        }
 
         return redirect()->route('siplah.index', $filters)->with('success', $message);
     }

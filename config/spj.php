@@ -11,6 +11,7 @@ return [
         'max_pull_pages' => (int) env('SPJ_SIPLAH_MAX_PULL_PAGES', 10),
         'detail_fill_limit' => (int) env('SPJ_SIPLAH_DETAIL_FILL_LIMIT', 200),
         'detail_fill_delay_ms' => (int) env('SPJ_SIPLAH_DETAIL_FILL_DELAY_MS', 250),
+        'detail_fill_budget_seconds' => (int) env('SPJ_SIPLAH_DETAIL_FILL_BUDGET_SECONDS', 18),
         'pairing_ttl_minutes' => (int) env('SPJ_SIPLAH_PAIRING_TTL_MINUTES', 10),
         'pending_ttl_minutes' => (int) env('SPJ_SIPLAH_PENDING_TTL_MINUTES', 10),
         'detail_refresh_minutes' => (int) env('SPJ_SIPLAH_DETAIL_REFRESH_MINUTES', 10),
